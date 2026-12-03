@@ -4,7 +4,7 @@ One page per focus (cloud security at /, then /iam/, /grc/, /devsecops/, /micros
 same verified story in the same physical order — the descent through a cloud estate — but leads with the
 role, summary and work that the focus calls for. Retarget by editing profile.json, never the HTML.
 
-    python build.py          # writes every page plus assets/seal.svg and assets/favicon.svg
+    python build.py          # writes every page, assets/seal.svg, assets/favicon.svg and preview/profile.json
     python build.py --check  # exits 1 if anything committed is stale
 """
 import hashlib
@@ -185,7 +185,9 @@ def outputs():
     d = json.loads(raw.decode("utf-8"))
     digest = hashlib.sha256(raw).hexdigest()
     files = {ROOT / "assets/seal.svg": seal(len(d["layers"]), "#E9E1D3"),
-             ROOT / "assets/favicon.svg": seal(len(d["layers"]), "#9E2B2B")}
+             ROOT / "assets/favicon.svg": seal(len(d["layers"]), "#9E2B2B"),
+             # the preview reads its own copy; it is generated from this one and never edited by hand
+             ROOT / "preview/profile.json": raw.decode("utf-8")}
     for key, f in d["focus"].items():
         files[ROOT / f["path"] / "index.html" if f["path"] else ROOT / "index.html"] = render(d, digest, key)
     return files
