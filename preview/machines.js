@@ -6,7 +6,7 @@ const MACHINES = [
   { id: "firewall", name: "Prompt-injection firewall", mod: "./firewall/machine.js" },
   { id: "guardrail", name: "Agent guardrail", mod: "./guardrail/machine.js" },
   { id: "scanner", name: "Model supply-chain scanner", mod: "./scanner/machine.js" },
-  { id: "auditor", name: "Workflow auditor" },
+  { id: "auditor", name: "Workflow auditor", mod: "./auditor/machine.js" },
   { id: "detection", name: "Detection lab" },
   { id: "zerotrust", name: "Zero-trust lab" },
   { id: "receipts", name: "Receipts printer" },
