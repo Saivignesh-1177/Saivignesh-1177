@@ -31,7 +31,7 @@ if (!CAPTURE) { let last = performance.now(); const loop = (t) => { step(Math.mi
 
 // ---------------------------------------------------------------- sound, synthesised here: clicks, clacks, a motor, a stamp
 export const S = { on: true, ctx: null, out: null, noise: null, lastTick: 0 };
-function ac() {
+export function ac() {
   if (!S.on || CAPTURE) return null;
   if (!S.ctx) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
@@ -43,14 +43,14 @@ function ac() {
   if (S.ctx.state === "suspended") S.ctx.resume();
   return S.ctx;
 }
-function burst(freq, dur, gain, q = 1.2, when = 0) {
+export function burst(freq, dur, gain, q = 1.2, when = 0) {
   const c = ac(); if (!c) return; const t = c.currentTime + when;
   const src = c.createBufferSource(); src.buffer = S.noise;
   const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
   const g = c.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   src.connect(f).connect(g).connect(S.out); src.start(t, Math.random() * 0.4); src.stop(t + dur + 0.02);
 }
-function tone(f1, f2, dur, gain, type = "sine", when = 0) {
+export function tone(f1, f2, dur, gain, type = "sine", when = 0) {
   const c = ac(); if (!c) return; const t = c.currentTime + when;
   const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
   const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -92,7 +92,7 @@ export function bump(k) {
 }
 
 // ---------------------------------------------------------------- facts: profile.json is the only source for claims about me
-export const profile = fetch("profile.json").then((r) => r.json());
+export const profile = fetch(new URL("profile.json", import.meta.url)).then((r) => r.json());
 export async function claim(node, srcId) {
   const p = await profile, work = p.layers.flatMap((l) => l.work).find((w) => w.src === srcId), src = p.sources[srcId];
   if (!work) return;
