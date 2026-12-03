@@ -4,7 +4,7 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
 
 **5+** years in cloud engineering and security · **3** clouds — AWS, Azure, GCP — plus Microsoft 365 · **30+** microservices operated across environments · **500+** devices managed with Intune and SCCM
 
-**The full portfolio** — fall through a cloud estate as a request; every layer can be attacked: [saivignesh-1177.github.io/Saivignesh-1177/](https://saivignesh-1177.github.io/Saivignesh-1177/)  
+**The full portfolio** — a descent through a cloud estate, one layer at a time: [saivignesh-1177.github.io/Saivignesh-1177/](https://saivignesh-1177.github.io/Saivignesh-1177/)  
 <sub>Read by focus: [Cloud Security](https://saivignesh-1177.github.io/Saivignesh-1177/) · [Identity & Access](https://saivignesh-1177.github.io/Saivignesh-1177/iam/) · [Governance, Risk & Compliance](https://saivignesh-1177.github.io/Saivignesh-1177/grc/) · [DevSecOps](https://saivignesh-1177.github.io/Saivignesh-1177/devsecops/) · [Microsoft Cloud Security](https://saivignesh-1177.github.io/Saivignesh-1177/microsoft/)</sub>
 **Try to breach me** — [play the attacker](https://saivignesh-1177.github.io/Saivignesh-1177/breach/) against a real zero-trust lab; every result is replayed from recorded evidence.  
 **Field notes** — [The Boundary](https://saivignesh-1177.github.io/Saivignesh-1177/journal/): newspaper-style articles and drawings from the labs.
@@ -20,8 +20,6 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
 - Removed stored secrets from delivery with GitHub OIDC; an ABAC condition limits the one role the pipeline may grant.  
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
-- Built an authorization layer for LLM agent tool calls: default deny, SSRF and path-sandbox checks, and an HMAC hash-chained audit log that pinpoints the first tampered record.  
-  ↳ [`agent-guardrails`](https://github.com/Saivignesh-1177/agent-guardrails)
 
 </details>
 
@@ -56,10 +54,6 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ *Practice · 2023–25*
 - Made the pipeline block on security: Bicep lint with security rules as errors, Checkov, Gitleaks across full history, and traceability tests.  
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
-- Built a GitHub Actions auditor with eight rules drawn from real incidents, SARIF output for code scanning, and a CI that audits its own workflows.  
-  ↳ [`gha-workflow-auditor`](https://github.com/Saivignesh-1177/gha-workflow-auditor)
-- Built a model supply-chain scanner that inspects pickle, PyTorch and safetensors files without loading them, sends unknown imports to human review by default, and pins artifacts with a SHA-256 manifest.  
-  ↳ [`model-supply-chain-scanner`](https://github.com/Saivignesh-1177/model-supply-chain-scanner)
 
 </details>
 
@@ -94,10 +88,6 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ *Practice · 2023–25*
 - Threat-modelled with STRIDE and ran eight adversary-emulation scenarios; each finding was fixed and re-tested or formally risk-accepted.  
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
-- Wrote nine ATT&CK-mapped detections as code across Windows, Linux auditd and AWS CloudTrail; CI fails if any rule lacks a true-positive or true-negative fixture.  
-  ↳ [`detection-engineering-lab`](https://github.com/Saivignesh-1177/detection-engineering-lab)
-- Built a dependency-free prompt-injection firewall: text is normalised before nine OWASP-mapped rules, canary tokens catch system-prompt leaks, and CI fails if precision or recall drops below 0.90.  
-  ↳ [`llm-injection-firewall`](https://github.com/Saivignesh-1177/llm-injection-firewall)
 
 </details>
 
@@ -118,8 +108,6 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ *Practice · 2023–25*
 - Traced 29 NIST SP 800-53 controls from implementation to test, evidence and threat, with tests that fail the build when a threat loses its control.  
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
-- Built receipts: nine single-file checks for AI-built work, each with a self-test; no result is ever counted as a pass, and one tool proves that each check is able to fail.  
-  ↳ [`receipts`](https://github.com/Saivignesh-1177/receipts)
 
 </details>
 
@@ -146,12 +134,6 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
 |---|---|
 | [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab) | 5 |
 | `living-museum-of-cyber-warfare` *(release pending)* | 1 |
-| [`receipts`](https://github.com/Saivignesh-1177/receipts) | 1 |
-| [`agent-guardrails`](https://github.com/Saivignesh-1177/agent-guardrails) | 1 |
-| [`llm-injection-firewall`](https://github.com/Saivignesh-1177/llm-injection-firewall) | 1 |
-| [`model-supply-chain-scanner`](https://github.com/Saivignesh-1177/model-supply-chain-scanner) | 1 |
-| [`detection-engineering-lab`](https://github.com/Saivignesh-1177/detection-engineering-lab) | 1 |
-| [`gha-workflow-auditor`](https://github.com/Saivignesh-1177/gha-workflow-auditor) | 1 |
 
 **Open items** — stated plainly.
 
