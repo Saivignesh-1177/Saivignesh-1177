@@ -4,7 +4,7 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
 
 **5+** years in cloud engineering and security · **3** clouds — AWS, Azure, GCP — plus Microsoft 365 · **30+** microservices operated across environments · **500+** devices managed with Intune and SCCM
 
-**The full portfolio** — a descent through a cloud estate, one layer at a time: [saivignesh-1177.github.io/Saivignesh-1177/](https://saivignesh-1177.github.io/Saivignesh-1177/)  
+**The full portfolio** — fall through a cloud estate as a request; every layer can be attacked: [saivignesh-1177.github.io/Saivignesh-1177/](https://saivignesh-1177.github.io/Saivignesh-1177/)  
 <sub>Read by focus: [Cloud Security](https://saivignesh-1177.github.io/Saivignesh-1177/) · [Identity & Access](https://saivignesh-1177.github.io/Saivignesh-1177/iam/) · [Governance, Risk & Compliance](https://saivignesh-1177.github.io/Saivignesh-1177/grc/) · [DevSecOps](https://saivignesh-1177.github.io/Saivignesh-1177/devsecops/) · [Microsoft Cloud Security](https://saivignesh-1177.github.io/Saivignesh-1177/microsoft/)</sub>
 **Try to breach me** — [play the attacker](https://saivignesh-1177.github.io/Saivignesh-1177/breach/) against a real zero-trust lab; every result is replayed from recorded evidence.  
 **Field notes** — [The Boundary](https://saivignesh-1177.github.io/Saivignesh-1177/journal/): newspaper-style articles and drawings from the labs.
@@ -108,6 +108,8 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ *Practice · 2023–25*
 - Traced 29 NIST SP 800-53 controls from implementation to test, evidence and threat, with tests that fail the build when a threat loses its control.  
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
+- Built receipts: nine single-file checks for AI-built work, each with a self-test; no result is ever counted as a pass, and one tool proves that each check is able to fail.  
+  ↳ [`receipts`](https://github.com/Saivignesh-1177/receipts)
 
 </details>
 
@@ -134,6 +136,7 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
 |---|---|
 | [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab) | 5 |
 | `living-museum-of-cyber-warfare` *(release pending)* | 1 |
+| [`receipts`](https://github.com/Saivignesh-1177/receipts) | 1 |
 
 **Open items** — stated plainly.
 
