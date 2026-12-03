@@ -4,7 +4,7 @@ One page per focus (cloud security at /, then /iam/, /grc/, /devsecops/, /micros
 same verified story in the same physical order — the descent through a cloud estate — but leads with the
 role, summary and work that the focus calls for. Retarget by editing profile.json, never the HTML.
 
-    python build.py          # writes every page plus assets/seal.svg and assets/favicon.svg
+    python build.py          # writes every page plus assets/seal.svg, favicon.svg and lab-run.js
     python build.py --check  # exits 1 if anything committed is stale
 """
 import hashlib
@@ -89,6 +89,105 @@ def layer(i, lay, d, focus):
 </section>"""
 
 
+def spokes(n=8, allowed=0):
+    """Workload membrane: a ring wall with n probes; one passes, the rest stop at the wall."""
+    out = []
+    for k in range(n):
+        a = -math.pi / 2 + 2 * math.pi * k / n
+        r2 = 96 if k == allowed else 52
+        out.append(f'<line x1="{100 + 14 * math.cos(a):.1f}" y1="{100 + 14 * math.sin(a):.1f}" '
+                   f'x2="{100 + r2 * math.cos(a):.1f}" y2="{100 + r2 * math.sin(a):.1f}" class="{"ok" if k == allowed else "no"}"/>')
+    return (f'<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="56" class="rim"/>'
+            f'<circle cx="100" cy="100" r="6" class="core"/>{"".join(out)}</svg>')
+
+
+# One physical object per layer, keyed by layer id. Labels restate the layer's own scene caption.
+MEMBRANES = {
+    "identity": '<div class="art iris" aria-hidden="true"><i class="blades"></i><i class="slit"></i><span class="tag">VERIFY EXPLICITLY</span></div>',
+    "network": ('<div class="art subnets" aria-hidden="true"><span>MANAGEMENT</span><span>SENSOR</span><span>LAB</span>'
+                '<span class="q">QUARANTINE</span><b class="tag">NO ROUTE OUT</b></div>'),
+    "workload": lambda: f'<div class="art ring" aria-hidden="true">{spokes()}<span class="tag">1 ALLOWED · 7 DENIED</span></div>',
+    "data": ('<div class="art vault" aria-hidden="true"><div class="cube">' + "<i></i>" * 6 +
+             '</div><span class="key"></span><span class="tag">ONE SECRET</span></div>'),
+    "detection": '<div class="art radar" aria-hidden="true"><i class="sweep"></i><i class="blip"></i></div>',
+}
+
+
+def bore(d, digest, focus, base):
+    """The descent as a place: one 3D bore, rendered from the same data as the document. bore.js lays it out."""
+    who, src, n = d["subject"], d["sources"], len(d["layers"])
+    stats = "".join(f'<li><b>{e(s["figure"])}</b>{e(s["label"])}</li>' for s in who["stats"])
+    items = [f"""<header class="it hero-plate" data-layer="surface" data-title="Surface · the internet" data-n="00">
+  <p class="k">GET / · {e(focus["label"])}</p>
+  <h1>{e(who["name"])}</h1>
+  <p class="role">{e(focus["role"])}</p>
+  <p class="summary">{e(focus["summary"])}</p>
+  <ul class="b-stats">{stats}</ul>
+  <p class="k b-cue">You are a request. Six layers decide what you may reach. Scroll to descend.</p>
+</header>"""]
+    for i, lay in enumerate(d["layers"], 1):
+        lid, ttl = e(lay["id"]), e(lay["title"])
+        attrs = f'data-layer="{lid}" data-title="{ttl}" data-n="{i:02d}"'
+        tools = "".join(f"<li>{e(t)}</li>" for t in lay["tools"])
+        items.append(f"""<header class="it head" {attrs}>
+  <p class="k">{i:02d} / {n:02d} · {ttl} · {e(lay["family"])}</p>
+  <h2>{e(lay["question"])}</h2>
+  <p class="stmt">{e(lay["statement"])}</p>
+  <ul class="b-tools">{tools}</ul>
+</header>""")
+        items += [f'<article class="it plate" {attrs}><p>{e(m["text"])}</p><p class="stamp">{chip(m["src"], src)}</p></article>'
+                  for m in ordered(lay["work"], focus["lead"])]
+        art = MEMBRANES.get(lay["id"])
+        if lay["id"] == "evidence":
+            art = (f'<div class="art ledger" aria-hidden="true"><span class="tag">CONTROL → TEST → EVIDENCE → SHA-256</span>'
+                   + "".join(f"<code>{digest[k:k + 16]}</code>" for k in range(0, 64, 16)) + "</div>")
+        elif callable(art):
+            art = art()
+        verb = "Tamper with the record" if lay["id"] == "evidence" else "Attack this layer"
+        items.append(f"""<section class="it mem" {attrs} aria-label="{ttl} membrane">
+  {art}
+  <div class="mem-cap"><p>{e(lay["scene"])}</p><p class="stamp">{chip(lay["scene_src"], src)}</p>
+  <button type="button" class="hit" data-layer="{lid}">{verb} <span aria-hidden="true">→</span></button></div>
+</section>""")
+    timeline = "".join(f'<li><b>{e(t["from"])} — {e(t["to"])}</b> {e(t["title"])}<span>{e(t["scope"])}</span></li>' for t in d["timeline"])
+    lead = "".join(f'<li>{e(x["text"])} {chip(x["src"], src)}</li>' for x in d["leadership"])
+    total = sum(len(l["work"]) for l in d["layers"])
+    others = " · ".join(f'<a href="{base}{v["path"] + "/" if v["path"] else ""}">{e(v["label"])}</a>' for v in d["focus"].values())
+    rec = 'data-layer="record" data-title="Back at the surface · the record" data-n="—"'
+    items.append(f"""<section class="it plate wide" {rec}><p class="k">The record · {total} statements, each traced to its source</p>
+  <ol class="b-time">{timeline}</ol></section>""")
+    items.append(f"""<section class="it plate wide" {rec}><p class="k">Leadership</p><ul class="b-lead">{lead}</ul>
+  <p class="k">Education</p><p>{e(who["education"]["name"])}</p></section>""")
+    items.append(f"""<footer class="it exit" {rec}>
+  <p class="k">You reached the bottom. Everything above was rendered from one file, sealed with SHA-256.</p>
+  <p class="b-contact"><a href="mailto:{e(who["contact"]["email"])}">{e(who["contact"]["email"])}</a>
+  <a href="{e(who["contact"]["github"])}">github.com/Saivignesh-1177</a></p>
+  <p>{e(who["location"])}</p>
+  <p class="k">Read by focus: {others}</p>
+  <p class="k"><a href="{base}breach/">Try to breach me</a> · <a href="{base}journal/">The Boundary</a> · <a href="{base}profile.json">profile.json</a></p>
+</footer>""")
+    gauge = "".join(f'<li data-for="{e(l["id"])}">{i:02d}</li>' for i, l in enumerate(d["layers"], 1))
+    return f"""
+<button type="button" id="view" class="view-switch" hidden>Read as a document</button>
+<div id="bore" class="bore" hidden>
+  <div class="view"><div class="reticle" aria-hidden="true"><i></i><span id="h-req">GET /</span></div><div class="space" role="main">
+    <i class="wall wl"></i><i class="wall wr"></i><i class="wall wt"></i><i class="wall wb"></i>
+    {"".join(items)}
+  </div></div>
+  <div class="hud">
+    <p class="hud-depth"><b id="h-n">00</b> <span id="h-name">Surface · the internet</span></p>
+    <ol class="hud-gauge" aria-hidden="true">{gauge}</ol>
+    <button type="button" id="sound" aria-pressed="false">Sound off</button>
+  </div>
+  <aside id="attack" class="attack" hidden aria-labelledby="atk-h">
+    <header><p class="k" id="atk-h"></p><button type="button" id="atk-close">Stand down</button></header>
+    <div id="atk-moves" class="atk-moves"></div>
+    <div id="atk-out" class="atk-out" aria-live="polite"></div>
+  </aside>
+  <div id="spacer" class="spacer"></div>
+</div>"""
+
+
 def render(d, digest, key):
     who, src, p = d["subject"], d["sources"], d["package"]
     focus = d["focus"][key]
@@ -119,11 +218,15 @@ def render(d, digest, key):
 <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{base}assets/fonts/instrument-serif-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{base}styles.css">
+<link rel="stylesheet" href="{base}bore.css">
 <script src="{base}app.js" defer></script>
+<script src="{base}assets/lab-run.js" defer></script>
+<script src="{base}bore.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#identity">Skip to content</a>
 <canvas id="field" aria-hidden="true"></canvas>
+{bore(d, digest, focus, base)}
 
 <header class="masthead">
   <a class="mark" href="#top" aria-label="Back to the surface">{seal(len(d["layers"]))}</a>
@@ -173,7 +276,7 @@ def render(d, digest, key):
   <p>{e(p["note"])}</p>
   <p>Integrity seal · SHA-256 of <a href="{base}profile.json">profile.json</a> <code id="seal" data-src="{base}profile.json" data-digest="{digest}">{digest}</code></p>
   <p id="verify" aria-live="polite">Verification runs in your browser when scripts are enabled.</p>
-  <p>Set in Instrument Serif and IBM Plex, self-hosted under the SIL Open Font License. Particle field written by hand — no libraries, no trackers, no third-party requests. <button type="button" id="motion">Pause motion</button></p>
+  <p>Set in Instrument Serif and IBM Plex, self-hosted under the SIL Open Font License. The bore and the particle field are written by hand in CSS and JavaScript — no libraries, no trackers, no third-party requests. <button type="button" id="motion">Pause motion</button></p>
 </footer>
 </body>
 </html>
@@ -185,7 +288,9 @@ def outputs():
     d = json.loads(raw.decode("utf-8"))
     digest = hashlib.sha256(raw).hexdigest()
     files = {ROOT / "assets/seal.svg": seal(len(d["layers"]), "#E9E1D3"),
-             ROOT / "assets/favicon.svg": seal(len(d["layers"]), "#9E2B2B")}
+             ROOT / "assets/favicon.svg": seal(len(d["layers"]), "#9E2B2B"),
+             ROOT / "assets/lab-run.js": "// Generated by build.py from profile.json (lab_run). Do not edit.\n"
+                                         f"const LAB_RUN = {json.dumps(d['lab_run'], ensure_ascii=False)};\n"}
     for key, f in d["focus"].items():
         files[ROOT / f["path"] / "index.html" if f["path"] else ROOT / "index.html"] = render(d, digest, key)
     return files

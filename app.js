@@ -150,6 +150,7 @@ function position() {
 
 let last = performance.now(), primed = false;
 function frame(now) {
+  if (document.documentElement.classList.contains("in-bore")) { last = now; requestAnimationFrame(frame); return; }  // the bore is showing
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (!paused) t += dt;
   const [A, B, mix] = position();

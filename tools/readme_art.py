@@ -46,18 +46,39 @@ def mark(x, y, size, ticks, color):
 
 
 def header(d):
+    """The descent, moving: a bore on the right whose rings rush past, the six layers lighting in turn.
+    CSS animation only, so it plays inside GitHub's <img>; still for readers who ask for reduced motion."""
     who, focus, layers = d["subject"], d["focus"]["cloud-security"], d["layers"]
-    step = 1080 / len(layers)
+    n, period = len(layers), 1.2 * len(layers)
+    step = 1080 / n
     row = "".join(
-        f'<text x="{60 + i * step:.0f}" y="372" class="mono" font-size="12" fill="{MUTED}">'
+        f'<text x="{60 + i * step:.0f}" y="372" class="mono lay" style="animation-delay:{i * 1.2:.1f}s" font-size="12" fill="{MUTED}">'
         f'<tspan fill="{OXBLOOD}">{i + 1:02d}</tspan> {escape(l["title"].upper())}</text>'
         for i, l in enumerate(layers))
+    cx, cy, bw, bh = 1000, 228, 280, 196  # the bore's mouth, right of the name
+    rings = "".join(
+        f'<rect class="ring" style="animation-delay:{-i * period / n:.2f}s" x="{cx - bw / 2}" y="{cy - bh / 2}" width="{bw}" height="{bh}"/>'
+        for i in range(n))
+    rails = "".join(f'<line x1="{cx}" y1="{cy}" x2="{x}" y2="{y}"/>' for x, y in
+                    [(cx - bw / 2, cy - bh / 2), (cx + bw / 2, cy - bh / 2), (cx - bw / 2, cy + bh / 2), (cx + bw / 2, cy + bh / 2)])
+    motion = (f"@keyframes zoom{{from{{transform:scale(.04);opacity:0}}25%{{opacity:.9}}to{{transform:scale(1);opacity:0}}}}"
+              f"@keyframes lit{{0%,17%,100%{{fill:{MUTED}}}4%,16%{{fill:{PAPER}}}}}"
+              f"@keyframes pulse{{50%{{r:7;opacity:.55}}}}"
+              f".ring{{fill:none;stroke:{BRASS};stroke-width:1.4;transform-origin:{cx}px {cy}px;animation:zoom {period:.1f}s linear infinite;opacity:0}}"
+              f".lay{{animation:lit {period:.1f}s steps(1) infinite}}"
+              f".you{{animation:pulse 2.4s ease-in-out infinite}}"
+              "@media (prefers-reduced-motion:reduce){.ring,.lay,.you{animation:none}.ring{opacity:.35}}")
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="{escape(who['name'])} — {escape(focus['role'])}">
-{STYLE}
+{STYLE.replace("</style>", motion + "</style>")}
 <rect width="1200" height="420" fill="{INK}"/>
-{mark(56, 40, 54, len(layers), PAPER)}
+{mark(56, 40, 54, n, PAPER)}
 <text x="1140" y="62" text-anchor="end" class="mono" font-size="12" fill="{MUTED}">CLOUD SECURITY · IDENTITY · DEVSECOPS · GRC</text>
 <line x1="60" y1="118" x2="1140" y2="118" stroke="{RULE}"/>
+<g stroke="{RULE}">{rails}</g>
+<rect x="{cx - bw / 2}" y="{cy - bh / 2}" width="{bw}" height="{bh}" fill="none" stroke="{RULE}"/>
+{rings}
+<circle class="you" cx="{cx}" cy="{cy}" r="4" fill="{PAPER}"/>
+<text x="{cx}" y="{cy + 22}" text-anchor="middle" class="mono" font-size="10" fill="{BRASS}">GET /</text>
 <text x="60" y="160" class="mono" font-size="13" fill="{OXBLOOD}">00 · THE SURFACE</text>
 <text x="56" y="252" class="serif" font-size="96" fill="{PAPER}">{escape(who['name'])}</text>
 <text x="60" y="302" class="serif" font-style="italic" font-size="32" fill="{BRASS}">{escape(focus['role'])}</text>
@@ -109,7 +130,7 @@ def readme(d):
         "",
         stats,
         "",
-        f"**The full portfolio** — a descent through a cloud estate, one layer at a time: [{host}]({SITE})  ",
+        f"**The full portfolio** — fall through a cloud estate as a request; every layer can be attacked: [{host}]({SITE})  ",
         f"<sub>Read by focus: {focus_links}</sub>",
         f"**Try to breach me** — [play the attacker]({SITE}breach/) against a real zero-trust lab; every result is replayed from recorded evidence.  ",
         f"**Field notes** — [The Boundary]({SITE}journal/): newspaper-style articles and drawings from the labs.",
