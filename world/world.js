@@ -1,11 +1,12 @@
 // A world coming into being. Darkness, then first light, then six acts — one per layer of profile.json.
 // Every figure is drawn from profile.json at load time, so if a figure changes, the world changes.
-// Uses three.js 0.187.0 (MIT), kept unmodified in vendor/three-0.187.0 and loaded as an ES module.
+// Uses three.js 0.187.0 (MIT), kept unmodified in world/vendor/three-0.187.0 and loaded as an ES module.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Mesh, PlaneGeometry, SphereGeometry, ShaderMaterial, DataTexture,
   RGBAFormat, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter, Vector3, Vector4, Color, BackSide,
   AdditiveBlending, Points, BufferGeometry, Float32BufferAttribute, LinearSRGBColorSpace,
-} from "../vendor/three-0.187.0/three.module.js";
+} from "./vendor/three-0.187.0/three.module.js";
+import { buildActs } from "./acts.js";
 
 const root = document.documentElement;
 const Q = new URLSearchParams(location.search);
@@ -39,8 +40,9 @@ function canRun() {
 function showDocument(note) {
   root.classList.remove("in-world", "world-pending");
   stage.hidden = true;
-  view.textContent = "Enter the world";
-  view.hidden = !!note;            // a device that cannot draw the world is not offered it again
+  const doc = !!document.querySelector("main");
+  view.textContent = doc ? "Enter the world" : "Read as a document";
+  view.hidden = doc && !!note;     // once the world has stepped aside, it is not offered again
   if (note) { const n = $("world-note"); n.textContent = note; n.hidden = false; }
   running = false;
 }
@@ -76,8 +78,8 @@ function noiseTexture(n = 256) {
 
 // ---------------------------------------------------------------- shared GLSL: the sky, the tone curve
 const SKY = /* glsl */`
-uniform vec3 uSun, uZen, uHor, uHorCool, uSunCol, uNight;
-uniform float uLight, uBand, uSunUp;
+uniform vec3 uSun, uZen, uHor, uHorCool, uSunCol, uNight, uMoon, uMoonCol;
+uniform float uLight, uBand, uSunUp, uMoonUp;
 float towardSun(vec3 d) { return 0.5 + 0.5 * dot(normalize(d.xz + 1e-5), normalize(uSun.xz + 1e-5)); }
 vec3 sky(vec3 d) {
   float e = d.y, s = max(dot(d, uSun), 0.0), az = towardSun(d);
@@ -88,6 +90,7 @@ vec3 sky(vec3 d) {
   c += uSunCol * (pow(s, 14.0) * 0.18 + pow(s, 120.0) * 0.7 + pow(s, 900.0) * 2.5) * uSunUp;
   float band = exp(-abs(e - 0.004) * 70.0);
   c += uSunCol * band * uBand * (0.03 + 0.97 * pow(az, 14.0));
+  c += uMoonCol * pow(max(dot(d, uMoon), 0.0), 60.0) * 0.35 * uMoonUp;
   return c + uNight;
 }
 vec3 horizonFog(vec3 d) { return sky(normalize(vec3(d.x, 0.012, d.z))); }
@@ -115,6 +118,7 @@ async function build(profile) {
   const common = {
     uSun: { value: new Vector3() }, uZen: { value: C("zen") }, uHor: { value: C("hor") }, uHorCool: { value: C("horCool") }, uSunCol: { value: C("sun") },
     uNight: { value: C("night") }, uLight: { value: 0 }, uBand: { value: 0 }, uSunUp: { value: 0 },
+    uMoon: { value: new Vector3(0.45, 0.37, -0.81).normalize() }, uMoonCol: { value: new Color(0.55, 0.65, 0.9) }, uMoonUp: { value: 0 },
     uTime: { value: 0 }, uCam: { value: new Vector3() }, uNoise: { value: noise },
   };
 
@@ -127,6 +131,7 @@ async function build(profile) {
         float s = dot(d, uSun);
         float disk = smoothstep(0.99935, 0.99962, s) * step(0.0, d.y);
         c += uSunCol * 9.0 * disk * uSunUp;
+        c += uMoonCol * 5.0 * smoothstep(0.99955, 0.99972, dot(d, uMoon)) * uMoonUp;
         gl_FragColor = vec4(tone(c), 1.0); }`,
   }));
   sky.renderOrder = -2; sky.frustumCulled = false; scene.add(sky);
@@ -165,23 +170,27 @@ async function build(profile) {
 
   // the sea
   const ocean = new Mesh(new PlaneGeometry(80000, 80000), new ShaderMaterial({
-    uniforms: { ...common, uShafts: poolU, uLP: lightPos, uLC: lightCol, uDeep: { value: C("deep") }, uRipple: { value: new Vector4() } },
+    uniforms: { ...common, uShafts: poolU, uLP: lightPos, uLC: lightCol, uDeep: { value: C("deep") }, uRipple: { value: new Vector4() },
+      uAtoll: { value: Array.from({ length: 6 }, () => new Vector4()) }, uAtollOn: { value: 0 } },
     vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: SKY + `
       varying vec3 vW; uniform float uTime; uniform vec3 uCam, uDeep; uniform sampler2D uNoise;
-      uniform vec4 uShafts[${SHAFTS}], uRipple; uniform vec3 uLP[${LIGHTS}], uLC[${LIGHTS}];
+      uniform vec4 uShafts[${SHAFTS}], uRipple, uAtoll[6]; uniform float uAtollOn; uniform vec3 uLP[${LIGHTS}], uLC[${LIGHTS}];
       vec2 wave(vec2 x, float dist) {
         vec2 g = vec2(0.0);
         const int N = 6;
         float L[6] = float[6](74.0, 39.0, 21.0, 11.0, 6.0, 3.1);
-        float A[6] = float[6](0.10, 0.085, 0.075, 0.065, 0.055, 0.045);
-        float ang[6] = float[6](0.2, -0.45, 0.9, -1.2, 0.55, 2.1);
+        float A[6] = float[6](0.06, 0.06, 0.07, 0.065, 0.055, 0.045);
+        float ang[6] = float[6](0.2, -0.75, 1.3, -1.9, 0.55, 2.6);
         for (int i = 0; i < N; i++) {
           vec2 d = vec2(sin(ang[i]), -cos(ang[i]));
           float k = 6.2831 / L[i], w = sqrt(9.8 * k);
           float fade = exp(-dist / (L[i] * 55.0));
           g += d * A[i] * cos(dot(d, x) * k - w * uTime + float(i) * 1.7) * fade;
         }
+        vec2 sw = x / 420.0 + vec2(uTime * 0.004, uTime * 0.003);
+        float s0 = texture2D(uNoise, sw).r, sx = texture2D(uNoise, sw + vec2(0.003, 0.0)).r, sz = texture2D(uNoise, sw + vec2(0.0, 0.003)).r;
+        g += vec2(sx - s0, sz - s0) * 14.0 * exp(-dist / 5000.0);
         float fd = exp(-dist / 260.0);
         vec2 q = x / 38.0 + vec2(uTime * 0.018, -uTime * 0.011);
         float h0 = texture2D(uNoise, q).g, hx = texture2D(uNoise, q + vec2(0.004, 0.0)).g, hz = texture2D(uNoise, q + vec2(0.0, 0.004)).g;
@@ -191,6 +200,14 @@ async function build(profile) {
       void main(){
         vec3 toCam = uCam - vW; float dist = length(toCam); vec3 v = toCam / dist;
         vec2 g = wave(vW.xz, dist);
+        // atolls: a closed reef of surf round each lagoon; the quarantine lagoon lies dark
+        float reef = 0.0, lag = 0.0, quar = 0.0, rw = 9.0 + dist * 0.004;
+        float wob = (texture2D(uNoise, vW.xz / 1400.0).r - 0.5) * 0.16;
+        for (int i = 0; i < 6; i++) { vec4 A = uAtoll[i]; if (A.z <= 0.0) continue;
+          float d = length(vW.xz - A.xy) - A.z * (1.0 + wob);
+          reef = max(reef, exp(-d * d / (rw * rw))); float inside = smoothstep(6.0, -30.0, d); lag = max(lag, inside); if (A.w > 0.5) quar = max(quar, inside); }
+        reef *= uAtollOn; lag *= uAtollOn; quar *= uAtollOn;
+        g *= 1.0 - 0.7 * lag;
         // the boundary answering: a ring of light that runs out across the water from the one secret
         vec2 rq = vW.xz - uRipple.xy; float rd = length(rq) + 1e-3, rx = rd - uRipple.z;
         float rp = exp(-rx * rx / 420.0) * uRipple.w;
@@ -199,9 +216,14 @@ async function build(profile) {
         float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
         vec3 r = reflect(-v, n); r.y = abs(r.y) + 0.002;
         vec3 water = uDeep * (0.15 + 0.85 * uLight) + uSunCol * 0.012 * uSunUp * max(dot(n, uSun), 0.0);
+        water = mix(water, vec3(0.010, 0.085, 0.080) * (0.12 + 0.88 * uLight), lag * (1.0 - quar));
+        water = mix(water, vec3(0.030, 0.006, 0.006) * (0.2 + 0.8 * uLight), quar);
         vec3 col = mix(water, sky(r), fres);
         float rs = max(dot(r, uSun), 0.0);
         col += uSunCol * (pow(rs, 900.0) * 14.0 + pow(rs, 90.0) * 0.55) * uSunUp;
+        float rm = max(dot(r, uMoon), 0.0); col += uMoonCol * (pow(rm, 700.0) * 9.0 + pow(rm, 60.0) * 0.12) * uMoonUp;
+        float foam = 0.55 + 0.45 * texture2D(uNoise, vW.xz / 60.0 + uTime * 0.01).g;
+        col = mix(col, vec3(0.85, 0.84, 0.80) * (0.08 + 0.92 * uLight) * foam, reef * 0.8);
         for (int i = 0; i < ${SHAFTS}; i++) {
           vec4 p = uShafts[i]; if (p.w <= 0.0) continue;
           vec2 dd = vW.xz - p.xy; float pool = exp(-dot(dd, dd) / (p.z * p.z));
@@ -280,7 +302,9 @@ async function build(profile) {
   const lantern = glow(mood.lantern, LANTERN), decoy = glow([0.25, 0.32, 0.42], DECOY);
   const intruder = glow([3.2, 0.25, 0.18], new Vector3());
 
-  return { renderer, scene, camera, common, sky, stars, ocean, clouds, shaftData, shaftMeshes, shaftU, poolU, lightPos, lightCol,
+  const A = buildActs({ scene, common, SKY, profile, mood });
+  A.atolls.forEach((a, i) => ocean.material.uniforms.uAtoll.value[i].set(a.x, a.z, a.r, a.quarantine ? 1 : 0));
+  return { A, renderer, scene, camera, common, sky, stars, ocean, clouds, shaftData, shaftMeshes, shaftU, poolU, lightPos, lightCol,
     lantern, decoy, intruder, LANTERN, DECOY, nShafts, years, lay, moves, profile, mobile, get ratio() { return ratio; }, set ratio(v) { ratio = v; } };
 }
 
@@ -297,19 +321,34 @@ function openPanel(fill, opener) {
   body.replaceChildren(); fill(body, (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; body.append(e); return e; });
   p.hidden = false; panel.opener = opener || document.activeElement; $("world-panel-close").focus();
 }
-function closePanel() { const p = $("world-panel"); if (p.hidden) return; p.hidden = true; panel.opener?.focus?.(); world.fly(world.HOME); }
+function closePanel() { const p = $("world-panel"); if (p.hidden) return; p.hidden = true; panel.opener?.focus?.(); world.fly(world.HOMEFOR ? world.HOMEFOR() : world.HOME); }
 
 // ---------------------------------------------------------------- the world
 const world = {};
+const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+const ACT_NAMES = ["Light", "Sky and sea", "Land", "Lights above", "Moving things", "The keeper's record"];
+// the day passes as the world fills: dawn, morning, day, evening, night, and dawn again
+const DAY = [
+  { el: 1.7, az: 0.38, light: 1, band: 0.65, up: 1, stars: 0, moon: 0, shafts: 1, zen: mood.zen, hor: mood.hor, cool: mood.horCool, sun: mood.sun },
+  { el: 9, az: 1.15, light: 1.1, band: 0.3, up: 1, stars: 0, moon: 0, shafts: 0.8, zen: [0.012, 0.045, 0.13], hor: [0.85, 0.50, 0.26], cool: [0.16, 0.20, 0.32], sun: [2.6, 1.8, 1.0] },
+  { el: 18, az: 2.3, light: 1.2, band: 0.1, up: 1, stars: 0, moon: 0, shafts: 0.55, zen: [0.014, 0.055, 0.16], hor: [0.78, 0.58, 0.40], cool: [0.24, 0.30, 0.44], sun: [2.7, 2.15, 1.5] },
+  { el: 1.0, az: 3.45, light: 0.75, band: 0.9, up: 1, stars: 0.3, moon: 0, shafts: 0.2, zen: [0.008, 0.018, 0.06], hor: [0.9, 0.32, 0.11], cool: [0.07, 0.075, 0.14], sun: [2.4, 1.0, 0.35] },
+  { el: -10, az: 4.4, light: 0.8, band: 0.05, up: 0, stars: 1, moon: 1, shafts: 0, zen: [0.016, 0.032, 0.09], hor: [0.06, 0.08, 0.15], cool: [0.05, 0.07, 0.13], sun: [2.4, 1.0, 0.35] },
+  { el: 2.4, az: 0.38 + Math.PI * 2, light: 1, band: 0.6, up: 1, stars: 0, moon: 0, shafts: 1, zen: mood.zen, hor: mood.hor, cool: mood.horCool, sun: mood.sun },
+];
+const mixDay = (a, b, k) => { const o = {}; for (const key in a) o[key] = Array.isArray(a[key]) ? a[key].map((v, i) => lerp(v, b[key][i], k)) : lerp(a[key], b[key], k); return o; };
+
 async function start() {
-  const off = () => { showDocument(); view.hidden = true; };   // nothing to switch to
+  const hasDoc = !!document.querySelector("main");
+  const off = () => { showDocument(hasDoc ? "" : "Showing the document view."); view.hidden = !hasDoc ? false : true; };
   if (!canRun()) return off();
-  let profile;
-  try { profile = await (await fetch(base + "profile.json")).json(); } catch { return off(); }
+  let profile, bytes;
+  try { bytes = await (await fetch(stage.dataset.profile || base + "profile.json")).arrayBuffer(); profile = JSON.parse(new TextDecoder().decode(bytes)); } catch { return off(); }
   let W;
   try { W = await build(profile); } catch (err) { console.warn(err); return off(); }
   Object.assign(world, W);
-  const { renderer, scene, camera, common, lay, moves, years } = W;
+  const { renderer, camera, common, years, A } = W, L = profile.layers;
+  renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); showDocument("Showing the document view."); });
 
   // camera: yaw/pitch around a position that glides
   const HOME = { pos: new Vector3(0, 9, 0), yaw: innerWidth < innerHeight ? 0.13 : 0, pitch: 0.045 };   // upright phones turn a little toward the sun
@@ -317,117 +356,160 @@ async function start() {
   const cam = { pos: HOME.pos.clone(), yaw: HOME.yaw, pitch: 0.045 };
   let goal = { ...HOME, pos: HOME.pos.clone() };
   world.fly = (g) => { goal = { pos: g.pos.clone(), yaw: g.yaw, pitch: g.pitch }; };
-  const look = (from, at) => { const d = at.clone().sub(from); return { pos: from, yaw: Math.atan2(d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; };
+  const look = (from, at) => { const d = at.clone().sub(from); return { pos: from.clone(), yaw: Math.atan2(d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; };
+  const vantage = (k) => (k === 0 ? HOME : look(A.sites[k].view.from, A.sites[k].view.to));
+
+  // ---- acts
+  const startAt = [0, null, null, null, null, null], prog = [0, 0, 0, 0, 0, 0];
+  let cur = 0, auto = !Q.has("act");
+  const actsNav = $("w-acts");
+  ROMAN.forEach((r, k) => { const b = document.createElement("button"); b.type = "button"; b.textContent = r; b.setAttribute("aria-label", `Act ${r}: ${ACT_NAMES[k]}`);
+    b.addEventListener("click", () => { stopAuto(); begin(k); }); actsNav.append(b); });
+  function hud() {
+    $("w-act").textContent = `${ROMAN[cur]} · ${ACT_NAMES[cur]}`; $("w-question").textContent = L[cur].question;
+    [...actsNav.children].forEach((b, k) => { b.toggleAttribute("aria-current", k === cur); b.disabled = k > 0 && startAt[k] == null && !(k === cur + 1); });
+    $("w-next").hidden = auto || cur >= 5; $("w-result").textContent = "";
+  }
+  function begin(k) {
+    for (let j = 1; j < k; j++) if (startAt[j] == null) startAt[j] = T - 8;   // earlier acts complete at once
+    if (startAt[k] == null) startAt[k] = T;
+    cur = k; clearIntruder(); world.fly(vantage(k)); hud();
+  }
+  function stopAuto() { if (auto) { auto = false; hud(); } }
+  $("w-next").addEventListener("click", () => begin(Math.min(5, cur + 1)));
 
   // ---- labels (short words in the world; the full statements are in the panel)
   const labels = [];
-  const label = (text, pos, onOpen, cls = "") => {
+  const label = (text, pos, onOpen, cls = "", act = 0) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "w-label " + cls; b.append(Object.assign(document.createElement("span"), { textContent: text })); b.hidden = true;
-    b.addEventListener("click", (e) => { e.stopPropagation(); onOpen(b); });
-    $("world-labels").append(b); const L = { b, pos, on: 0 }; labels.push(L); return L;
+    b.addEventListener("click", (e) => { e.stopPropagation(); stopAuto(); onOpen(b);
+      if (!intr.done.includes(Lb)) { const c = camera.position, to = pos.clone(); const from = c.clone().lerp(to, 0.5); from.y = Math.max(from.y, Math.min(to.y + 60, 900)); world.fly(look(from, to)); } });
+    $("world-labels").append(b); const Lb = { b, pos, act, on: 0 }; labels.push(Lb); return Lb;
   };
-  const layerPanel = (focusRe) => (opener) => {
-    world.fly(look(new Vector3(-150, 40, -560), W.LANTERN));
-    openPanel((body, add) => {
-      add("p", "I · Light · " + lay.title, "w-kicker");
-      add("h2", lay.question, "w-q");
-      add("p", lay.statement, "w-statement");
-      const ol = add("ol", "", "w-work");
-      const work = [...lay.work].sort((a, b) => (focusRe && focusRe.test(b.text)) - (focusRe && focusRe.test(a.text)));
-      for (const w of work) { const li = document.createElement("li"); const p = document.createElement("p"); p.textContent = w.text; li.append(p, source(w.src, profile.sources)); ol.append(li); }
-      const t = add("p", "", "w-tools"); t.textContent = lay.tools.join(" · ");
-    }, opener);
-  };
-  const lLantern = label("one identity · one secret", W.LANTERN.clone().setY(95), layerPanel(/managed identity/));
-  const lDecoy = label("decoy · 403", W.DECOY.clone().setY(22), layerPanel(/decoy/), "w-cold");
-  const lYears = label(`${years.figure} years`, new Vector3(0, 980, -3500), (opener) => {
-    world.fly(look(new Vector3(0, 40, -300), new Vector3(0, 420, -3000)));
-    openPanel((body, add) => {
-      add("p", `${W.nShafts} shafts of light · one for each year`, "w-kicker");
-      add("h2", `${years.figure} ${years.label}`, "w-q");
-      const ol = add("ol", "", "w-work");
-      for (const t of profile.timeline) { const li = document.createElement("li"); const p = document.createElement("p"); p.textContent = `${t.from} — ${t.to} · ${t.title}`; li.append(p); ol.append(li); }
-    }, opener);
-  });
-  const who = profile.subject, focus = Object.values(profile.focus).find((f) => location.pathname.replace(/\/$/, "").endsWith("/" + f.path) && f.path) || Object.values(profile.focus)[0];
+  const list = (add, items) => { const ol = add("ol", "", "w-work");
+    for (const w of items) { const li = document.createElement("li"); const p = document.createElement("p"); p.textContent = w.text; li.append(p); if (w.src) li.append(source(w.src, profile.sources)); ol.append(li); } };
+  const layerPanel = (k, focusRe) => (opener) => openPanel((body, add) => {
+    const lay = L[k];
+    add("p", `${ROMAN[k]} · ${ACT_NAMES[k]} · ${lay.title}`, "w-kicker"); add("h2", lay.question, "w-q"); add("p", lay.statement, "w-statement");
+    list(add, [...lay.work].sort((a, b) => (focusRe && focusRe.test(b.text)) - (focusRe && focusRe.test(a.text))));
+    add("p", lay.tools.join(" · "), "w-tools");
+  }, opener);
+  $("w-layer").addEventListener("click", (e) => { stopAuto(); layerPanel(cur)(e.currentTarget); });
+  const lLantern = label("one identity · one secret", W.LANTERN.clone().setY(95), layerPanel(0, /managed identity/));
+  const lDecoy = label("decoy · 403", W.DECOY.clone().setY(22), layerPanel(0, /decoy/), "w-cold");
+  const lYears = label(`${years.figure} years`, new Vector3(0, 980, -3500), (opener) => openPanel((body, add) => {
+    add("p", `${W.nShafts} shafts of light · one for each year`, "w-kicker"); add("h2", `${years.figure} ${years.label}`, "w-q");
+    list(add, profile.timeline.map((t) => ({ text: `${t.from} — ${t.to} · ${t.title}` })));
+  }, opener));
+  for (const s of A.labels) label(s.text, s.pos, (opener) => openPanel((body, add) => {
+    add("p", s.panel.kicker, "w-kicker"); add("h2", s.panel.title || s.text, "w-q"); list(add, s.panel.items);
+  }, opener), s.cls, s.act);
+  const who = profile.subject, focus = Object.values(profile.focus).find((f) => f.path && location.pathname.replace(/\/$/, "").endsWith("/" + f.path)) || Object.values(profile.focus)[0];
   $("w-name").textContent = who.name; $("w-role").textContent = focus.role;
-  $("w-act").textContent = "I · Light"; $("w-question").textContent = lay.question;
-  $("w-ident").addEventListener("click", (e) => openPanel((body, add) => {
+  $("w-ident").addEventListener("click", (e) => { stopAuto(); openPanel((body, add) => {
     add("p", focus.label, "w-kicker"); add("h2", who.name, "w-q"); add("p", focus.summary, "w-statement");
     const ul = add("ul", "", "w-stats"); for (const st of who.stats) { const li = document.createElement("li"); li.textContent = `${st.figure} ${st.label}`; ul.append(li); }
-  }, e.currentTarget));
+  }, e.currentTarget); });
 
-  // ---- the intruder: a red light that replays the recorded lab results for this layer, and nothing else
-  const intr = { on: false, k: -1, t: 0, from: new Vector3(), to: new Vector3(), done: [] };
-  const short = (m) => { const o = m.out[0]; const code = o.match(/\b(\d{3})\b/); return (code ? code[1] : o.split(" — ")[0]) + " · " + m.control; };
-  $("w-intruder").addEventListener("click", () => {
-    if (intr.on) return;
-    for (const L of intr.done) { L.b.remove(); labels.splice(labels.indexOf(L), 1); }
-    intr.done = []; intr.on = true; intr.k = -1; next();
-    world.fly(look(new Vector3(-260, 70, -330), W.LANTERN.clone().setY(0)));
-    $("w-intruder").disabled = true; $("w-result").textContent = "";
+  // ---- the intruder: a red light that replays this layer's recorded lab results, and nothing else.
+  //      At the record (Evidence) the check is live: your browser hashes profile.json, then a copy with one byte changed.
+  const intr = { on: false, k: -1, t: 0, list: [], from: new Vector3(), to: new Vector3(), site: null, done: [] };
+  const allMoves = profile.lab_run.stages.flatMap((s) => s.moves);
+  const code = (m) => { const o = m.out[0], c = o.match(/\b(\d{3})\b/); return c ? c[1] : o.split(" — ")[0].replace(/[()]/g, ""); };
+  const site = (k) => (k === 0 ? { target: W.LANTERN.clone(), stop: 150, water: true } : A.sites[k]);
+  function clearIntruder() { intr.on = false; for (const Lb of intr.done) { Lb.b.remove(); labels.splice(labels.indexOf(Lb), 1); } intr.done = []; $("w-intruder").disabled = false; }
+  async function sealMoves() {
+    const hex = async (b) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map((x) => x.toString(16).padStart(2, "0")).join("");
+    const h1 = await hex(bytes), copy = new Uint8Array(bytes.slice(0)), at = new TextDecoder().decode(bytes).indexOf("29");
+    copy[at >= 0 ? at : 10] ^= 1; const h2 = await hex(copy.buffer);
+    const seal = document.getElementById("seal")?.dataset.digest, holds = seal ? h1 === seal : true;
+    const fill = (title, lines, verdict) => (body, add) => { add("p", "Live, in your browser · SHA-256", "w-kicker"); add("h2", title, "w-q"); add("pre", lines.join("\n"), "w-out"); add("p", verdict, "w-verdict"); };
+    return [
+      { short: `seal ${holds ? "holds" : "broken"} · ${h1.slice(0, 8)}…`, cls: holds ? "w-held" : "w-red", verdict: "held",
+        fill: fill("Hash the record as it is", [`profile.json  ${h1}`, seal ? `the page's seal ${seal}` : ""], holds ? "Matches the seal" : "Does not match the seal") },
+      { short: `one byte changed · seal broken`, cls: "w-red", verdict: "held", inside: true,
+        fill: fill("Change one byte, hash again", [`original  ${h1}`, `changed   ${h2}`], "One byte breaks the seal") },
+    ];
+  }
+  $("w-intruder").addEventListener("click", async () => {
+    if (intr.on) return; stopAuto(); clearIntruder();
+    intr.list = cur === 5 ? await sealMoves() : allMoves.filter((m) => m.layer === L[cur].id);
+    if (!intr.list.length) return;
+    intr.site = site(cur); intr.on = true; intr.k = -1; $("w-intruder").disabled = true; $("w-result").textContent = ""; next();
+    const s = intr.site, c = camera.position, back = new Vector3(c.x - s.target.x, 0, c.z - s.target.z).setLength(s.stop + 520);
+    // on land the act's own view already frames the target; flying closer would put the camera in the hillside
+    if (s.water) world.fly(look(s.target.clone().add(back).setY(s.target.y + 70 + s.stop * 0.3), s.target.clone().setY(s.target.y * 0.6)));
   });
   function next() {
-    intr.k++; intr.t = 0;
-    if (intr.k >= moves.length) {
+    intr.k++; intr.t = 0; const n = intr.list.length;
+    if (intr.k >= n) {
       intr.on = false; $("w-intruder").disabled = false;
-      const held = moves.filter((m) => m.verdict === "held").length;
-      $("w-result").textContent = `${moves.length} attempts · ${held} refused · recorded ${profile.lab_run.date}`;
+      const held = intr.list.filter((m) => m.verdict === "held").length, finding = intr.list.filter((m) => m.verdict === "finding").length;
+      $("w-result").textContent = cur === 5 ? "Seal checked live in your browser"
+        : `${n} attempt${n > 1 ? "s" : ""} · ${held} refused${finding ? ` · ${finding} finding` : ""} · recorded ${profile.lab_run.date}`;
       return;
     }
-    const a = -2.0 + 1.7 * (intr.k / Math.max(1, moves.length - 1));   // out of the dark sea, from the left round to the far side
-    intr.from.set(W.LANTERN.x + Math.sin(a) * 760, 5, W.LANTERN.z - Math.cos(a) * 760);
-    intr.to.set(W.LANTERN.x + Math.sin(a) * 150, 5, W.LANTERN.z - Math.cos(a) * 150);
+    const s = intr.site, m = intr.list[intr.k], c = camera.position;
+    const base0 = Math.atan2(c.x - s.target.x, c.z - s.target.z), a = base0 + (n > 1 ? -1.0 + 2.0 * intr.k / (n - 1) : 0.4);
+    const y = s.water ? 5 : s.target.y + 30;
+    intr.from.set(s.target.x + Math.sin(a) * (s.stop + 620), y, s.target.z + Math.cos(a) * (s.stop + 620));
+    const reach = m.verdict === "finding" || m.verdict === "design" || m.inside ? 0.15 : 1;   // a finding gets through; the record shows it
+    intr.to.set(s.target.x + Math.sin(a) * s.stop * reach, y, s.target.z + Math.cos(a) * s.stop * reach);
   }
   function stepIntruder(dt) {
     if (!intr.on) { W.intruder.material.uniforms.uI.value = 0; W.lightCol.value[2].set(0, 0, 0); W.lightCol.value[3].set(0, 0, 0); W.ocean.material.uniforms.uRipple.value.w = 0; return; }
-    intr.t += dt; const m = moves[intr.k], T = intr.t;
+    intr.t += dt; const m = intr.list[intr.k], T = intr.t, s = intr.site;
     const go = smooth(0, 2.2, T), back = smooth(2.6, 3.6, T);
-    W.intruder.position.lerpVectors(intr.from, intr.to, go - back * 0.35); W.intruder.position.y = 5 - back * 12;
+    W.intruder.position.lerpVectors(intr.from, intr.to, go - back * 0.35); W.intruder.position.y = intr.to.y - back * 12;
     W.intruder.material.uniforms.uSize.value = 46; W.intruder.material.uniforms.uI.value = (1 - back) * (0.8 + 0.2 * Math.sin(T * 30));
     W.lightCol.value[2].set(1.6, 0.1, 0.06).multiplyScalar(1 - back); W.lightPos.value[2].copy(W.intruder.position);
-    const hit = smooth(2.15, 2.25, T) * (1 - smooth(2.25, 3.4, T));
-    const rr = smooth(2.2, 3.8, T), on = T > 2.2 && T < 3.8 ? 1 - rr : 0;
-    W.ocean.material.uniforms.uRipple.value.set(W.LANTERN.x, W.LANTERN.z, 150 + rr * 380, on * on);
-    W.lightCol.value[3].copy(W.lightCol.value[0]).multiplyScalar(hit * 1.2); W.lightPos.value[3].copy(intr.to);
-    if (T >= 2.2 && !m._shown) {
-      m._shown = true;
-      const L = label(short(m), intr.to.clone().setY(40), (opener) => openPanel((body, add) => {
+    const hit = smooth(2.15, 2.25, T) * (1 - smooth(2.25, 3.4, T)), rr = smooth(2.2, 3.8, T), on = T > 2.2 && T < 3.8 ? 1 - rr : 0;
+    W.ocean.material.uniforms.uRipple.value.set(s.target.x, s.target.z, s.stop + rr * 380, s.water ? on * on : 0);
+    W.lightCol.value[3].copy(m.verdict === "finding" ? new Vector3(1.4, 0.12, 0.05) : W.lightCol.value[0].lengthSq() ? W.lightCol.value[0] : new Vector3(0.6, 0.4, 0.15)).multiplyScalar(hit * 1.2);
+    W.lightPos.value[3].copy(intr.to);
+    if (T >= 2.2 && !intr.shown) {
+      intr.shown = true;
+      const text = m.short || `${code(m)} · ${m.control}`, cls = m.cls || (m.verdict === "finding" ? "w-red" : m.verdict === "held" ? "w-held" : "w-cold");
+      const Lb = label(text, intr.to.clone().setY(intr.to.y + 40), (opener) => openPanel(m.fill || ((body, add) => {
         add("p", `Recorded ${profile.lab_run.date} · ${m.ref}`, "w-kicker"); add("h2", m.label, "w-q");
         add("pre", m.cmd, "w-cmd"); add("pre", m.out.join("\n"), "w-out");
-        add("p", (m.verdict === "held" ? "Held · " : m.verdict === "finding" ? "Finding · " : "") + m.control, "w-verdict");
+        add("p", (m.verdict === "held" ? "Held · " : m.verdict === "finding" ? "Finding · " : m.verdict === "design" ? "By design · " : "") + m.control, "w-verdict");
         add("p", m.why, "w-statement"); add("p", m.seen, "w-seen");
         const a = add("a", "Evidence folder", "w-src"); a.href = profile.lab_run.evidence;
-      }, opener), m.verdict === "finding" ? "w-red" : "w-held");
-      intr.done.push(L);
+      }), opener), cls, cur);
+      intr.done.push(Lb);
     }
-    if (T > 3.8) { m._shown = false; next(); }
+    if (T > 3.8) { intr.shown = false; next(); }
   }
 
   // ---- input: drag to look around, tap a place to fly in
   const canvas = renderer.domElement; let down = null;
-  canvas.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), yaw: goal.yaw, pitch: goal.pitch, moved: false }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointerdown", (e) => { stopAuto(); down = { x: e.clientX, y: e.clientY, t: performance.now(), yaw: goal.yaw, pitch: goal.pitch, moved: false }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove", (e) => {
     if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (Math.hypot(dx, dy) > 6) down.moved = true;
     const k = camera.fov * D2R / innerHeight;
-    goal.yaw = Math.max(-1.2, Math.min(1.2, down.yaw - dx * k)); goal.pitch = Math.max(-0.25, Math.min(0.7, down.pitch + dy * k));
+    goal.yaw = down.yaw - dx * k; goal.pitch = Math.max(-0.5, Math.min(0.7, down.pitch + dy * k));
   });
   canvas.addEventListener("pointerup", (e) => {
     const d = down; down = null; if (!d || d.moved || performance.now() - d.t > 450) return;
-    // a tap: the nearest label within reach opens; otherwise glide toward the place on the sea
+    // a tap: the nearest label within reach opens; otherwise glide toward the place tapped
     let best = null, bd = 70;
-    for (const L of labels) { if (L.b.hidden) continue; const r = L.b.getBoundingClientRect(); const dd = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY); if (dd < bd) { bd = dd; best = L; } }
+    for (const Lb of labels) { if (Lb.b.hidden) continue; const r = Lb.b.getBoundingClientRect(); const dd = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY); if (dd < bd) { bd = dd; best = Lb; } }
     if (best) return best.b.click();
     const dir = new Vector3((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1, 0.5).unproject(camera).sub(camera.position).normalize();
     if (dir.y >= -0.002) return;
     const hit = camera.position.clone().add(dir.multiplyScalar(-camera.position.y / dir.y));
-    const to = cam.pos.clone().lerp(hit, 0.45); to.y = Math.max(9, to.y); if (to.length() > 2600) to.setLength(2600);
+    const to = cam.pos.clone().lerp(hit, 0.45); to.y = Math.max(12, to.y * 0.8); if (to.length() > 5000) to.setLength(5000);
     goal = { pos: to, yaw: goal.yaw, pitch: goal.pitch };
   });
   $("world-panel-close").addEventListener("click", closePanel);
   addEventListener("keydown", (e) => { if (e.key === "Escape") closePanel(); });
-  view.addEventListener("click", () => { if (root.classList.contains("in-world")) { showDocument(); view.focus(); } else { showWorld(); } });
+  world.HOMEFOR = () => vantage(cur);
+  view.addEventListener("click", () => {
+    if (!hasDoc) { location.href = view.dataset.href || base; return; }
+    if (root.classList.contains("in-world")) { showDocument(); view.focus(); } else { showWorld(); }
+  });
 
   // ---- size
   const resize = () => {
@@ -441,21 +523,27 @@ async function start() {
   addEventListener("resize", resize); resize();
 
   // ---- the clock. The opening: darkness, a line of light on the horizon, the sun, then the shafts.
-  let T = 0, fpsAcc = 0, fpsN = 0, fpsT = 0;
-  const v3 = new Vector3();
+  let T = Q.has("act") ? 16 : 0, fpsAcc = 0, fpsN = 0, fpsT = 0;
+  if (Q.has("act")) { const k = Math.max(0, Math.min(5, parseInt(Q.get("act"), 10) - 1)); for (let j = 1; j < k; j++) startAt[j] = T - 8; begin(k); const v = vantage(k); cam.pos.copy(v.pos); cam.yaw = v.yaw; cam.pitch = v.pitch; }
+  hud();
+  const v3 = new Vector3(), sunV = new Vector3();
   world.fps = 0;
   function frame(dt) {
     T += dt; common.uTime.value = T + 40;
-    const stars = smooth(0.2, 1.4, T) * (1 - smooth(3.2, 6.5, T)) * 0.75;
-    common.uBand.value = smooth(1.0, 3.2, T) * (1 - 0.35 * smooth(6, 10, T));
-    common.uLight.value = smooth(1.8, 8.5, T);
-    common.uSunUp.value = smooth(2.2, 6.5, T);
-    const el = lerp(-2.2, 1.7, smooth(2.0, 10, T)) * D2R;
-    const az = 0.38;   // the sun stands a little right of the shafts
-    common.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();
-    W.stars.material.uniforms.uStars.value = stars;
+    if (auto && cur < 5 && T > (cur === 0 ? 14 : startAt[cur] + 11)) begin(cur + 1);
+    prog[0] = smooth(0, 9, T);
+    for (let k = 1; k < 6; k++) prog[k] = startAt[k] == null ? 0 : smooth(startAt[k], startAt[k] + 7, T);
+    // the light of the day: the opening ramps act I's light in from darkness, later acts blend toward theirs
+    let P = { ...DAY[0], el: lerp(-2.2, 1.7, smooth(2.0, 10, T)), light: smooth(1.8, 8.5, T), up: smooth(2.2, 6.5, T),
+      band: smooth(1.0, 3.2, T) * (1 - 0.35 * smooth(6, 10, T)), stars: smooth(0.2, 1.4, T) * (1 - smooth(3.2, 6.5, T)) * 0.75 };
+    for (let k = 1; k < 6; k++) if (startAt[k] != null) P = mixDay(P, DAY[k], smooth(startAt[k], startAt[k] + 6, T));
+    common.uZen.value.setRGB(...P.zen); common.uHor.value.setRGB(...P.hor); common.uHorCool.value.setRGB(...P.cool); common.uSunCol.value.setRGB(...P.sun);
+    common.uLight.value = P.light; common.uBand.value = P.band; common.uSunUp.value = P.up * smooth(-6, 0.5, P.el); common.uMoonUp.value = P.moon;
+    const el = P.el * D2R, az = P.az;
+    common.uSun.value.copy(sunV.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize());
+    W.stars.material.uniforms.uStars.value = P.stars;
     for (let i = 0; i < W.nShafts; i++) {
-      const sd = W.shaftData[i], o = smooth(4.0 + i * 0.5, 5.8 + i * 0.5, T);
+      const sd = W.shaftData[i], o = smooth(4.0 + i * 0.5, 5.8 + i * 0.5, T) * P.shafts;
       sd.open = o; W.shaftMeshes[i].material.uniforms.uOpen.value = o;
       W.shaftU.value[i].set(sd.top.x, sd.top.z, 420, o); W.poolU.value[i].set(sd.bot.x, sd.bot.z, 380, o * 0.5);
     }
@@ -465,10 +553,12 @@ async function start() {
     W.lightPos.value[0].copy(W.LANTERN); W.lightCol.value[0].set(...mood.lantern).multiplyScalar(0.22 * lit * pulse);
     W.decoy.material.uniforms.uI.value = smooth(7.6, 9, T) * 0.32; W.decoy.material.uniforms.uSize.value = 26;
     W.lightPos.value[1].copy(W.DECOY); W.lightCol.value[1].set(0.02, 0.03, 0.05).multiplyScalar(smooth(7.6, 9, T));
+    W.ocean.material.uniforms.uAtollOn.value = prog[1];
+    A.update(T, prog, 1);
     stepIntruder(dt);
 
-    // camera glide; a slow breath of drift once the act is complete
-    const k = 1 - Math.exp(-dt * 1.6);
+    // camera glide; a slow breath of drift once the act has settled
+    const k = 1 - Math.exp(-dt * 1.4);
     cam.pos.lerp(goal.pos, k); cam.yaw = lerp(cam.yaw, goal.yaw, k); cam.pitch = lerp(cam.pitch, goal.pitch, k);
     const drift = smooth(9, 14, T);
     camera.position.copy(cam.pos).add(v3.set(Math.sin(T * 0.05) * 6 * drift, Math.sin(T * 0.21) * 0.6, 0));
@@ -477,36 +567,44 @@ async function start() {
     common.uCam.value.copy(camera.position);
     W.ocean.position.set(camera.position.x, 0, camera.position.z);
     W.sky.position.copy(camera.position); W.stars.position.copy(camera.position);
-    renderer.render(scene, camera);
+    A.setScale(renderer.domElement.height / (2 * Math.tan(camera.fov * D2R / 2)), W.ratio, P.up * Math.min(1, P.light));
+    renderer.render(W.scene, camera);
 
-    // labels follow their places; HUD arrives once there is light
-    const ui = smooth(7.5, 9.0, T);
-    stage.style.setProperty("--ui", ui.toFixed(3));
-    const shown = { [lLantern.b.textContent]: smooth(8, 9.5, T), [lDecoy.b.textContent]: smooth(8.6, 10, T), [lYears.b.textContent]: smooth(9.2, 10.6, T) };
-    for (const L of labels) {
-      const a = L.b.textContent in shown ? shown[L.b.textContent] : 1;
-      v3.copy(L.pos).project(camera);
+    // labels follow their places, and only the current act's words are shown
+    stage.style.setProperty("--ui", smooth(7.5, 9.0, T).toFixed(3));
+    const first = { [lLantern.b.textContent]: smooth(8, 9.5, T), [lDecoy.b.textContent]: smooth(8.6, 10, T), [lYears.b.textContent]: smooth(9.2, 10.6, T) };
+    const placed = [], hudR = document.querySelector(".w-top").getBoundingClientRect();
+    for (const Lb of labels) {
+      const a = Lb.act !== cur ? 0 : cur === 0 && Lb.b.textContent in first ? first[Lb.b.textContent] : intr.done.includes(Lb) ? 1 : smooth(0.55, 0.85, prog[cur]);
+      v3.copy(Lb.pos).project(camera);
       const vis = a > 0.01 && v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
-      L.b.hidden = !vis; if (!vis) continue;
-      const half = L.b.offsetWidth / 2 + 8, x = Math.max(half, Math.min(innerWidth - half, (v3.x + 1) / 2 * innerWidth));   // keep words on screen
-      L.b.style.transform = `translate(${x.toFixed(1)}px, ${((1 - v3.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%, -100%)`;
-      L.b.style.opacity = a.toFixed(3);
+      Lb.b.hidden = !vis; if (!vis) continue;
+      const half = Lb.b.offsetWidth / 2 + 8, x = Math.max(half, Math.min(innerWidth - half, (v3.x + 1) / 2 * innerWidth));   // keep words on screen
+      let y = (1 - v3.y) / 2 * innerHeight; const bw = Lb.b.offsetWidth, bh = Lb.b.offsetHeight - 14;
+      for (let pass = 0; pass < 6; pass++) { const hit = placed.find((q) => Math.abs(q.x - x) < (q.w + bw) / 2 + 6 && Math.abs(q.y - y) < bh + 4); if (!hit) break; y = hit.y - bh - 6; }
+      if (Math.abs(x - (hudR.left + hudR.right) / 2) < (hudR.width + bw) / 2 + 6) y = Math.max(y, hudR.bottom + Lb.b.offsetHeight + 4);   // never over the act buttons
+      placed.push({ x, y, w: bw });
+      Lb.b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+      Lb.b.style.opacity = a.toFixed(3);
     }
-    $("w-intruder").hidden = T < 10;
+    $("w-intruder").hidden = T < 10 || prog[cur] < 0.8;
   }
   world.frame = frame;
   world.time = () => T;
+  world.act = () => cur;
 
+  const fpsEl = Q.has("fps") ? $("w-fps") : null;
   function loop(now) {
     if (!running) return;
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     frame(dt);
-    // frame-rate guard: lower the resolution first; only a device that still cannot keep up gets the document
+    // frame-rate guard: lower the resolution first; only if that is not enough, show the document view
     fpsAcc += dt; fpsN++;
     if (fpsAcc >= 2) {
       world.fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; fpsT++;
+      if (fpsEl) { fpsEl.hidden = false; fpsEl.textContent = `${world.fps.toFixed(0)} fps · ${W.ratio.toFixed(2)}× · act ${ROMAN[cur]}`; }
       if (fpsT > 1 && world.fps < 45 && W.ratio > 0.75) { W.ratio = Math.max(0.75, W.ratio * 0.8); resize(); }
-      else if (fpsT > 3 && world.fps < 20 && W.ratio <= 0.75) return showDocument("This device draws the world too slowly, so here is the document.");
+      else if (fpsT > 3 && world.fps < 20 && W.ratio <= 0.75) return showDocument("Showing the document view.");
     }
     requestAnimationFrame(loop);
   }
@@ -514,5 +612,6 @@ async function start() {
   window.__world = world;   // read by the frame-rate check and the capture scripts
   showWorld();
   world.ratioNow = () => W.ratio;
+  world.counts = { ...A.counts, shafts: W.nShafts };
 }
-start().catch((err) => { console.warn(err); showDocument(); view.hidden = true; });
+start().catch((err) => { console.warn(err); showDocument("Showing the document view."); });

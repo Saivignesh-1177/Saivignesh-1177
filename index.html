@@ -22,9 +22,10 @@
 <div id="world" hidden>
   <canvas id="world-canvas" role="img" aria-label="A world coming into being: darkness, then sea, cloud and light. The labels open each statement and its source."></canvas>
   <div id="world-labels"></div>
-  <p class="w-act"><span id="w-act"></span> <span id="w-question"></span></p>
+  <div class="w-top"><button type="button" id="w-layer" class="w-act"><span id="w-act"></span> <span id="w-question"></span></button><nav id="w-acts" class="w-acts" aria-label="Acts"></nav></div>
   <button type="button" id="w-ident" class="w-ident"><span id="w-name"></span> <span id="w-role"></span></button>
-  <div class="w-actions"><button type="button" id="w-intruder" hidden>Send an intruder</button><p id="w-result" aria-live="polite"></p></div>
+  <div class="w-actions"><button type="button" id="w-next" hidden>Next act</button> <button type="button" id="w-intruder" hidden>Send an intruder</button><p id="w-result" aria-live="polite"></p></div>
+  <p id="w-fps" hidden></p>
   <aside id="world-panel" hidden aria-label="Statement and source"><button type="button" id="world-panel-close">Close</button><div id="world-panel-body"></div></aside>
 </div>
 <a class="skip" href="#identity">Skip to content</a>
@@ -168,7 +169,7 @@
   <p>Every statement cites its source: a period of professional practice or a public repository. Outcome figures are as reported in professional practice, not live telemetry.</p>
   <p>Integrity seal · SHA-256 of <a href="profile.json">profile.json</a> <code id="seal" data-src="profile.json" data-digest="f91e9638e623726db1276e61368f191614db74330a4c1f044a4c8a3215aa469a">f91e9638e623726db1276e61368f191614db74330a4c1f044a4c8a3215aa469a</code></p>
   <p id="verify" aria-live="polite">Verification runs in your browser when scripts are enabled.</p>
-  <p>Set in Instrument Serif and IBM Plex, self-hosted under the SIL Open Font License. The world is drawn with <a href="vendor/three-0.187.0/LICENSE">three.js 0.187.0 (MIT licence)</a>, kept in this repository; the particle field is written by hand. No trackers, no third-party requests. <button type="button" id="motion">Pause motion</button></p>
+  <p>Set in Instrument Serif and IBM Plex, self-hosted under the SIL Open Font License. The world is drawn with <a href="world/vendor/three-0.187.0/LICENSE">three.js 0.187.0 (MIT licence)</a>, kept in this repository; the particle field is written by hand. No trackers, no third-party requests. <button type="button" id="motion">Pause motion</button></p>
 </footer>
 </body>
 </html>
