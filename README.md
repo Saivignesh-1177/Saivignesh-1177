@@ -20,6 +20,8 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
 - Removed stored secrets from delivery with GitHub OIDC; an ABAC condition limits the one role the pipeline may grant.  
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
+- Built an authorization layer for LLM agent tool calls: default deny, SSRF and path-sandbox checks, and an HMAC hash-chained audit log that pinpoints the first tampered record.  
+  ↳ [`agent-guardrails`](https://github.com/Saivignesh-1177/agent-guardrails)
 
 </details>
 
@@ -54,6 +56,10 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ *Practice · 2023–25*
 - Made the pipeline block on security: Bicep lint with security rules as errors, Checkov, Gitleaks across full history, and traceability tests.  
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
+- Built a GitHub Actions auditor with eight rules drawn from real incidents, SARIF output for code scanning, and a CI that audits its own workflows.  
+  ↳ [`gha-workflow-auditor`](https://github.com/Saivignesh-1177/gha-workflow-auditor)
+- Built a model supply-chain scanner that inspects pickle, PyTorch and safetensors files without loading them, sends unknown imports to human review by default, and pins artifacts with a SHA-256 manifest.  
+  ↳ [`model-supply-chain-scanner`](https://github.com/Saivignesh-1177/model-supply-chain-scanner)
 
 </details>
 
@@ -88,6 +94,10 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ *Practice · 2023–25*
 - Threat-modelled with STRIDE and ran eight adversary-emulation scenarios; each finding was fixed and re-tested or formally risk-accepted.  
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
+- Wrote nine ATT&CK-mapped detections as code across Windows, Linux auditd and AWS CloudTrail; CI fails if any rule lacks a true-positive or true-negative fixture.  
+  ↳ [`detection-engineering-lab`](https://github.com/Saivignesh-1177/detection-engineering-lab)
+- Built a dependency-free prompt-injection firewall: text is normalised before nine OWASP-mapped rules, canary tokens catch system-prompt leaks, and CI fails if precision or recall drops below 0.90.  
+  ↳ [`llm-injection-firewall`](https://github.com/Saivignesh-1177/llm-injection-firewall)
 
 </details>
 
@@ -137,6 +147,11 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
 | [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab) | 5 |
 | `living-museum-of-cyber-warfare` *(release pending)* | 1 |
 | [`receipts`](https://github.com/Saivignesh-1177/receipts) | 1 |
+| [`agent-guardrails`](https://github.com/Saivignesh-1177/agent-guardrails) | 1 |
+| [`llm-injection-firewall`](https://github.com/Saivignesh-1177/llm-injection-firewall) | 1 |
+| [`model-supply-chain-scanner`](https://github.com/Saivignesh-1177/model-supply-chain-scanner) | 1 |
+| [`detection-engineering-lab`](https://github.com/Saivignesh-1177/detection-engineering-lab) | 1 |
+| [`gha-workflow-auditor`](https://github.com/Saivignesh-1177/gha-workflow-auditor) | 1 |
 
 **Open items** — stated plainly.
 
