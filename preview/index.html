@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Preview · the world</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="world.css">
+<script src="gate.js"></script>
+<script type="module" src="world.js"></script>
+</head>
+<body>
+<button type="button" id="view" class="w-view" data-href="../" hidden>Read as a document</button>
+<p id="world-note" class="w-note" hidden></p>
+<div id="world" data-profile="profile.json" hidden>
+  <canvas id="world-canvas" role="img" aria-label="A world coming into being: darkness, then sea, cloud and light. The labels open each statement and its source."></canvas>
+  <div id="world-labels"></div>
+  <div class="w-top"><button type="button" id="w-layer" class="w-act"><span id="w-act"></span> <span id="w-question"></span></button><nav id="w-acts" class="w-acts" aria-label="Acts"></nav></div>
+  <button type="button" id="w-ident" class="w-ident"><span id="w-name"></span> <span id="w-role"></span></button>
+  <div class="w-actions"><button type="button" id="w-next" hidden>Next act</button> <button type="button" id="w-intruder" hidden>Send an intruder</button><p id="w-result" aria-live="polite"></p></div>
+  <p id="w-fps" hidden></p>
+  <aside id="world-panel" hidden aria-label="Statement and source"><button type="button" id="world-panel-close">Close</button><div id="world-panel-body"></div></aside>
+</div>
+</body>
+</html>
