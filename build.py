@@ -168,13 +168,14 @@ def bore(d, digest, focus, base):
 </footer>""")
     gauge = "".join(f'<li data-for="{e(l["id"])}">{i:02d}</li>' for i, l in enumerate(d["layers"], 1))
     return f"""
+<button type="button" id="view" class="view-switch" hidden>Read as a document</button>
 <div id="bore" class="bore" hidden>
-  <div class="view"><div class="reticle" aria-hidden="true"><i></i><span id="h-req">GET /</span></div><div class="space">
+  <div class="view"><div class="reticle" aria-hidden="true"><i></i><span id="h-req">GET /</span></div><div class="space" role="main">
     <i class="wall wl"></i><i class="wall wr"></i><i class="wall wt"></i><i class="wall wb"></i>
     {"".join(items)}
   </div></div>
   <div class="hud">
-    <p class="hud-depth" aria-live="polite"><b id="h-n">00</b> <span id="h-name">Surface · the internet</span></p>
+    <p class="hud-depth"><b id="h-n">00</b> <span id="h-name">Surface · the internet</span></p>
     <ol class="hud-gauge" aria-hidden="true">{gauge}</ol>
     <button type="button" id="sound" aria-pressed="false">Sound off</button>
   </div>
@@ -184,8 +185,7 @@ def bore(d, digest, focus, base):
     <div id="atk-out" class="atk-out" aria-live="polite"></div>
   </aside>
   <div id="spacer" class="spacer"></div>
-</div>
-<button type="button" id="view" class="view-switch" hidden>Read as a document</button>"""
+</div>"""
 
 
 def render(d, digest, key):

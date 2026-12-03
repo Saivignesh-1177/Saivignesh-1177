@@ -105,8 +105,10 @@ function draw(force) {
     el.style.transform = `translate(-50%, -50%) translate3d(${X[i]}px, 0, ${(-r).toFixed(1)}px)`;
     if (mem) el.style.setProperty("--o", clamp(1 - r / 2600).toFixed(3));
     if (nearest < 0 && r > -P * 0.3) nearest = i;
-    if (!mem) focal = Math.min(focal, Math.abs(r));
+    focal = Math.min(focal, Math.abs(r));
   }
+  // An attack belongs to its membrane: once you are well past it (not just flying to it), stand down.
+  if (!atk.hidden && mem && Math.abs(Z[items.indexOf(mem)] - c) > 1800) stand(false);
   reticle.style.opacity = (0.15 + 0.85 * clamp((focal - 150) / 450)).toFixed(2);  // dim when a plate is being read
   if (nearest >= 0 && nearest !== here) {
     here = nearest;
@@ -129,7 +131,8 @@ function enter(fromUser) {
   on = true; root.classList.add("in-bore"); bore.hidden = false;
   sw.textContent = "Read as a document";
   layout();
-  const i = at && at.id !== "top" ? items.findIndex((el) => el.dataset.layer === at.id) : -1;
+  const want = location.hash.slice(1) || (at && at.id !== "top" ? at.id : "");
+  const i = want ? items.findIndex((el) => el.dataset.layer === want) : -1;
   scrollTo(0, i > 0 ? scrollFor(Z[i]) : 0);
   if (!fromUser && !reduced && scrollY < 10) { introAt = performance.now(); bore.classList.add("intro"); }
   cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
@@ -137,7 +140,7 @@ function enter(fromUser) {
 
 function leave() {
   const layer = items[here]?.dataset.layer;
-  on = false; cancelAnimationFrame(raf); stand();
+  on = false; cancelAnimationFrame(raf); stand(false);
   root.classList.remove("in-bore"); bore.hidden = true;
   sw.textContent = "Enter the descent";
   const target = document.getElementById(layer === "surface" ? "top" : layer);
@@ -153,8 +156,9 @@ let run = 0, mem = null;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
 
+let opener = null;
 function attack(layer, button) {
-  mem = button.closest(".mem");
+  opener = button; mem = button.closest(".mem");
   root.classList.add("hostile");
   atk.hidden = false;
   atkH.textContent = `Hostile request · ${mem.dataset.n} ${mem.dataset.title}`;
@@ -175,8 +179,10 @@ function attack(layer, button) {
   atkMoves.querySelector("button")?.focus({ preventScroll: true });
 }
 
-function stand() {
+function stand(refocus = true) {
+  const was = atk && !atk.hidden;
   run++; root.classList.remove("hostile"); if (atk) atk.hidden = true;
+  if (was && refocus) opener?.focus({ preventScroll: true });
   if (hreq) hreq.textContent = "GET /";
 }
 
@@ -231,7 +237,7 @@ async function tamper() {
     const differ = [...forged].filter((ch, k) => ch !== real[k]).length;
     say(forged + "   seal broken", "no");
     verdict("held", "Seal broken — tamper detected", "SI-7 · AU-9",
-      `One bit in ${copy.length.toLocaleString("en")} bytes changed ${differ} of the 64 digits of the hash. Every page of this portfolio carries the seal, so an altered record cannot pass as the original.`,
+      `One bit in ${copy.length.toLocaleString("en")} bytes changed ${differ} of the 64 digits of the hash. An altered record no longer matches the seal printed on every page.`,
       "This ran in your browser just now. Nothing was sent anywhere.", "SHA-256 of profile.json");
   } catch {
     say("Could not fetch profile.json here. Open the site over http to run this live.", "no");
@@ -265,12 +271,17 @@ setInterval(() => { if (tone && on) tone.o.frequency.setTargetAtTime(64 - 30 * c
 // ---- Wiring --------------------------------------------------------------------------------------
 if (can3d) {
   sw.hidden = false;
-  sw.addEventListener("click", () => { if (on) { store.set("doc"); leave(); } else { store.set("bore"); enter(true); } });
+  sw.addEventListener("click", () => { if (on) { store.set("doc"); leave(); } else { store.set("bore"); if (location.hash === "#doc") history.replaceState(null, "", location.pathname + location.search); enter(true); } });
   bore.addEventListener("click", (ev) => { const b = ev.target.closest(".hit"); if (b) attack(b.dataset.layer, b); });
-  document.getElementById("atk-close").addEventListener("click", stand);
+  document.getElementById("atk-close").addEventListener("click", () => stand());
   addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !atk.hidden) stand(); });
   soundBtn.addEventListener("click", sound);
-  addEventListener("resize", () => on && layout());
+  addEventListener("resize", () => { if (!on) return; const keep = here; layout(); if (keep >= 0) { scrollTo(0, scrollFor(Z[keep])); draw(true); } });
+  addEventListener("hashchange", () => {
+    if (location.hash === "#doc") { if (on) { store.set("doc"); leave(); } return; }
+    const i = items.findIndex((el) => el.dataset.layer === location.hash.slice(1));
+    if (on && i >= 0) scrollTo(0, scrollFor(Z[i]));
+  });
   // Keyboard users: whatever takes focus is flown to the focal plane.
   space.addEventListener("focusin", (ev) => {
     const i = items.indexOf(ev.target.closest(".it"));

@@ -81,7 +81,7 @@
 .exit .k a { color: var(--paper); }
 
 /* Membranes: the physical layers you pass through. --o opens as you approach. */
-.mem { --s: min(80vw, 62vh, 40rem); width: var(--s); text-align: center; --o: 0; }
+.mem { --s: min(80vw, 62vh, 40rem); width: max(var(--s), min(90vw, 30rem)); text-align: center; --o: 0; }
 .art { position: relative; width: var(--s); height: var(--s); margin: 0 auto; }
 .tag { position: absolute; left: 50%; bottom: -1.9rem; transform: translateX(-50%); white-space: nowrap;
   font: 500 .68rem/1 var(--mono); letter-spacing: .22em; color: rgb(var(--t)); }
@@ -185,3 +185,7 @@
   .b-stats { gap: 1rem 1.6rem; margin: 1.4rem auto 1.2rem; }
   .b-stats li { max-width: 8.5rem; }
 }
+
+/* Short screens (a phone on its side): the membrane shrinks so its caption and button stay in view. */
+@media (max-height: 500px) { .mem { --s: min(80vw, 34vh, 40rem); } .mem-cap { margin-top: 2.4rem; } .hit { margin-top: .8rem; } }
+@media (prefers-reduced-motion: reduce) { .bore *, .bore *::after { animation: none !important; } }
