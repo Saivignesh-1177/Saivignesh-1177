@@ -151,6 +151,7 @@ function position() {
 let last = performance.now(), primed = false;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (document.documentElement.classList.contains("in-world")) return requestAnimationFrame(frame);  // the world draws instead
   if (!paused) t += dt;
   const [A, B, mix] = position();
   ctx.clearRect(0, 0, w, h);

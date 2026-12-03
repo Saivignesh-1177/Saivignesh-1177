@@ -11,9 +11,22 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/instrument-serif-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../world/world.css">
+<script src="../world/gate.js"></script>
 <script src="../app.js" defer></script>
+<script type="module" src="../world/world.js"></script>
 </head>
 <body>
+<button type="button" id="view" class="w-view" hidden>Read as a document</button>
+<p id="world-note" class="w-note" hidden></p>
+<div id="world" hidden>
+  <canvas id="world-canvas" role="img" aria-label="A world coming into being: darkness, then sea, cloud and light. The labels open each statement and its source."></canvas>
+  <div id="world-labels"></div>
+  <p class="w-act"><span id="w-act"></span> <span id="w-question"></span></p>
+  <button type="button" id="w-ident" class="w-ident"><span id="w-name"></span> <span id="w-role"></span></button>
+  <div class="w-actions"><button type="button" id="w-intruder" hidden>Send an intruder</button><p id="w-result" aria-live="polite"></p></div>
+  <aside id="world-panel" hidden aria-label="Statement and source"><button type="button" id="world-panel-close">Close</button><div id="world-panel-body"></div></aside>
+</div>
 <a class="skip" href="#identity">Skip to content</a>
 <canvas id="field" aria-hidden="true"></canvas>
 
@@ -153,9 +166,9 @@
   <p class="focus-nav">Field notes: <a href="../journal/">The Boundary — articles and drawings from the labs</a></p>
   <p class="focus-nav">Challenge: <a href="../breach/">Try to breach me — play the attacker against recorded evidence</a></p>
   <p>Every statement cites its source: a period of professional practice or a public repository. Outcome figures are as reported in professional practice, not live telemetry.</p>
-  <p>Integrity seal · SHA-256 of <a href="../profile.json">profile.json</a> <code id="seal" data-src="../profile.json" data-digest="991230c2c13c7bbc3d60174b623ed2b81f2710353b0996c0c5abd5e3f2ef2fa0">991230c2c13c7bbc3d60174b623ed2b81f2710353b0996c0c5abd5e3f2ef2fa0</code></p>
+  <p>Integrity seal · SHA-256 of <a href="../profile.json">profile.json</a> <code id="seal" data-src="../profile.json" data-digest="f91e9638e623726db1276e61368f191614db74330a4c1f044a4c8a3215aa469a">f91e9638e623726db1276e61368f191614db74330a4c1f044a4c8a3215aa469a</code></p>
   <p id="verify" aria-live="polite">Verification runs in your browser when scripts are enabled.</p>
-  <p>Set in Instrument Serif and IBM Plex, self-hosted under the SIL Open Font License. Particle field written by hand — no libraries, no trackers, no third-party requests. <button type="button" id="motion">Pause motion</button></p>
+  <p>Set in Instrument Serif and IBM Plex, self-hosted under the SIL Open Font License. The world is drawn with <a href="../vendor/three-0.187.0/LICENSE">three.js 0.187.0 (MIT licence)</a>, kept in this repository; the particle field is written by hand. No trackers, no third-party requests. <button type="button" id="motion">Pause motion</button></p>
 </footer>
 </body>
 </html>
