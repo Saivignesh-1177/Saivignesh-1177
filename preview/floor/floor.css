@@ -256,3 +256,6 @@ button, a, label, textarea { -webkit-tap-highlight-color: transparent; touch-act
   .crates { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .rocker i, .toggle i::after, .lever-arm i { transition: none; } }
+/* walking order: a clear stretch of floor between machines */
+.floor > .bay + .bay, .floor > .crate { margin-top: 140px; }
+.floor > .crate { min-height: 150px; }

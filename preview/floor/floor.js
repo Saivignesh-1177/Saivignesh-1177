@@ -1,7 +1,6 @@
 // The factory floor: a split-flap scoreboard over the walkway, the machines along it, the crates still being unpacked.
 // Everything runs on this device. Nothing typed here is sent anywhere, stored, or logged.
 import { $, el, S, sfx, step, profile, tween, burst, CAPTURE } from "../core.js";
-import * as gate from "./gate.js";
 
 $("sound").addEventListener("click", (e) => {
   S.on = !S.on; e.currentTarget.setAttribute("aria-pressed", String(S.on)); $("sound-label").textContent = S.on ? "Sound on" : "Sound off";
@@ -42,14 +41,25 @@ export function score(k) {
   b.digits.forEach((d, i) => { d.q = (d.q || Promise.resolve()).then(() => flipTo(d, s[i])); });
 }
 
-// ---------------------------------------------------------------- the machines on the floor
-gate.mount($("bay-firewall"), { score });
-const CRATES = ["Agent guardrail", "Model supply-chain scanner", "Workflow auditor", "Detection lab", "Zero-trust lab", "Receipts printer"];
-CRATES.forEach((n, i) => {
-  const c = el("div", "crate"); c.append(el("span", "c-no", String(i + 2)), el("span", "c-nm", n), el("span", "c-what", "Still in its crate. It comes onto the floor next."));
-  $("crates").append(c);
-});
+// ---------------------------------------------------------------- the machines on the floor, in walking order
+// Each machine is its own module, ./<id>.js, exporting id, mount(host, { score }), ready() and api. A machine that
+// fails to load stays in its crate; the rest of the floor still runs.
+const MACHINES = [["gate", "Prompt-injection firewall"], ["vault", "Agent guardrail"], ["xray", "Model supply-chain scanner"],
+  ["valves", "Workflow auditor"], ["tower", "Detection lab"], ["tubes", "Zero-trust lab"], ["till", "Receipts"]];
+const mods = {};
+const floorReady = Promise.all(MACHINES.map(async ([file, name], i) => {
+  const bay = el("div", "bay"); bay.id = "bay-" + file; $("floor").append(bay);
+  try {
+    const m = await import(`./${file}.js`);
+    m.mount(bay, { score }); mods[file] = m; await m.ready();
+  } catch (e) {
+    if (!(e instanceof TypeError) || !String(e.message).match(/import|fetch|module/i)) console.error(e);
+    bay.className = "crate"; bay.textContent = "";
+    bay.append(el("span", "c-no", String(i + 1)), el("span", "c-nm", name), el("span", "c-what", "Still in its crate. It comes onto the floor next."));
+  }
+}));
 
 // ---------------------------------------------------------------- for stills and clips
-window.__m = { frame: step, ready: () => gate.ready(), get api() { return gate.api; }, score };
+// __m.api stays the firewall's, so the earlier capture scripts still work; __m.m.<file>.api reaches any machine.
+window.__m = { frame: step, ready: () => floorReady, get api() { return mods.gate?.api; }, m: mods, score };
 if (CAPTURE) document.documentElement.classList.add("capture");

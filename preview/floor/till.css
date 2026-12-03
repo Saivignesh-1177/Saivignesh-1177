@@ -1,0 +1,153 @@
+/* Machine 7: receipts, a brass cash register cut away. Every rule is scoped under .machine-tl. */
+.machine-tl .plaque { background: linear-gradient(160deg, #F6DE9B, #D9AE55 55%, #B98A3A); box-shadow: 0 0 0 2px var(--ink) inset, 0 5px 0 #5E4210, 0 14px 30px rgba(0, 0, 0, .45); }
+
+/* the kind switch: a three-position rocker */
+.machine-tl .tl-kind { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; max-width: 420px; margin: 0 auto 14px; padding: 6px; border-radius: 8px;
+  background: linear-gradient(180deg, #2A2825, #161513); box-shadow: 0 0 0 2px #0B0A09, 0 4px 0 #0B0A09; }
+.machine-tl .tl-kind button { min-height: 44px; padding: 8px 4px; border: 0; border-radius: 5px; cursor: pointer; background: transparent; color: #EEE7DA; font: 600 13px/1.15 var(--sans); }
+.machine-tl .tl-kind button[aria-pressed="true"] { color: var(--ink); background: linear-gradient(180deg, #F6DE9B, #C99A45); box-shadow: 0 3px 0 #6B4C16, 0 0 0 1px #FFF3C8 inset; }
+
+.machine-tl .paper textarea { min-height: 120px; }
+.machine-tl .desk-row .lever { min-width: 200px; justify-content: center; }
+
+/* the drawing */
+.machine-tl .tl-works { position: relative; margin-top: 0; transform: translateX(var(--jx, 0px)); }
+.machine-tl .tl-svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .5)); }
+.machine-tl .tl-svg text { pointer-events: none; }
+.machine-tl .tl-crest { fill: url(#tl-brass); stroke: #5E4210; stroke-width: 1.5; }
+.machine-tl .tl-crest-in { fill: none; stroke: #FFF0B8; stroke-opacity: .5; stroke-width: 1; }
+.machine-tl .tl-scrollwork { fill: none; stroke: #6B4C16; stroke-width: 2.2; stroke-linecap: round; }
+.machine-tl .tl-rosette ellipse { fill: #E9C77A; stroke: #6B4C16; stroke-width: .8; }
+.machine-tl .tl-rose-c { fill: #8A1E14; stroke: #3B0C06; }
+.machine-tl .tl-bead { fill: #F6DE9B; stroke: #7A5418; stroke-width: .5; }
+.machine-tl .tl-rivet { fill: #E9C24A; stroke: #7A5A00; stroke-width: .8; }
+.machine-tl .tl-plate { fill: #14110D; stroke: #E9C77A; stroke-width: 1.6; }
+.machine-tl .tl-np { fill: #F6DE9B; font: italic 400 19px var(--serif); text-anchor: middle; }
+.machine-tl .tl-np-m { fill: #C99A45; font: 500 9px var(--mono); text-anchor: middle; letter-spacing: .06em; }
+.machine-tl .tl-frame { fill: url(#tl-brass); stroke: #5E4210; stroke-width: 1.2; }
+.machine-tl .tl-mullion { fill: url(#tl-brass-h); }
+.machine-tl .tl-shine { fill: #fff; opacity: .06; pointer-events: none; }
+.machine-tl .tl-sill { fill: url(#tl-brass); stroke: #5E4210; stroke-width: .8; }
+.machine-tl .tl-sill-t { fill: #3B2709; font: italic 400 11px var(--serif); text-anchor: middle; }
+
+/* flags */
+.machine-tl .tl-flag-stem { fill: url(#tl-steel); }
+.machine-tl .tl-flag-plate { stroke: #1C1B19; stroke-width: 1.2; fill: #C8202A; }
+.machine-tl .tl-flag-plate.weak { fill: #E0730F; } .machine-tl .tl-flag-plate.guess { fill: #6B3FA8; } .machine-tl .tl-flag-plate.boast { fill: #B0216B; }
+.machine-tl .tl-flag-plate.words { fill: #1D5FB8; } .machine-tl .tl-flag-plate.leak { fill: #B3140E; } .machine-tl .tl-flag-plate.rule, .machine-tl .tl-flag-plate.trail { fill: #C8202A; }
+.machine-tl .tl-flag-plate.proven { fill: #13804A; } .machine-tl .tl-flag-plate.more { fill: #4B4740; }
+.machine-tl .tl-flag-rim { fill: none; stroke: #FFF6DC; stroke-opacity: .55; stroke-width: 1; }
+.machine-tl .tl-flag-h { fill: #FFF8E6; font: 600 11px var(--sans); text-anchor: middle; }
+.machine-tl .tl-flag-t { fill: #FFF1CF; font: 400 9px var(--sans); text-anchor: middle; }
+
+/* number drums */
+.machine-tl .tl-drumwin { fill: #0B0A08; stroke: #5E4210; }
+.machine-tl .tl-drum { fill: url(#tl-drumg); stroke: #000; stroke-width: .6; }
+.machine-tl .tl-drum-t { fill: #F4EFE3; font: 500 17px var(--mono); text-anchor: middle; }
+.machine-tl .tl-drum-l { fill: #3B2709; font: 600 9.5px var(--sans); text-anchor: middle; }
+
+/* the cabinet and its works */
+.machine-tl .tl-cavity { fill: url(#tl-cavity); }
+.machine-tl .tl-pilaster { fill: url(#tl-brass-h); stroke: #5E4210; stroke-width: .8; }
+.machine-tl .tl-cut { fill: none; stroke: #2B1C0C; stroke-width: 2.5; stroke-linejoin: round; }
+.machine-tl .tl-slotplate { fill: url(#tl-brass); stroke: #5E4210; stroke-width: .8; }
+.machine-tl .tl-slot-l { fill: #2A1D0E; font: 600 9px var(--mono); text-anchor: middle; }
+.machine-tl .tl-slot { fill: #050403; }
+.machine-tl .tl-rail { fill: url(#tl-steel); }
+.machine-tl .tl-comb { fill: url(#tl-steel); stroke: #3A4148; stroke-width: .6; }
+.machine-tl .tl-rod { fill: url(#tl-steel); }
+.machine-tl .tl-gear { fill: url(#tl-brass); stroke: #5E4210; stroke-width: .8; }
+.machine-tl .tl-gear-hub { fill: #3A2A0C; stroke: #E9C77A; stroke-width: .8; }
+.machine-tl .tl-spoke { stroke: #6B4C16; stroke-width: 2; }
+.machine-tl .tl-link { fill: none; stroke: #9AA5AD; stroke-width: 2.4; stroke-linejoin: round; }
+.machine-tl .tl-part-l { fill: #B9A57E; font: 400 9px var(--sans); text-anchor: middle; }
+.machine-tl .tl-part-l.on-wood { fill: #F6DE9B; text-anchor: start; }
+.machine-tl .tl-stem { fill: url(#tl-steel); }
+.machine-tl .tl-spring { fill: none; stroke: #C5CDD2; stroke-width: 1.2; }
+.machine-tl .tl-cap-ring { fill: url(#tl-brass); stroke: #3B2709; stroke-width: 1; }
+.machine-tl .tl-cap { fill: url(#tl-capg); stroke: #6B4C16; stroke-width: .8; }
+.machine-tl .tl-cap.bad { stroke: #C8202A; stroke-width: 2.4; }
+.machine-tl .tl-cap.blank { fill: #3A332A; }
+.machine-tl .tl-cap-t { fill: #1C1B19; font: 600 9px var(--sans); text-anchor: middle; }
+
+/* printer and receipt */
+.machine-tl .tl-chute { fill: #0E1213; stroke: url(#tl-brass); stroke-width: 3; }
+.machine-tl .tl-rpaper { fill: #FFFDF5; }
+.machine-tl .tl-rt { fill: #24211C; font: 400 9px var(--mono); white-space: pre; }
+.machine-tl .tl-rt.bad { fill: #B3140E; }
+.machine-tl .tl-roll { fill: #FFFDF5; stroke: #B8AD8E; stroke-width: 1; }
+.machine-tl .tl-roll-in { fill: #6B4C16; }
+.machine-tl .tl-feedpaper { fill: none; stroke: #FFFDF5; stroke-width: 3; }
+.machine-tl .tl-head { fill: #3A4148; stroke: #1E2327; }
+.machine-tl .tl-head.hot { fill: #8A2A1A; }
+.machine-tl .tl-spool { fill: #1C1B19; stroke: #9AA5AD; stroke-width: 1.4; }
+.machine-tl .tl-ribbon { stroke: #2C1612; stroke-width: 2.2; }
+
+/* the cash bell */
+.machine-tl .tl-bell { fill: url(#tl-bellg); stroke: #3A4148; stroke-width: .8; }
+.machine-tl .tl-bell-post { fill: #3A4148; }
+.machine-tl .tl-bell-knob { fill: #C5CDD2; }
+.machine-tl .tl-hammer-arm { stroke: #9AA5AD; stroke-width: 2.6; stroke-linecap: round; }
+.machine-tl .tl-hammer-head { fill: #2C3237; stroke: #9AA5AD; }
+.machine-tl .tl-pivot { fill: url(#tl-brass); stroke: #5E4210; }
+.machine-tl .tl-latch { fill: none; stroke: #C8202A; stroke-width: 2.4; stroke-linejoin: round; }
+.machine-tl .tl-lamp { fill: #3A1E14; stroke: #120804; stroke-width: 1; }
+.machine-tl .tl-lamp.lit { fill: #FF4A38; filter: drop-shadow(0 0 4px #FF4A38); }
+.machine-tl .tl-lamp.lit.ok { fill: #2FD47A; filter: drop-shadow(0 0 4px #2FD47A); }
+.machine-tl .tl-lamp.lit.warn { fill: #FFB21E; filter: drop-shadow(0 0 5px #FFB21E); }
+
+/* paper and carriages */
+.machine-tl .tl-paper { fill: var(--paper); stroke: #B8AD8E; stroke-width: .8; }
+.machine-tl .tl-pt { fill: #24211C; font: 400 9.6px var(--mono); white-space: pre; }
+.machine-tl .tl-pt.more { fill: #8A7E62; font-style: italic; }
+.machine-tl .tl-band { opacity: .3; }
+.machine-tl .tl-band.ok { fill: #1E9E57; } .machine-tl .tl-band.bad { fill: #D3241B; opacity: .35; } .machine-tl .tl-band.none { fill: #9A8F74; opacity: .2; } .machine-tl .tl-band.warn { fill: #FFB21E; opacity: .55; }
+.machine-tl .tl-car-bar { fill: url(#tl-brass); }
+.machine-tl .tl-car-end { fill: url(#tl-brass-h); stroke: #3B2709; stroke-width: .8; }
+.machine-tl .tl-car-tip { fill: #C8202A; }
+.machine-tl .tl-sec-bar { fill: #2E8A5C; }
+.machine-tl .tl-sec-end { fill: #1F5E3E; stroke: #0B2416; stroke-width: .8; }
+.machine-tl .tl-slot-l.sec { fill: #123B26; }
+
+/* drawer, base, the far side */
+.machine-tl .tl-tray { fill: #1C120A; }
+.machine-tl .tl-cup { fill: #3A2410; stroke: #120A04; stroke-width: .6; }
+.machine-tl .tl-note { fill: #8FB58A; stroke: #4E6B48; stroke-width: .6; }
+.machine-tl .tl-drawer { fill: url(#tl-mahog); stroke: #2A0E06; stroke-width: 1.5; }
+.machine-tl .tl-drawer-in { fill: none; stroke: #C99A45; stroke-width: 1.2; }
+.machine-tl .tl-drawer-l { fill: #F6DE9B; font: italic 400 20px var(--serif); text-anchor: middle; }
+.machine-tl .tl-pull { fill: url(#tl-brass); stroke: #5E4210; }
+.machine-tl .tl-keyhole { fill: #0B0705; stroke: #C99A45; stroke-width: .8; }
+.machine-tl .tl-lip { fill: url(#tl-brass); stroke: #5E4210; stroke-width: 1; }
+.machine-tl .tl-base { fill: url(#tl-brass); stroke: #5E4210; stroke-width: 1.5; }
+.machine-tl .tl-exit { fill: #050403; }
+.machine-tl .tl-foot { fill: #2A1D0E; }
+.machine-tl .tl-out-l { fill: #E9E3D4; font: 600 10px var(--sans); text-anchor: middle; }
+.machine-tl .tl-out-n { fill: var(--lane); font: 500 13px var(--mono); text-anchor: middle; }
+.machine-tl .tl-arrow { fill: none; stroke: var(--lane); stroke-width: 2; opacity: .7; }
+
+/* outside: the test key and the crank */
+.machine-tl .tl-testkey { cursor: pointer; outline: none; }
+.machine-tl .tl-hit { fill: transparent; }
+.machine-tl .tl-testkey:focus-visible .tl-hit { stroke: #6FB7FF; stroke-width: 3; }
+.machine-tl .tl-test-base { fill: #2A1D0E; }
+.machine-tl .tl-test-cap { fill: #D3241B; stroke: #5A0C08; stroke-width: 1; }
+.machine-tl .tl-test-t { fill: #FFF1CF; font: 600 9.5px var(--sans); text-anchor: middle; }
+.machine-tl .tl-side-l { fill: #E9E3D4; font: 600 9.5px var(--sans); text-anchor: middle; }
+.machine-tl .tl-side-l.small { fill: #FF8A7E; font-weight: 600; }
+.machine-tl .tl-shaft { fill: url(#tl-steel); }
+.machine-tl .tl-tooth { fill: #9AA5AD; stroke: #3A4148; stroke-width: .6; }
+.machine-tl .tl-crank-disc { fill: url(#tl-brass); stroke: #5E4210; }
+.machine-tl .tl-crank-arm { fill: url(#tl-steel); stroke: #3A4148; stroke-width: .6; }
+.machine-tl .tl-crank-knob { fill: #1C1B19; stroke: #8A6224; stroke-width: 1.2; }
+.machine-tl .tl-pawl { fill: #C8202A; stroke: #5A0C08; stroke-width: .8; }
+
+/* the ticket */
+.machine-tl .tl-out { margin: 0 0 10px; padding: 8px 0; border-top: 1px dashed #B8AD8E; border-bottom: 1px dashed #B8AD8E; font: 400 12px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+.machine-tl .tl-second { margin: 10px 0 0; font: 400 13px/1.45 var(--sans); color: var(--ink-2); }
+.machine-tl .t-head { overflow-wrap: anywhere; }
+.machine-tl .rig a { color: #F6DE9B; }
+
+@media (max-width: 520px) {
+  .machine-tl .tl-kind button { font-size: 12px; }
+}
