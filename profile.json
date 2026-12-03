@@ -67,7 +67,12 @@
     "P20": { "label": "Practice · 2020–22", "kind": "practice" },
     "E-AZ": { "label": "azure-iam-zero-trust-lab", "kind": "repo", "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab" },
     "E-LM": { "label": "living-museum-of-cyber-warfare", "kind": "repo", "url": "https://github.com/Saivignesh-1177/living-museum-of-cyber-warfare", "released": false },
-    "E-RC": { "label": "receipts", "kind": "repo", "url": "https://github.com/Saivignesh-1177/receipts" }
+    "E-RC": { "label": "receipts", "kind": "repo", "url": "https://github.com/Saivignesh-1177/receipts" },
+    "E-AG": { "label": "agent-guardrails", "kind": "repo", "url": "https://github.com/Saivignesh-1177/agent-guardrails" },
+    "E-PI": { "label": "llm-injection-firewall", "kind": "repo", "url": "https://github.com/Saivignesh-1177/llm-injection-firewall" },
+    "E-MS": { "label": "model-supply-chain-scanner", "kind": "repo", "url": "https://github.com/Saivignesh-1177/model-supply-chain-scanner" },
+    "E-DE": { "label": "detection-engineering-lab", "kind": "repo", "url": "https://github.com/Saivignesh-1177/detection-engineering-lab" },
+    "E-GA": { "label": "gha-workflow-auditor", "kind": "repo", "url": "https://github.com/Saivignesh-1177/gha-workflow-auditor" }
   },
   "layers": [
     {
@@ -79,7 +84,8 @@
       "work": [
         { "text": "Review identity and access assignments against least privilege, document exceptions, and run periodic access reviews with system owners.", "src": "P26", "tags": ["iam", "grc", "cloudsec"] },
         { "text": "Built workload identity with no reusable credential: a managed identity scoped to a single secret, with a decoy secret that proves the boundary by returning 403.", "src": "E-AZ", "tags": ["iam", "cloudsec", "microsoft"] },
-        { "text": "Removed stored secrets from delivery with GitHub OIDC; an ABAC condition limits the one role the pipeline may grant.", "src": "E-AZ", "tags": ["iam", "devsecops"] }
+        { "text": "Removed stored secrets from delivery with GitHub OIDC; an ABAC condition limits the one role the pipeline may grant.", "src": "E-AZ", "tags": ["iam", "devsecops"] },
+        { "text": "Built an authorization layer for LLM agent tool calls: default deny, SSRF and path-sandbox checks, and an HMAC hash-chained audit log that pinpoints the first tampered record.", "src": "E-AG", "tags": ["iam", "cloudsec"] }
       ]
     },
     {
@@ -106,7 +112,9 @@
         { "text": "Migrated microservices from Linux hosts to OpenShift, and from OpenShift to AWS.", "src": "P20", "tags": ["devsecops"] },
         { "text": "Automated infrastructure with Terraform and PowerShell, cutting manual effort by 40%.", "src": "P20", "tags": ["devsecops", "cloudsec"] },
         { "text": "Automated Azure deployment with PowerShell and JSON templates, cutting manual effort by 30%.", "src": "P23", "tags": ["microsoft", "devsecops"] },
-        { "text": "Made the pipeline block on security: Bicep lint with security rules as errors, Checkov, Gitleaks across full history, and traceability tests.", "src": "E-AZ", "tags": ["devsecops", "grc"] }
+        { "text": "Made the pipeline block on security: Bicep lint with security rules as errors, Checkov, Gitleaks across full history, and traceability tests.", "src": "E-AZ", "tags": ["devsecops", "grc"] },
+        { "text": "Built a GitHub Actions auditor with eight rules drawn from real incidents, SARIF output for code scanning, and a CI that audits its own workflows.", "src": "E-GA", "tags": ["devsecops"] },
+        { "text": "Built a model supply-chain scanner that inspects pickle, PyTorch and safetensors files without loading them, sends unknown imports to human review by default, and pins artifacts with a SHA-256 manifest.", "src": "E-MS", "tags": ["devsecops", "cloudsec"] }
       ]
     },
     {
@@ -133,7 +141,9 @@
         { "text": "Assess vulnerability and configuration findings for risk and business impact, and track corrective action through validation and closure.", "src": "P26", "tags": ["grc", "cloudsec"] },
         { "text": "Monitored cloud environments for threats and supported incident response, improving response turnaround by 20%.", "src": "P25", "tags": ["cloudsec"] },
         { "text": "Hardened cloud infrastructure and responded to security incidents alongside IT security.", "src": "P23", "tags": ["cloudsec", "microsoft"] },
-        { "text": "Threat-modelled with STRIDE and ran eight adversary-emulation scenarios; each finding was fixed and re-tested or formally risk-accepted.", "src": "E-AZ", "tags": ["cloudsec", "grc", "iam"] }
+        { "text": "Threat-modelled with STRIDE and ran eight adversary-emulation scenarios; each finding was fixed and re-tested or formally risk-accepted.", "src": "E-AZ", "tags": ["cloudsec", "grc", "iam"] },
+        { "text": "Wrote nine ATT&CK-mapped detections as code across Windows, Linux auditd and AWS CloudTrail; CI fails if any rule lacks a true-positive or true-negative fixture.", "src": "E-DE", "tags": ["cloudsec", "devsecops"] },
+        { "text": "Built a dependency-free prompt-injection firewall: text is normalised before nine OWASP-mapped rules, canary tokens catch system-prompt leaks, and CI fails if precision or recall drops below 0.90.", "src": "E-PI", "tags": ["cloudsec", "devsecops"] }
       ]
     },
     {
