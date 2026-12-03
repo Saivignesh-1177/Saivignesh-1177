@@ -15,7 +15,7 @@ const walls = bore ? [...bore.querySelectorAll(".wall")] : [];
 const spacer = document.getElementById("spacer"), reticle = bore?.querySelector(".reticle");
 const hn = document.getElementById("h-n"), hname = document.getElementById("h-name"), hreq = document.getElementById("h-req");
 const gauge = new Map(bore ? [...bore.querySelectorAll(".hud-gauge li")].map((li) => [li.dataset.for, li]) : []);
-const K = 2.6;                     // depth units per pixel scrolled between stops
+const K = 3.8;                     // depth units per pixel scrolled between stops
 let stops = [], HOLD = 0;          // each depth where something stands, held for HOLD px of scroll so it can be read
 
 // Scroll is depth, but the camera rests at every plate: approach, hold, approach.
@@ -35,7 +35,7 @@ function scrollFor(z) {
   for (const q of stops) { s += (q - prev) / K; if (q >= z) return s; s += HOLD; prev = q; }
   return s;
 }
-const Z = [], X = [], W = [];      // per item: depth, sideways offset, and whether it is a membrane
+const Z = [], X = [], Y = [], W = [];  // per item: depth, offsets on the focal plane, and whether it is a membrane
 let P = 900, D = 7000, Wt = 0, Ht = 0, total = 0, cam = 0, on = false, raf = 0, introAt = 0, here = -1;
 const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -43,23 +43,38 @@ function layout() {
   const w = innerWidth, h = innerHeight, wide = w > 900;
   P = wide ? 900 : 640;
   view.style.perspective = P + "px";
-  let z = 0, pairOpen = false;
+  // Plates of one layer share a stop: up to four in a 2x2 on wide screens, two stacked on phones,
+  // as many as fit the screen's height. Fewer stops, shorter scroll, no claim dropped.
+  let z = 0, group = null;
+  const cols = wide ? 2 : 1, most = wide ? 4 : 2, gy = 18, xoff = Math.min(w * 0.22, 330), room = h * 0.74;
+  const rowsOf = (list) => { const rows = []; for (let k = 0; k < list.length; k += cols) rows.push(list.slice(k, k + cols)); return rows; };
+  const tall = (list) => rowsOf(list).reduce((t, row) => t + Math.max(...row.map((j) => items[j].offsetHeight)) + gy, -gy);
+  const flush = () => {
+    if (!group) return;
+    let y = -tall(group.list) / 2;
+    for (const row of rowsOf(group.list)) {
+      const rh = Math.max(...row.map((j) => items[j].offsetHeight));
+      row.forEach((j, k) => { X[j] = row.length === 2 ? (k ? xoff : -xoff) : 0; Y[j] = y + rh / 2; });
+      y += rh + gy;
+    }
+    group = null;
+  };
   items.forEach((el, i) => {
     const prev = items[i - 1], c = el.classList, mem = c.contains("mem");
     const plate = c.contains("plate") && !c.contains("wide");
-    W[i] = mem;
-    if (wide && plate && pairOpen && prev.dataset.layer === el.dataset.layer) {
-      X[i] = Math.min(w * 0.22, 330); Z[i] = z; pairOpen = false;  // second of a pair shares the depth, on the right
-      return;
+    W[i] = mem; X[i] = 0; Y[i] = 0;
+    if (plate && group && group.layer === el.dataset.layer && group.list.length < most && tall([...group.list, i]) <= room) {
+      group.list.push(i); Z[i] = z; return;
     }
-    const gap = i === 0 ? 0 : mem || prev.classList.contains("mem") ? 1500 : c.contains("head") ? 1000 : 760;
+    flush();
+    const gap = i === 0 ? 0 : mem || prev.classList.contains("mem") ? 1200 : c.contains("head") ? 850 : 700;
     z += gap; Z[i] = z;
-    pairOpen = wide && plate;
-    X[i] = pairOpen ? -Math.min(w * 0.22, 330) : 0;
+    if (plate) group = { layer: el.dataset.layer, list: [i] };
   });
+  flush();
   total = z;  // the last plate lands on the focal plane at the bottom of the scroll
   stops = [...new Set(Z)];
-  HOLD = Math.round(h * 0.35);
+  HOLD = Math.round(h * 0.24);
   spacer.style.height = Math.round(scrollFor(total) + HOLD + h) + "px";
   Wt = wide ? Math.min(w * 1.15, 1700) : w * 1.25; Ht = wide ? h * 1.25 : h * 1.1;
   D = Math.max(6000, P * 8);
@@ -102,7 +117,7 @@ function draw(force) {
     }
     el.style.opacity = a.toFixed(3);
     el.style.pointerEvents = a > 0.5 && r > -P * 0.25 ? "auto" : "none";
-    el.style.transform = `translate(-50%, -50%) translate3d(${X[i]}px, 0, ${(-r).toFixed(1)}px)`;
+    el.style.transform = `translate(-50%, -50%) translate3d(${X[i]}px, ${Y[i].toFixed(1)}px, ${(-r).toFixed(1)}px)`;
     if (mem) el.style.setProperty("--o", clamp(1 - r / 2600).toFixed(3));
     if (nearest < 0 && r > -P * 0.3) nearest = i;
     focal = Math.min(focal, Math.abs(r));
