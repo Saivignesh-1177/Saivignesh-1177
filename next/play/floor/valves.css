@@ -1,0 +1,164 @@
+/* Machine 4: the workflow auditor, a pipeline of valves. Every rule is scoped to .machine-vl. */
+.machine-vl .plaque { background: linear-gradient(160deg, #6CCB94, #2E9A5E 55%, #1F7A4A); box-shadow: 0 0 0 2px var(--ink) inset, 0 5px 0 #0E3B24, 0 14px 30px rgba(0, 0, 0, .45); }
+.machine-vl .plaque a { color: var(--ink); }
+
+/* the desk: YAML keeps its lines, so the paper scrolls sideways inside itself instead of wrapping */
+.machine-vl .paper textarea { min-height: 250px; white-space: pre; overflow-wrap: normal; overflow-x: auto; font-size: 16px; line-height: 24px; tab-size: 2; }
+.machine-vl .vl-file { position: relative; flex: 1 1 200px; max-width: 300px; text-align: center; }
+.machine-vl .vl-file input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.machine-vl .vl-file:focus-within { outline: 3px solid #6FB7FF; outline-offset: 3px; }
+.machine-vl .docket[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink), 0 2px 0 rgba(0, 0, 0, .35); }
+.machine-vl .d-no { overflow-wrap: anywhere; }
+.machine-vl .vl-hintrow { display: flex; justify-content: center; margin-top: 12px; }
+.machine-vl .vl-hint { margin: 10px auto 0; max-width: 420px; padding: 10px 12px; border-radius: 6px; background: var(--paper); font: 400 14px/1.45 var(--sans); }
+.machine-vl .vl-hint code { font: 400 13px/1.4 var(--mono); overflow-wrap: anywhere; color: var(--inkred); }
+
+/* the drawing */
+.machine-vl .vl-svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .5)); }
+.machine-vl .vl-svg text { pointer-events: none; }
+.machine-vl .vl-cavity { fill: #1D2327; }
+.machine-vl .vl-seams line { stroke: #2C3439; stroke-width: 1; }
+.machine-vl .vl-casing { fill: url(#vl-enamel); stroke: #0E3B24; stroke-width: 1.5; }
+.machine-vl .vl-rivet { fill: #E9C24A; stroke: #7A5A00; stroke-width: .8; }
+.machine-vl .vl-nameplate { fill: #1D1C1A; stroke: #C99A45; stroke-width: 1.5; }
+.machine-vl .vl-np-name { fill: #F4EFE3; font: 600 12.5px var(--sans); text-anchor: middle; }
+.machine-vl .vl-np-model { fill: #C99A45; font: 500 9px var(--mono); text-anchor: middle; letter-spacing: .06em; }
+.machine-vl .vl-lab { fill: #B9C3C9; font: 400 9px var(--sans); }
+.machine-vl .vl-lab.m, .machine-vl .vl-h { text-anchor: middle; }
+.machine-vl .vl-h { fill: #F4EFE3; font: 600 10.5px var(--sans); }
+.machine-vl .vl-h.l { text-anchor: start; }
+.machine-vl .vl-n { fill: var(--lane); font: 500 12px var(--mono); text-anchor: middle; }
+.machine-vl .vl-n.s { text-anchor: end; font-size: 11px; }
+
+/* pipes, flanges, glass, fluid */
+.machine-vl .vl-pipev { fill: url(#vl-copperv); stroke: #5A2C0E; stroke-width: .6; }
+.machine-vl .vl-pipeh { fill: url(#vl-copperh); stroke: #5A2C0E; stroke-width: .6; }
+.machine-vl .vl-bore { fill: #2A1A10; }
+.machine-vl .vl-flow { fill: #8FE0D2; }
+.machine-vl .vl-wall { fill: url(#vl-steel); }
+.machine-vl .vl-shine { fill: rgba(255, 255, 255, .16); }
+.machine-vl .vl-glass { fill: #12181B; stroke: #2E3A40; stroke-width: .5; }
+.machine-vl .vl-fluid { fill: url(#vl-fluid); }
+.machine-vl .vl-menis { fill: #D8F7F1; opacity: .8; }
+.machine-vl .vl-flange { fill: url(#vl-steel); stroke: #3E474D; stroke-width: .8; }
+.machine-vl .vl-bolt { fill: #4A535A; stroke: #C5CDD2; stroke-width: .6; }
+.machine-vl .vl-tx { font-family: var(--mono); font-size: 10.5px; fill: #08302A; white-space: pre; }
+.machine-vl .vl-tx.c { fill: #2F6E64; font-style: italic; }
+.machine-vl .vl-held { fill: #E2392A; opacity: var(--held, 0); mix-blend-mode: multiply; }
+.machine-vl .vl-gate { fill: url(#vl-steel); stroke: #2B3237; stroke-width: 1; }
+.machine-vl .vl-mark { fill: none; stroke-width: 1.4; }
+.machine-vl .vl-mark.red { stroke: var(--inkred); }
+.machine-vl .vl-mark.blue { stroke: #1D4FC4; stroke-dasharray: 4 2; stroke-width: 1.8; }
+.machine-vl .vl-stem { stroke: #8E9AA2; stroke-width: 3; }
+
+/* valves and gauges */
+.machine-vl .vl-bonnet { fill: #3A4148; }
+.machine-vl .vl-rim { fill: none; stroke: #C8202A; stroke-width: 3.2; }
+.machine-vl .vl-spokes line { stroke: #A3161E; stroke-width: 2.2; stroke-linecap: round; }
+.machine-vl .vl-knobs circle { fill: #E8463C; }
+.machine-vl .vl-hub { fill: url(#vl-brass); stroke: #6B4C16; stroke-width: .6; }
+.machine-vl .vl-bezel { fill: url(#vl-brass); stroke: #6B4C16; }
+.machine-vl .vl-face { fill: url(#vl-face); }
+.machine-vl .vl-zg, .machine-vl .vl-zr { fill: none; stroke-width: 3; }
+.machine-vl .vl-zg { stroke: var(--go); } .machine-vl .vl-zr { stroke: var(--stop); }
+.machine-vl .vl-ticks line { stroke: #2A2722; stroke-width: 1; }
+.machine-vl .vl-needle { fill: var(--inkred); }
+.machine-vl .vl-pin { fill: #2A2722; }
+
+/* the pump */
+.machine-vl .vl-cylo { fill: url(#vl-cyl); stroke: #3E474D; }
+.machine-vl .vl-cyli { fill: #12181B; }
+.machine-vl .vl-gland { fill: url(#vl-brass); stroke: #6B4C16; stroke-width: .6; }
+.machine-vl .vl-guide { stroke: #5B656D; stroke-width: 3; }
+.machine-vl .vl-prod { fill: url(#vl-steel); }
+.machine-vl .vl-piston { fill: url(#vl-brass); stroke: #6B4C16; }
+.machine-vl .vl-xhead { fill: #3A4148; stroke: #C5CDD2; stroke-width: .6; }
+.machine-vl .vl-ped { fill: #2C3237; stroke: #151A1D; }
+.machine-vl .vl-flyrim { fill: none; stroke: #6B767E; stroke-width: 7; }
+.machine-vl .vl-flyspoke { stroke: #8E9AA2; stroke-width: 3.5; }
+.machine-vl .vl-crank { fill: url(#vl-brass); stroke: #6B4C16; }
+.machine-vl .vl-conrod { stroke: #C5CDD2; stroke-width: 5; stroke-linecap: round; }
+.machine-vl .vl-cpin { fill: #2A2722; stroke: #C5CDD2; }
+.machine-vl .vl-puff { fill: #E9EEF1; }
+
+/* the plates */
+.machine-vl .vl-plate { fill: #2C3237; stroke: #4F5960; }
+.machine-vl .vl-rlamp { fill: #3A2522; stroke: #1A0B09; }
+.machine-vl .vl-rlamp.lit { fill: #FF8A3A; filter: drop-shadow(0 0 3px #FF8A3A); }
+.machine-vl .vl-rlamp.lit.critical, .machine-vl .vl-rlamp.lit.high { fill: #FF4A38; filter: drop-shadow(0 0 3px #FF4A38); }
+.machine-vl .vl-rid { fill: #F4E3A1; font: 500 9.5px var(--mono); }
+.machine-vl .vl-rnm { fill: #D2D8DC; font: 400 9.5px var(--sans); }
+.machine-vl .vl-tkey { fill: #F4E3A1; font: 500 10px var(--mono); }
+.machine-vl .vl-tkey .t { fill: #FF8A3A; }
+.machine-vl .vl-strike { text-decoration: line-through; }
+.machine-vl .vl-chip rect { fill: #46525A; }
+.machine-vl .vl-chip text { fill: #F4EFE3; font: 400 9.5px var(--mono); }
+.machine-vl .vl-chip.priv rect { fill: #8C1F18; }
+.machine-vl .vl-tnone, .machine-vl .vl-tmore { fill: #A7B0B6; font: 400 9.5px var(--sans); }
+.machine-vl .vl-pl-k { fill: #A7B0B6; font: 400 9px var(--sans); }
+.machine-vl .vl-pl-id { fill: #F4EFE3; font: 600 11px var(--mono); }
+
+/* the inspection card and the trolleys */
+.machine-vl .vl-card { fill: #EAD9A8; stroke: #B8A46A; }
+.machine-vl .vl-card-h { fill: #5C4A1C; font: 600 9px var(--sans); text-anchor: end; }
+.machine-vl .vl-card-rows line { stroke: #B8A46A; stroke-width: .8; stroke-dasharray: 3 2; }
+.machine-vl .vl-hole { opacity: calc(1 - var(--in, 0)); }
+.machine-vl .vl-hole-ring { fill: #D3BD80; }
+.machine-vl .vl-hole-in { fill: #1D2327; }
+.machine-vl .vl-hid { fill: #1C1B19; font: 600 9.5px var(--mono); }
+.machine-vl .vl-hsev { font: 600 9px var(--sans); }
+.machine-vl .vl-hsev.critical { fill: #A50E17; } .machine-vl .vl-hsev.high { fill: #B9470F; }
+.machine-vl .vl-hsev.medium { fill: #7A5400; } .machine-vl .vl-hsev.low { fill: #3B5F7A; }
+.machine-vl .vl-hid.miss, .machine-vl .vl-hsev.miss { fill: #1D4FC4; }
+.machine-vl .vl-ring { fill: none; stroke: #1D4FC4; stroke-width: 2; stroke-dasharray: 5 2.5; }
+.machine-vl .vl-tick { fill: none; stroke: #1D4FC4; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.machine-vl .vl-rail { fill: #6B767E; }
+.machine-vl .vl-tbody { fill: #F07F1E; stroke: #6E3200; stroke-width: 1; }
+.machine-vl .vl-twin { fill: #1D2327; stroke: #6E3200; stroke-width: .6; }
+.machine-vl .vl-twheel { fill: #2A2722; stroke: #9AA5AD; stroke-width: 1; }
+.machine-vl .vl-tlamp { fill: #4A2420; }
+.machine-vl .vl-tlamp.lit { fill: #FF4A38; filter: drop-shadow(0 0 3px #FF4A38); }
+.machine-vl .vl-arm rect, .machine-vl .vl-arm circle { fill: url(#vl-steel); stroke: #3E474D; stroke-width: .6; }
+.machine-vl .vl-arm .vl-die { fill: #2A2722; }
+.machine-vl .vl-trolley.two .vl-tbody { fill: #2F7FD1; stroke: #0F3466; }
+.machine-vl .vl-trolley.two .vl-arm circle { fill: #F4F1E6; }
+.machine-vl .vl-tl { fill: #F4EFE3; font: 600 10px var(--sans); text-anchor: middle; }
+
+/* the outlet, the tank, the lamps and the fire bell */
+.machine-vl .vl-rbody { fill: url(#vl-brass); stroke: #6B4C16; }
+.machine-vl .vl-rcap { fill: #3A4148; }
+.machine-vl .vl-spring { fill: none; stroke: #C5CDD2; stroke-width: 1.4; }
+.machine-vl .vl-tank { fill: rgba(18, 24, 27, .9); stroke: #8E9AA2; stroke-width: 3; }
+.machine-vl .vl-tankshine { fill: rgba(255, 255, 255, .12); }
+.machine-vl .vl-grad { stroke: #8E9AA2; stroke-width: 1; }
+.machine-vl .vl-tankt { fill: #08302A; font: 500 10px var(--mono); text-anchor: middle; white-space: pre; }
+.machine-vl .vl-lamp { stroke: #111; stroke-width: 1; }
+.machine-vl .vl-lamp.go { fill: #173A26; } .machine-vl .vl-lamp.stop { fill: #3D1512; } .machine-vl .vl-lamp.err { fill: #3D2E0E; }
+.machine-vl .vl-lamp.go.lit { fill: var(--go); filter: drop-shadow(0 0 5px var(--go)); }
+.machine-vl .vl-lamp.stop.lit { fill: var(--stop); filter: drop-shadow(0 0 5px var(--stop)); }
+.machine-vl .vl-lamp.err.lit { fill: var(--hold); filter: drop-shadow(0 0 5px var(--hold)); }
+.machine-vl .vl-ll { fill: #F4EFE3; font: 600 10px var(--sans); }
+.machine-vl .vl-bplate { fill: #3A3631; stroke: #1E1C1A; stroke-width: 1.2; }
+.machine-vl .vl-wire { stroke: #1E1C1A; stroke-width: 1.6; }
+.machine-vl .vl-domeline { stroke: #4A0610; stroke-width: 1; }
+.machine-vl .vl-domebolt { fill: #C5CDD2; stroke: #3E474D; }
+.machine-vl .vl-domeshine { fill: none; stroke: rgba(255, 255, 255, .55); stroke-width: 2.5; stroke-linecap: round; }
+.machine-vl .vl-coil { fill: #1C1B19; stroke: #000; }
+.machine-vl .vl-coilw { stroke: #C77A3A; stroke-width: 1.6; }
+.machine-vl .vl-armature { stroke: #8E9AA2; stroke-width: 3; stroke-linecap: round; }
+.machine-vl .vl-striker { stroke: #C5CDD2; stroke-width: 2; }
+.machine-vl .vl-ball { fill: url(#vl-brass); stroke: #6B4C16; }
+.machine-vl .vl-foot { fill: #1E2327; }
+
+/* the ticket */
+.machine-vl .vl-cli { margin: 0 0 10px; padding: 8px 10px; border-radius: 3px; background: #1D1C1A; color: #F4E3A1; font: 400 11.5px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.machine-vl .vl-small { margin: 6px 0 0; font: 400 14px/1.45 var(--sans); }
+.machine-vl .vl-small:empty { display: none; }
+.machine-vl .vl-second { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed #C9BFA4; font: 400 13px/1.45 var(--sans); color: var(--ink-2); }
+.machine-vl .vl-sarif-row { margin-top: 12px; }
+.machine-vl .push:disabled { opacity: .5; cursor: default; }
+.machine-vl .vl-iron { fill: #5B656D; stroke: #2A2722; stroke-width: .6; }
+.machine-vl .vl-shut { fill: #C8202A; stroke: #5A0A0E; stroke-width: .6; }
+.machine-vl .vl-shut-t { fill: #FFF4EC; font: 600 9px var(--sans); text-anchor: middle; }
+.machine-vl .vl-gate { fill: url(#vl-steel); stroke: #2B3237; stroke-width: 1; stroke-dasharray: none; }
+.machine-vl .vl-ringl path { fill: none; stroke: #FFD84A; stroke-width: 2; stroke-linecap: round; } .machine-vl .vl-ringl { opacity: var(--ring, 0); }

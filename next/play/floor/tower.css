@@ -1,0 +1,122 @@
+/* Machine 5: the detection lab, a watchtower over a night yard. Every rule is scoped under .machine-tw. */
+.machine-tw .tw-svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .5)); }
+.machine-tw .tw-svg text { pointer-events: none; }
+.machine-tw .tw-rack .tw-rack-h { margin: 14px 0 8px; }
+.machine-tw .tw-fx { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.machine-tw .tw-fx .docket { width: 100%; border-top-color: #1D5FD3; }
+.machine-tw .docket.tw-day { border-top-color: #F4B400; }
+.machine-tw .docket.tw-more { border-top-color: #7A3FD3; }
+.machine-tw .tw-second { margin: 8px 0 0; font: 400 13px/1.45 var(--sans); color: var(--ink-2); }
+.machine-tw #tw-won-p, .machine-tw .t-lines { overflow-wrap: anywhere; }
+.machine-tw .tw-small { display: block; margin-top: 4px; font: 400 13px/1.4 var(--sans); }
+
+/* sky, belfry, bell */
+.machine-tw .tw-star { fill: #E8ECF5; opacity: .75; }
+.machine-tw .tw-crater { fill: #CFC7AA; }
+.machine-tw .tw-roofb { fill: #5A2E22; stroke: #2A140D; stroke-width: 1.5; }
+.machine-tw .tw-eave, .machine-tw .tw-post, .machine-tw .tw-headstock { fill: url(#tw-wood); stroke: #3B2410; stroke-width: 1; }
+.machine-tw .tw-strut { stroke: #6E4A25; stroke-width: 5; stroke-linecap: round; }
+.machine-tw .tw-rim { fill: none; stroke: #7A4E22; stroke-width: 6; }
+.machine-tw .tw-spoke { stroke: #6E4A25; stroke-width: 3; }
+.machine-tw .tw-hub { fill: url(#tw-steel); stroke: #3A4148; }
+.machine-tw .tw-axle { stroke: #9AA5AD; stroke-width: 4; }
+.machine-tw .tw-bearing { fill: #C99A45; stroke: #6B4C16; }
+.machine-tw .tw-rope { stroke: #D9C79A; stroke-width: 2.4; stroke-dasharray: 3 1.5; }
+.machine-tw .tw-sally { fill: #C8202A; stroke: #F2EDE2; stroke-width: 1.2; }
+.machine-tw .tw-bellbody { fill: url(#tw-bellg); stroke: #4A2E0A; stroke-width: 1.2; }
+.machine-tw .tw-bellband { fill: none; stroke: #6B430F; stroke-width: 1.6; }
+.machine-tw .tw-clapper-rod { stroke: #2A1D0C; stroke-width: 3; }
+.machine-tw .tw-clapper { fill: #2A1D0C; }
+
+/* tower, cab, plates, tally board */
+.machine-tw .tw-rail { fill: none; stroke: #7E8A93; stroke-width: 3.5; }
+.machine-tw .tw-zig { fill: none; stroke: #5B656D; stroke-width: 1.6; }
+.machine-tw .tw-ladder { stroke: #4A535A; stroke-width: 1.8; }
+.machine-tw .tw-footing { fill: #6B655C; }
+.machine-tw .tw-casing { fill: url(#tw-enamel); stroke: #6E5000; stroke-width: 1.5; }
+.machine-tw .tw-rivet { fill: #E9C24A; stroke: #7A5A00; stroke-width: .8; }
+.machine-tw .tw-seam { stroke: #2C3A35; stroke-width: 1; fill: none; }
+.machine-tw .tw-cut { fill: none; stroke: #2B241A; stroke-width: 2.5; stroke-linejoin: round; }
+.machine-tw .tw-nameplate { fill: #1D1C1A; stroke: #C99A45; stroke-width: 1.5; }
+.machine-tw .tw-np-name { fill: #F4EFE3; font: 600 11.5px var(--sans); text-anchor: middle; }
+.machine-tw .tw-np-model { fill: #C99A45; font: 500 9px var(--mono); text-anchor: middle; }
+.machine-tw .tw-lampg { cursor: pointer; outline: none; }
+.machine-tw .tw-hit { fill: transparent; }
+.machine-tw .tw-conduit { stroke: #4F5960; stroke-width: 2; stroke-dasharray: 4 2; }
+.machine-tw .tw-plate { fill: #2C3237; stroke: #8E9AA2; stroke-width: 1.2; }
+.machine-tw .tw-lampg:hover .tw-plate { stroke: #F4EFE3; }
+.machine-tw .tw-lampg:focus-visible .tw-plate { stroke: #6FB7FF; stroke-width: 3; }
+.machine-tw .tw-p-id { fill: #F4EFE3; font: 600 10.5px var(--mono); text-anchor: middle; }
+.machine-tw .tw-p-t { fill: #E9C24A; font: 500 9px var(--mono); text-anchor: middle; }
+.machine-tw .tw-ind { fill: #4A2420; stroke: #1A0B09; }
+.machine-tw .tw-ind.lit { fill: #FF4A38; filter: drop-shadow(0 0 4px #FF4A38); }
+.machine-tw .tw-board-frame { fill: url(#tw-wood); stroke: #3B2410; }
+.machine-tw .tw-board-face { fill: #1B2420; }
+.machine-tw .tw-board-h { fill: #F4EFE3; font: 500 9.5px var(--mono); }
+.machine-tw .tw-tr-k, .machine-tw .tw-tr-s { fill: #CFE3D6; font: 400 9.5px var(--mono); }
+.machine-tw .tw-trow.fired .tw-tr-s { fill: #FF6A5C; font-weight: 500; }
+.machine-tw .tw-peg { fill: #2E3A34; stroke: #6B7A72; stroke-width: 1; }
+.machine-tw .tw-peg.on { fill: #FFB21E; stroke: #FFE08A; }
+.machine-tw .tw-trow.fired .tw-peg.on { fill: #FF4A38; stroke: #FFB0A8; }
+.machine-tw .tw-siren-post { fill: #3A4148; }
+.machine-tw .tw-siren-body { fill: url(#tw-steel); stroke: #3A4148; stroke-width: 1.2; }
+.machine-tw .tw-siren-face { fill: #2C3237; }
+.machine-tw .tw-slot { fill: #C5CDD2; }
+.machine-tw .tw-winch { fill: url(#tw-steel); stroke: #3A4148; }
+.machine-tw .tw-beacon { fill: #5A1A14; stroke: #2A0B08; }
+.machine-tw .tw-beacon.lit { fill: #FF3B2F; filter: drop-shadow(0 0 8px #FF3B2F); }
+
+/* searchlights */
+.machine-tw .tw-yoke { fill: none; stroke: #3A4148; stroke-width: 3; stroke-linejoin: round; }
+.machine-tw .tw-drumb { fill: url(#tw-drumg); stroke: #22272C; stroke-width: 1; }
+.machine-tw .tw-fin { stroke: #2C3237; stroke-width: 1.2; }
+.machine-tw .tw-bezel { fill: #C99A45; stroke: #6B4C16; stroke-width: .8; }
+.machine-tw .tw-lens { fill: #FFF6D0; }
+.machine-tw .tw-lens.lock { fill: #FFE27A; filter: drop-shadow(0 0 6px #FFC93D); }
+.machine-tw .tw-pivot { fill: url(#tw-steel); stroke: #22272C; }
+.machine-tw .tw-beam { fill: url(#tw-beam); pointer-events: none; }
+.machine-tw .tw-beam.lock { fill: url(#tw-beam-lock); }
+.machine-tw .tw-pool { fill: url(#tw-pool); pointer-events: none; }
+.machine-tw .tw-pool.lock { fill: url(#tw-pool-lock); }
+
+/* the yard */
+.machine-tw .tw-pathbed { fill: none; stroke: #2E2B25; stroke-width: 74; stroke-linejoin: round; }
+.machine-tw .tw-grit { fill: none; stroke: url(#tw-gravel); stroke-width: 68; stroke-linejoin: round; }
+.machine-tw .tw-pen-floor { fill: #2E2A22; }
+.machine-tw .tw-fence { fill: none; stroke: #8A6224; stroke-width: 2.4; }
+.machine-tw .tw-fpost { fill: #5E3D1E; }
+.machine-tw .tw-coping { fill: #8C8577; }
+.machine-tw .tw-wire { fill: none; stroke: #9AA5AD; stroke-width: 1.2; }
+.machine-tw .tw-gpost { fill: #3A4148; }
+.machine-tw .tw-bar, .machine-tw .tw-gbar { fill: #22272C; }
+.machine-tw .tw-tuft { stroke: #2E3B31; stroke-width: 1.2; fill: none; }
+.machine-tw .tw-yl { fill: #F4EFE3; font: 600 10.5px var(--sans); text-anchor: middle; }
+.machine-tw .tw-yl.s { font-size: 9.5px; text-anchor: start; fill: #BFC8C2; }
+.machine-tw .tw-yl.i { font-style: italic; font-weight: 400; }
+.machine-tw .tw-yn { fill: var(--lane); font-family: var(--mono); font-weight: 500; }
+.machine-tw .tw-yn.red { fill: #FF6A5C; }
+
+/* the event cards */
+.machine-tw .tw-c-body { fill: #F7F0DC; stroke: #8A7E62; stroke-width: 1; }
+.machine-tw .tw-c-band { fill: #9FB8D9; }
+.machine-tw .tw-card.linux .tw-c-band { fill: #9FD3AE; }
+.machine-tw .tw-card.aws .tw-c-band { fill: #F2B872; }
+.machine-tw .tw-card.other .tw-c-band { fill: #C9BFA4; }
+.machine-tw .tw-card.lit .tw-c-body { fill: #FFFBEA; stroke: #C8202A; stroke-width: 2; }
+.machine-tw .tw-c-h { fill: #1C1B19; font: 500 9.5px var(--mono); white-space: pre; }
+.machine-tw .tw-c-t { fill: #2A2722; font: 400 9.5px var(--mono); white-space: pre; }
+.machine-tw .tw-leg { stroke: #1C1B19; stroke-width: 3; stroke-linecap: round; }
+.machine-tw .tw-tag rect { stroke-width: 1.2; }
+.machine-tw .tw-tag text { font: 600 9.5px var(--mono); }
+.machine-tw .tw-tag.red rect { fill: #C8202A; stroke: #7A0E09; } .machine-tw .tw-tag.red text { fill: #FFF; }
+.machine-tw .tw-tag.amber rect { fill: #FFB21E; stroke: #8A5A00; } .machine-tw .tw-tag.amber text { fill: #1C1B19; }
+
+/* the placard: why */
+.machine-tw .tw-plac-b { fill: #141A17; stroke: #FFE27A; stroke-width: 1.6; }
+.machine-tw .tw-plac-tip { fill: #FFE27A; }
+.machine-tw .tw-plac.miss .tw-plac-b { stroke: #FF6A5C; } .machine-tw .tw-plac.miss .tw-plac-tip { fill: #FF6A5C; }
+.machine-tw .tw-pl-h { fill: #FFE27A; font: 600 10px var(--sans); }
+.machine-tw .tw-plac.miss .tw-pl-h { fill: #FF8A7E; }
+.machine-tw .tw-pl-t { fill: #E9EEF1; font: 400 9.5px var(--mono); white-space: pre; }
+.machine-tw .tw-pl-f { fill: #9FD3AE; font: 400 9.5px var(--sans); }
+.machine-tw .tw-ok { fill: #2FD47A; } .machine-tw .tw-no { fill: #FF3B2F; }

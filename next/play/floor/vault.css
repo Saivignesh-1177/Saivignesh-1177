@@ -1,0 +1,211 @@
+/* Machine 2: the agent guardrail, drawn as a bank vault. Every rule is scoped under .machine-va. */
+
+/* the desk: tool tags and the call's fields */
+.machine-va .va-tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 6px 10px; }
+.machine-va .va-tool { min-height: 44px; padding: 8px 12px 8px 22px; border: 0; cursor: pointer; position: relative; border-radius: 4px 14px 14px 4px;
+  font: 500 14px/1.1 var(--mono); color: #3B2A0C; background: linear-gradient(180deg, #F3D68B, #C99A45); box-shadow: 0 0 0 1px #6B4C16 inset, 0 2px 0 #6B4C16; }
+.machine-va .va-tool::before { content: ""; position: absolute; left: 7px; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: #8C6A44; box-shadow: 0 0 0 1px #5A3D0E inset; }
+.machine-va .va-tool[aria-pressed="true"] { color: #FFF6DA; background: linear-gradient(180deg, #4A3712, #2B1F09); box-shadow: 0 0 0 2px #C99A45 inset, 0 2px 0 #1B1306; }
+.machine-va .va-tool[aria-pressed="true"]::before { background: var(--go); box-shadow: 0 0 6px var(--go); }
+.machine-va .va-fields { display: grid; gap: 8px; padding: 0 6px; transform: translateX(var(--shake, 0px)); }
+.machine-va .va-field { display: grid; gap: 2px; }
+.machine-va .va-field span { padding-left: 2px; font: 600 12px/1.4 var(--mono); color: #8A7E62; }
+.machine-va .va-field input, .machine-va .va-field textarea { display: block; width: 100%; min-height: 44px; border: 0; outline: none; padding: 8px; border-radius: 2px; resize: vertical;
+  font: 400 16px/1.4 var(--mono); color: var(--ink); background: rgba(140, 120, 80, .12); box-shadow: 0 -1px 0 rgba(140, 120, 80, .45) inset; }
+.machine-va .paper .va-field textarea { min-height: 60px; background: rgba(140, 120, 80, .12); }
+.machine-va .va-field input::placeholder, .machine-va .va-field textarea::placeholder { color: #A89C80; }
+.machine-va .va-paper:focus-within { box-shadow: 0 0 0 3px #6FB7FF, 0 8px 16px rgba(0, 0, 0, .35); }
+.machine-va .va-hint-b { align-self: center; }
+
+/* the works */
+.machine-va .va-svg { display: block; width: 100%; height: auto; overflow: hidden; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .5)); }
+.machine-va .va-svg text { pointer-events: none; }
+.machine-va .va-cav { fill: url(#va-cavity); }
+.machine-va .va-seams line, .machine-va .va-wseams line { stroke: #2E353B; stroke-width: 1; }
+.machine-va .va-casing { fill: url(#va-enamel); stroke: #6E5000; stroke-width: 1.5; }
+.machine-va .va-rivet { fill: #E9C24A; stroke: #7A5A00; stroke-width: .8; }
+.machine-va .va-nameplate { fill: #1D1C1A; stroke: #C99A45; stroke-width: 1.5; }
+.machine-va .va-np { fill: #F4EFE3; font: 600 12px var(--sans); text-anchor: middle; }
+.machine-va .va-npm { fill: #C99A45; font: 500 7.5px var(--mono); text-anchor: middle; letter-spacing: .08em; }
+
+/* the tracer table and the pantograph carriage */
+.machine-va .va-card { fill: var(--paper); stroke: #B8AD8E; }
+.machine-va .va-clip { fill: #5B656D; }
+.machine-va .va-card-l { fill: #8A7E62; font: 600 9px var(--sans); }
+.machine-va .va-ct { fill: #8F8670; font: 400 11px var(--mono); white-space: pre; }
+.machine-va .va-ct.on { fill: #24211C; }
+.machine-va .va-rail { fill: url(#va-steel); stroke: #4A535A; stroke-width: .6; }
+.machine-va .va-tongs { fill: none; stroke: #7E8A93; stroke-width: 3; stroke-linecap: round; }
+.machine-va .va-tpin { fill: url(#va-brass); stroke: #6B4C16; stroke-width: .6; }
+.machine-va .va-carb { fill: url(#va-enamel); stroke: #6E5000; stroke-width: 1.2; }
+.machine-va .va-motor { fill: #2C3237; stroke: #151A1D; }
+.machine-va .va-vent { stroke: #5B656D; stroke-width: 1.4; }
+.machine-va .va-carpin { fill: #1E2327; }
+.machine-va .va-stylus { fill: url(#va-steelx); stroke: #4A535A; stroke-width: .5; }
+.machine-va .va-stytip { fill: #2A2722; }
+.machine-va .va-spindle { fill: url(#va-steelx); }
+.machine-va .va-cw { fill: #C5CDD2; stroke: #4A535A; stroke-width: 1; }
+.machine-va .va-tooth { fill: #4A535A; }
+.machine-va .va-cwhub { fill: #2C3237; }
+.machine-va .va-fixture { fill: #2C3237; stroke: #151A1D; stroke-width: 1.5; }
+.machine-va .va-slotf { fill: #1A1E21; }
+.machine-va .va-fix-l { fill: #8C979F; font: 400 9px var(--sans); text-anchor: end; }
+.machine-va .va-jaw { fill: url(#va-steel); stroke: #4A535A; }
+.machine-va .va-chute { fill: #101315; stroke: #2C3237; }
+.machine-va .va-chute2 { fill: #101315; }
+.machine-va .va-chute-r { stroke: #5B656D; stroke-width: 2; }
+.machine-va .va-filing { fill: #E9C24A; }
+
+/* the key */
+.machine-va .va-blade { fill: url(#va-brass); stroke: #6B4C16; stroke-width: 1; stroke-linejoin: round; }
+.machine-va .va-groove { stroke: rgba(107, 76, 22, .45); stroke-width: 1.2; }
+.machine-va .va-eng { fill: #4A3410; font: 500 9px var(--mono); white-space: pre; }
+.machine-va .va-shoulder { fill: url(#va-brass); stroke: #6B4C16; }
+.machine-va .va-bow { fill: url(#va-brass); stroke: #6B4C16; stroke-width: 1.2; }
+.machine-va .va-bowring { fill: none; stroke: rgba(107, 76, 22, .5); }
+.machine-va .va-bowhole { fill: #15191C; stroke: #6B4C16; }
+.machine-va .va-bowt { fill: #3B2A0C; font: 600 9px var(--mono); text-anchor: middle; }
+
+/* the session panel */
+.machine-va .va-panel { fill: #2C3237; stroke: #151A1D; stroke-width: 2; }
+.machine-va .va-ph { fill: #F4EFE3; font: 600 11px var(--sans); }
+.machine-va .va-logt { fill: #C7CED3; font: 400 9.5px var(--mono); white-space: pre; }
+.machine-va .va-ld { fill: #5B656D; }
+.machine-va .va-ld.allow { fill: var(--go); } .machine-va .va-ld.approve { fill: var(--hold); } .machine-va .va-ld.deny, .machine-va .va-ld.error { fill: var(--stop); }
+.machine-va .va-ld.poison { fill: #B86BFF; }
+.machine-va .va-taintbox { fill: #3A1D1A; stroke: #7A2A20; }
+.machine-va .va-tt { fill: #FFB4A8; font: 600 10px var(--sans); }
+.machine-va .va-tu { fill: #FFDCD4; font: 500 9.5px var(--mono); }
+.machine-va .va-tn { fill: #E5BDB4; font: 400 9.5px var(--sans); }
+.machine-va .va-rate { fill: #A7B0B6; font: 400 9.5px var(--mono); }
+
+/* lamps */
+.machine-va .va-lamp { fill: #3A3F43; stroke: #111; stroke-width: 1; }
+.machine-va .va-lamp.lit { fill: var(--lane); filter: drop-shadow(0 0 4px var(--lane)); }
+.machine-va .va-taintl.lit { fill: #FF4A38; filter: drop-shadow(0 0 4px #FF4A38); }
+.machine-va .va-dual.lit { fill: var(--hold); filter: drop-shadow(0 0 5px var(--hold)); }
+
+/* the lock */
+.machine-va .va-housing { fill: #23292E; stroke: #0F1214; stroke-width: 2; }
+.machine-va .va-face { fill: url(#va-brass); stroke: #6B4C16; }
+.machine-va .va-plug { fill: #9C7A3C; stroke: #5A3D0E; }
+.machine-va .va-keyway { fill: #121517; }
+.machine-va .va-shell { fill: #59646C; }
+.machine-va .va-labels { fill: #1A1E21; }
+.machine-va .va-lh { fill: #F4EFE3; font: 600 10px var(--sans); }
+.machine-va .va-shear { stroke: #FFD84A; stroke-width: 1.2; stroke-dasharray: 3 3; opacity: .7; }
+.machine-va .va-shear.open { stroke: var(--go); stroke-dasharray: none; stroke-width: 2; opacity: 1; filter: drop-shadow(0 0 3px var(--go)); }
+.machine-va .va-shear-l { fill: #C7CED3; font: 400 9px var(--sans); }
+.machine-va .va-chamber { fill: #121517; }
+.machine-va .va-kpin { fill: url(#va-brass); stroke: #6B4C16; stroke-width: .8; }
+.machine-va .va-dpin { fill: url(#va-steel); stroke: #39424A; stroke-width: .8; }
+.machine-va .va-spring { fill: none; stroke: #B9C2C8; stroke-width: 1.3; stroke-linejoin: round; }
+.machine-va .va-hit { fill: transparent; }
+.machine-va .va-row { cursor: pointer; outline: none; }
+.machine-va .va-row:focus-visible .va-hit { stroke: #6FB7FF; stroke-width: 3; }
+.machine-va .va-rn { fill: #F4EFE3; font: 600 10.5px var(--sans); }
+.machine-va .va-rs { fill: #A7B0B6; font: 400 9.5px var(--mono); }
+.machine-va .va-row[data-s="pass"] .va-lamp { fill: var(--go); filter: drop-shadow(0 0 4px var(--go)); }
+.machine-va .va-row[data-s="pass"] .va-rs { fill: #8FF0B9; }
+.machine-va .va-row[data-s="skip"] .va-lamp { fill: #6B7277; }
+.machine-va .va-row[data-s="dim"] .va-rn, .machine-va .va-row[data-s="dim"] .va-rs { opacity: .45; }
+.machine-va .va-row[data-s="stop"] .va-lamp, .machine-va .va-row[data-s="crash"] .va-lamp { fill: var(--stop); filter: drop-shadow(0 0 5px var(--stop)); }
+.machine-va .va-row[data-s="stop"] .va-rs, .machine-va .va-row[data-s="crash"] .va-rs { fill: #FF8A7E; }
+.machine-va .va-row[data-s="hold"] .va-lamp { fill: var(--hold); filter: drop-shadow(0 0 5px var(--hold)); }
+.machine-va .va-row[data-s="hold"] .va-rs { fill: #FFD27A; }
+.machine-va .va-row[data-s="stop"] .va-kpin, .machine-va .va-row[data-s="stop"] .va-dpin { stroke: var(--stop); stroke-width: 2; }
+.machine-va .va-row[data-s="hold"] .va-kpin, .machine-va .va-row[data-s="hold"] .va-dpin { stroke: var(--hold); stroke-width: 2; }
+.machine-va .va-row[data-s="crash"] .va-kpin { stroke: var(--stop); stroke-width: 2; stroke-dasharray: 3 2; }
+.machine-va .va-camc { fill: url(#va-brass); stroke: #6B4C16; }
+.machine-va .va-camlobe { fill: #6B4C16; }
+.machine-va .va-string { stroke: #D5CAAA; stroke-width: 1; }
+.machine-va .va-tagr { fill: var(--paper); stroke: var(--inkred); stroke-width: 1.6; }
+.machine-va .va-tagg.hold .va-tagr { stroke: var(--enamel-lo); }
+.machine-va .va-tageye { fill: #1A1E21; }
+.machine-va .va-tagh { fill: var(--inkred); font: 600 9.5px var(--sans); }
+.machine-va .va-tagg.hold .va-tagh { fill: #8A5A00; }
+.machine-va .va-tagt { fill: #24211C; font: 500 9.5px var(--mono); white-space: pre; }
+
+/* the vault */
+.machine-va .va-wall { fill: #34383B; }
+.machine-va .va-rodr { fill: url(#va-steelx); stroke: #39424A; stroke-width: .6; }
+.machine-va .va-crank { fill: url(#va-brass); stroke: #6B4C16; }
+.machine-va .va-frame { fill: url(#va-steel); stroke: #39424A; stroke-width: 2; }
+.machine-va .va-room { fill: #0D0F10; }
+.machine-va .va-box { fill: #2A2016; stroke: #4A3A22; stroke-width: .8; }
+.machine-va .va-boxk { fill: #C99A45; }
+.machine-va .va-far { fill: #FFF2C8; opacity: .9; }
+.machine-va .va-far-l { fill: #FFE7A6; font: 600 9.5px var(--sans); text-anchor: middle; }
+.machine-va .va-hinge { fill: url(#va-steelx); stroke: #39424A; }
+.machine-va .va-dedge { fill: #4A535A; stroke: #23292E; }
+.machine-va .va-door { fill: url(#va-doorg); stroke: #39424A; stroke-width: 2; }
+.machine-va .va-dring { fill: none; stroke: rgba(40, 46, 52, .45); stroke-width: 2; }
+.machine-va .va-bolt { fill: url(#va-steel); stroke: #39424A; }
+.machine-va .va-dplate { fill: #1D1C1A; stroke: #C99A45; }
+.machine-va .va-dpt { fill: #E9C24A; font: 500 10px var(--mono); text-anchor: middle; }
+.machine-va .va-wrim { fill: none; stroke: url(#va-brass); stroke-width: 7; }
+.machine-va .va-spoke { stroke: #A97A2C; stroke-width: 5; stroke-linecap: round; }
+.machine-va .va-knob { fill: url(#va-brass); stroke: #6B4C16; }
+.machine-va .va-hub { fill: url(#va-brass); stroke: #6B4C16; stroke-width: 1.2; }
+.machine-va .va-esc { fill: url(#va-brass); stroke: #6B4C16; }
+.machine-va .va-kh { fill: #15191C; }
+.machine-va .va-dl { fill: #1D1C1A; font: 600 9.5px var(--sans); text-anchor: middle; }
+.machine-va .va-catch { fill: url(#va-steelx); stroke: #23292E; }
+.machine-va .va-armbar { fill: #2B2F33; stroke: #0F1214; stroke-width: 1.5; }
+.machine-va .va-hook { fill: url(#va-steel); stroke: #23292E; }
+.machine-va .va-pivot { fill: url(#va-brass); stroke: #6B4C16; stroke-width: 1.2; }
+.machine-va .va-pivotc { fill: #3B2A0C; }
+
+/* the alarm gong and its trembler */
+.machine-va .va-bracket { fill: #23292E; }
+.machine-va .va-gong { stroke: #5A3D0E; stroke-width: 1.2; }
+.machine-va .va-gring { fill: none; stroke: rgba(90, 61, 14, .55); stroke-width: 1.2; }
+.machine-va .va-gboss { fill: #7C5516; }
+.machine-va .va-wave { fill: none; stroke: #FFD84A; stroke-width: 2; }
+.machine-va .va-trem { fill: #B81C14; stroke: #4A0A06; stroke-width: 1.5; }
+.machine-va .va-coil { fill: #B87333; stroke: #5A3414; }
+.machine-va .va-arm2 { fill: #39424A; }
+.machine-va .va-armature { fill: url(#va-steel); stroke: #39424A; }
+.machine-va .va-ball { fill: url(#va-steel); stroke: #23292E; }
+.machine-va .va-screw { fill: url(#va-brass); }
+.machine-va .va-al { fill: #F4EFE3; font: 600 10px var(--sans); text-anchor: middle; }
+.machine-va .va-wire { fill: none; stroke: #7A2A20; stroke-width: 2; }
+
+/* the floor of the vault: policy plate, counters, the far-side chute */
+.machine-va .va-polh { fill: #F4EFE3; font: 600 10px var(--sans); }
+.machine-va .va-pol { fill: #C7CED3; font: 400 9px var(--mono); white-space: pre; }
+.machine-va .va-out-l { fill: #A7B0B6; font: 600 9.5px var(--sans); text-anchor: middle; }
+.machine-va .va-cplate { fill: #1D1C1A; stroke: #C99A45; }
+.machine-va .va-cl { fill: #F4EFE3; font: 600 9px var(--sans); text-anchor: middle; }
+.machine-va .va-cn { fill: var(--lane); font: 500 12px var(--mono); text-anchor: middle; }
+
+/* the ticket's second opinion */
+.machine-va .va-second { margin: 10px 0 0; font: 400 13px/1.45 var(--mono); color: var(--ink-2); }
+.machine-va .t-say small { display: block; margin-top: 4px; font: 400 14px/1.45 var(--sans); }
+
+/* the audit chain: tags on a chain */
+.machine-va .va-chainbox { margin-top: 26px; padding: 16px; border-radius: 8px; background: linear-gradient(180deg, #3A3226, #2A241B); box-shadow: 0 0 0 2px #15110B, 0 10px 24px rgba(0, 0, 0, .45); }
+.machine-va .va-chainbox h3 { margin: 0 0 6px; font: 600 22px/1.1 var(--sans); }
+.machine-va .va-chainbox > p { margin: 0 0 12px; font-size: 14px; color: #E2D8C4; }
+.machine-va .va-chain { list-style: none; margin: 0 0 12px; padding: 4px 0 4px 18px; display: grid; gap: 10px; max-height: 340px; overflow-y: auto; position: relative; }
+.machine-va .va-link { position: relative; padding: 6px 10px 6px 14px; border-radius: 3px 12px 12px 3px; color: #2B1F09; font: 400 12px/1.4 var(--mono);
+  background: linear-gradient(180deg, #F3D68B, #C99A45); box-shadow: 0 0 0 1px #6B4C16 inset, 0 2px 0 rgba(0, 0, 0, .35); }
+.machine-va .va-link::before { content: ""; position: absolute; left: -14px; top: -14px; width: 8px; height: calc(100% + 16px); border: 2px solid #9AA5AD; border-radius: 5px; }
+.machine-va .va-link:first-child::before { top: 6px; height: calc(100% - 4px); }
+.machine-va .va-lt { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.machine-va .va-lt b { font-weight: 500; }
+.machine-va .va-dc { margin-left: auto; font-weight: 500; text-transform: uppercase; }
+.machine-va .va-link.deny .va-dc, .machine-va .va-link.error .va-dc { color: #8E140E; }
+.machine-va .va-link.allow .va-dc { color: #0F6A35; }
+.machine-va .va-link.approve .va-dc { color: #7A4A00; }
+.machine-va .va-lb { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: #5A4416; }
+.machine-va .va-link.edited { box-shadow: 0 0 0 2px var(--inkred) inset, 0 2px 0 rgba(0, 0, 0, .35); }
+.machine-va .va-link.scan { filter: brightness(1.2); box-shadow: 0 0 0 2px #6FB7FF inset; }
+.machine-va .va-link.ok { box-shadow: 0 0 0 2px #1E9E57 inset, 0 2px 0 rgba(0, 0, 0, .35); }
+.machine-va .va-link.broken { background: linear-gradient(180deg, #FFB4A8, #D3584A); box-shadow: 0 0 0 2px var(--inkred) inset; }
+.machine-va .va-link.doubt { opacity: .55; }
+.machine-va .va-chain-say { margin: 14px 0 0; font: 400 13px/1.45 var(--sans); color: #E2D8C4; }
+
+@media (max-width: 520px) {
+  .machine-va .va-hint-b { width: 100%; }
+}
