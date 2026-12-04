@@ -72,19 +72,19 @@ def repairs_doc(S):
     rep = S["repairs"]
     gaps = sum(x["gaps"] for x in rep["open"])
     line = lambda x, state: f'<li>{e(x["repo"])}: {x["gaps"]} gap{"s" if x["gaps"] > 1 else ""}, {state}</li>'
-    return (f'<h3 id="d-repairs">Blue team: the repairs</h3><p>I attack my own tools too. So far {gaps} gaps have been found in {len(rep["open"])} of them, '
-            'and each has a fix with its own test, waiting for review. Details of a gap appear here only once its fix is merged.</p><ul>'
+    return (f'<h3 id="d-repairs">Defend: the repairs</h3><p>I attack my own tools too. So far {gaps} gaps have been found in {len(rep["open"])} of them, '
+            'and each has a fix with its own test, waiting for review. Each gap is described here once its fix is accepted into the tool.</p><ul>'
             + "".join(line(x, "fix waiting for review") for x in rep["open"]) + "".join(line(x, "fixed") for x in rep["merged"]) + "</ul>")
 
 
 def raids_doc(d, P, S, Rd):
     """The break-ins, the repairs and the quarters, as plain text and tables: everything the switchboard shows."""
     L = {l["id"]: l for l in d["layers"]}
-    out = ['<section id="d-raids" aria-labelledby="h-raids"><h2 id="h-raids">Try a break-in <small>· Red team, blue team · the switchboard</small></h2>'
+    out = ['<section id="d-raids" aria-labelledby="h-raids"><h2 id="h-raids">Try a break-in <small>· Attack and defend · the switchboard</small></h2>'
            f'<p class="d-honest">{e(Rd["honesty"])}</p>'
            f'<p>In the city you choose one of {len(Rd["raids"])} attacks and set one switch for each layer: {e(", ".join(L[l]["title"] for l in Rd["switches"]))}. '
-           'With every switch on, each attack is stopped early. Switch a layer off and the intruder gets further; if nothing on the route stops him, the city shows what would have been lost.</p>'
-           "<p>Marks: " + " · ".join(f"<b>{e(k)}</b>, {e(v)}" for k, v in MARKS.items()) + ".</p>"]
+           'With every switch on, each attack is stopped early. Detection and Evidence do not block: they raise the alarm and keep the proof. Switch a layer off and the intruder gets further; if nothing on the route stops him, the city shows what would have been lost.</p>'
+           "<p>Marks: " + " · ".join(f"<b>{e(k)}</b>, {e(v)}" for k, v in MARKS.items()) + ". A mark describes the step with its layer switched on; with the layer switched off, the outcome is always modelled.</p>"]
     for r in Rd["raids"]:
         rows = "".join(raid_row(d, P, L, r, i, s) for i, s in enumerate(r["steps"]))
         losses = "".join(f'<li>Even when this step holds: {e(s["loss"])}</li>' for s in r["steps"] if s.get("loss"))
@@ -159,7 +159,7 @@ def document(d, P, S, key, B, Rd=None):
                f'<p><a href="{B}play/hall/">The factory hall: defend the line</a> · <a href="{B}play/">Try to beat my machines</a></p></section>')
     if Rd: out.append(raids_doc(d, P, S, Rd))
     out.append(f'<p class="d-note">{e(d["package"]["note"])}</p>')
-    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in play/vendor/three-0.187.0/LICENSE). Type: IBM Plex and Instrument Serif, under the SIL Open Font License (assets/fonts/; FONTS.md there records the version and origin of every file). The 3D city is drawn from simple shapes made for this page; no logos are used.</p>')
+    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in play/vendor/three-0.187.0/LICENSE). Type: IBM Plex, Instrument Serif and Source Serif 4, under the SIL Open Font License (assets/fonts/; FONTS.md there records the version and origin of every file). The 3D city is drawn from simple shapes made for this page; no logos are used. OWASP is a trademark of the OWASP Foundation, and MITRE ATT&amp;CK® is a registered trademark of The MITRE Corporation; both are named for reference only and do not endorse this site.</p>')
     return "\n".join(out)
 
 

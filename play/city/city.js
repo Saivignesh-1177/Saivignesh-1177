@@ -73,6 +73,7 @@ async function boot() {
   const cast = { intruder, guard, clerk, walkers };
   const opening = buildOpening(town, cast, data.layers, data.sources);
   const raids = buildRaids({ scene, town, intruder, OUT: town.dist.out, P, data, RAIDS });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => raids.warm(), { timeout: 4000 }); h.raidShots = raids.shots;   // each step's camera, worked out while nobody is waiting
 
   // ---------------------------------------------------------------- light: the night of the opening, then the visitor's own hour
   const KEYS = [
@@ -241,19 +242,20 @@ async function boot() {
   const MARK = { recorded: "recorded", "real rule": "real rule", model: "model" };
   const markTag = (m) => `<span class="mark m-${m.replace(" ", "-")}">${MARK[m]}</span>`;
   function raidsPanel() {
+    raids.prefer(raidPick);
     const raid = RAIDS.raids.find((r) => r.id === raidPick), route = new Set(raid.steps.map((s) => s.layer));
-    return { k: "Red team, blue team", h: "Try a break-in", html:
+    return { k: "Attack and defend", h: "Try a break-in", html:
       `<p class="honest">${esc(RAIDS.honesty)}</p>` +
       `<h3>1 · Choose the attack</h3><div class="attacks" role="group" aria-label="The attack">${RAIDS.raids.map((r) => `<button type="button" class="att" data-raid="${r.id}" aria-pressed="${r.id === raidPick}"><b>${esc(r.title)}</b><span>${esc(r.plain)}</span></button>`).join("")}</div>` +
-      `<h3>2 · The switchboard: one switch per layer</h3><p class="sw-help">Everything is on. Switch a layer off and run it again: he gets further, and you see what would have been lost.</p>` +
-      `<ul class="switches">${RAIDS.switches.map((l) => `<li><button type="button" class="sw" data-sw="${l}" aria-pressed="${sw[l]}"><span class="knob" aria-hidden="true"></span><b>${esc(L[l].title)}</b><span>${esc(NAMES[l])}${route.has(l) ? "" : " · not on this route"}</span><i>${sw[l] ? "on" : "off"}</i></button></li>`).join("")}</ul>` +
+      `<h3>2 · The switchboard: one switch per layer</h3><p class="sw-help">Everything is on. Switch a layer off and run it again: he gets further, and you see what would have been lost. Detection and Evidence do not block him: they raise the alarm and keep the proof.</p>` +
+      `<ul class="switches">${RAIDS.switches.map((l) => `<li><button type="button" class="sw" data-sw="${l}" aria-pressed="${sw[l]}"><span class="knob" aria-hidden="true"></span><b>${esc(L[l].title)}</b><span>${esc(NAMES[l])}${route.has(l) ? "" : " · this attack does not pass here"}</span><i>${sw[l] ? "on" : "off"}</i></button></li>`).join("")}</ul>` +
       `<p><button type="button" class="go wide" data-run>Run the break-in</button></p>` +
       `<h3>The route of this attack</h3><ol class="route">${raid.steps.map((s) => `<li><b>${esc(L[s.layer].title)}</b> · ${esc(placeName(s.ref))} ${markTag(s.mark)}</li>`).join("")}</ol>` +
       repairsHtml() };
   }
   function repairsHtml() {
     const R = SHOW.repairs, gaps = R.open.reduce((t, x) => t + x.gaps, 0);
-    return `<h3>Blue team: the repairs</h3><p>I attack my own tools too. So far ${gaps} gaps have been found in ${R.open.length} of them, and each has a fix with its own test, waiting for review. Details of a gap appear here only once its fix is merged.</p>` +
+    return `<h3>Defend: the repairs</h3><p>I attack my own tools too. So far ${gaps} gaps have been found in ${R.open.length} of them, and each has a fix with its own test, waiting for review. Each gap is described here once its fix is accepted into the tool.</p>` +
       `<ul class="items">${R.open.map((x) => `<li>${esc(x.repo)}: ${x.gaps} gap${x.gaps > 1 ? "s" : ""}, fix waiting for review</li>`).join("")}${R.merged.map((x) => `<li>${esc(x.repo)}: ${x.gaps} gap${x.gaps > 1 ? "s" : ""}, fixed</li>`).join("")}</ul>`;
   }
   const DID = { stopped: "stopped him", through: "let him through", seen: "saw him: an alert is raised", unseen: "did not see him", recorded: "wrote it down", unrecorded: "kept no record" };
@@ -262,13 +264,13 @@ async function boot() {
     const n = res.raid.steps.length, at = res.stopped ? res.raid.steps.indexOf(res.stopped) + 1 : 0;
     const head = res.stopped ? `Stopped at step ${at} of ${n}: ${placeName(res.stopped.ref)}, in the ${L[res.stopped.layer].title.toLowerCase()} layer.` : `Nothing on this route stopped him. What would have been lost: ${res.raid.prize}`;
     const rows = res.log.map((x, i) => { const s = x.st, src = s.ref.split(":"), w = L[src[0]].work[+src[1]];
-      const ev = s.evidence ? `<a href="${s.evidence.url}" rel="noopener">${esc(s.evidence.text)}</a>` : "";
+      const ev = s.evidence ? `${res.sw[s.layer] ? "" : "with the layer on: "}<a href="${s.evidence.url}" rel="noopener">${esc(s.evidence.text)}</a>` : "";
       const said = s.mark === "real rule" && x.rule ? `<br><small>${res.sw[s.layer] ? "The rule said" : "The rule, run anyway, said"}: ${esc(x.rule.said)}${res.sw[s.layer] ? "" : ". The layer was switched off, so its answer was not used."}</small>` : "";
-      return `<tr><th scope="row">${i + 1} · ${esc(L[s.layer].title)} <small>switch ${res.sw[s.layer] ? "on" : "off"}</small></th><td>${esc(placeName(s.ref))} ${DID[x.outcome] || ""}. ${markTag(s.mark)}${said}<br><small>${ev}${ev ? " · " : ""}statement: ${where(w.src)} ${src_(w.src)}</small></td></tr>`; }).join("");
+      return `<tr><th scope="row">${i + 1} · ${esc(L[s.layer].title)} <small>switch ${res.sw[s.layer] ? "on" : "off"}</small></th><td>${esc(placeName(s.ref))} ${DID[x.outcome] || ""}. ${(res.sw[s.layer] ? markTag(s.mark) : markTag("model"))}${said}<br><small>${ev}${ev ? " · " : ""}where I did this: ${where(w.src)} ${src_(w.src)}</small></td></tr>`; }).join("");
     return { k: `After action · ${res.raid.title}`, h: res.stopped ? "Stopped" : "It got through", html:
-      `<p class="stmt">${esc(head)}</p>` + (res.lost.length ? `<p class="lost">Lost: ${res.lost.map(esc).join(" ")}</p>` : "") +
+      `<p class="stmt">${esc(head)}</p>` + ((res.stopped ? res.lost : res.lost.filter((x) => x !== res.raid.prize)).length ? `<p class="lost">Lost on the way: ${(res.stopped ? res.lost : res.lost.filter((x) => x !== res.raid.prize)).map(esc).join(" ")}</p>` : "") +
       `<p class="aa-line">Switches: ${RAIDS.switches.map((l) => `${esc(L[l].title)} ${res.sw[l] ? "on" : "off"}`).join(" · ")}</p>` +
-      `<table class="nums aa"><tbody>${rows}</tbody></table><p class="honest">${esc(RAIDS.honesty)}</p>` +
+      `<table class="nums aa"><tbody>${rows}</tbody></table><p class="sw-help">${markTag("recorded")} shown in my lab's records · ${markTag("real rule")} my tool's own rule, run in your browser · ${markTag("model")} an illustration, not a test</p>` +
       `<p><button type="button" class="go" data-run>Run it again</button> <button type="button" class="go ghost" data-panel="raids">Change the switches</button></p>` };
   }
   function quarterPanel(qid) {
@@ -324,7 +326,7 @@ async function boot() {
   group("Around town");
   for (const c of P.civic) entry("civic:" + c.id, c.label, c.sub);
   entry("civic:open", "Unfinished work", `${data.poam.length} open items, under scaffolding`);
-  group("Red team, blue team");
+  group("Attack and defend");
   entry("raids", "Try a break-in", "pick an attack, switch layers off, see what gets through");
   for (const q of P.quarters || []) entry("quarter:" + q.id, q.label, q.sub);
   entry("overview", "The whole city", "Back to where you started");
@@ -379,7 +381,9 @@ async function boot() {
   const ray = new Raycaster(), ndc = new Vector2();
   const ripple = (x, y) => { const r = document.createElement("div"); r.className = "ripple"; r.style.left = x + "px"; r.style.top = y + "px"; body.append(r); setTimeout(() => r.remove(), 520); };
   let firstTap = false;
-  const wake = () => { if (!firstTap) { firstTap = true; audioStart(); } };
+  // opening the sound device can take a quarter of a second, so the tap is answered on screen first; a browser that
+  // wants a fresh gesture to unlock sound (Safari) gets it from the next tap
+  const wake = () => { if (!firstTap) { firstTap = true; requestAnimationFrame(() => setTimeout(audioStart, 0)); addEventListener("pointerup", () => A.ctx?.state === "suspended" && A.ctx.resume(), { passive: true }); } };
   canvas.addEventListener("pointerdown", (e) => {
     canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); poke(); wake();
     if (ptrs.size === 1) { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = 0; ripple(e.clientX, e.clientY); fx.tap(); }

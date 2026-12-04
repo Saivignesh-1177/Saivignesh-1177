@@ -3,7 +3,7 @@
 // tool's own rule (the ports in ../firewall, ../guardrail, ../scanner, ../auditor, ../detection) on an input taken
 // from that repository's own tests, and the run follows what the rule answers. Everything is a function of the run's
 // own clock, so a run can be stopped, replayed or filmed.
-import { Group, Mesh, BoxGeometry, SphereGeometry, MeshBasicMaterial, PointLight, Vector3, MathUtils, Raycaster } from "../vendor/three-0.187.0/three.module.js";
+import { Group, Mesh, BoxGeometry, SphereGeometry, MeshBasicMaterial, PointLight, Vector3, MathUtils, Ray, Box3, Raycaster } from "../vendor/three-0.187.0/three.module.js";
 import { E } from "./director.js";
 import { fx } from "./snd.js";
 import { mat, sign } from "./kit.js";
@@ -20,30 +20,30 @@ const RULES = {
     const { scan } = await import("../firewall/pifw.js");
     const r = scan(input), ids = r.findings.map((f) => f.rule_id);
     const ok = r.verdict === want.verdict && want.rules.every((x) => ids.includes(x));
-    return { ok, said: `${r.verdict} · ${r.findings.map((f) => `${f.rule_id} ${f.name}`).join(", ")} · score ${r.score}` };
+    return { ok, said: `${r.verdict === "block" ? "blocked" : r.verdict}: ${r.findings.length} of its rules matched (${r.findings.map((f) => `${f.name}, ${f.rule_id}`).join("; ")}), score ${r.score}` };
   },
   async guardrail(input, want) {
     const { Guard, ToolPolicy, Session } = await import("../guardrail/guardrails.js");
     const g = new Guard({ http_get: ToolPolicy({ risk: "low", allowed_domains: ["example.com"] }) }, () => 0);   // the policy of the repo's own URL tests
     const d = g.check(new Session(), "http_get", { url: input });
-    return { ok: d.action === want.action, said: `${d.action} · ${d.reason}` };
+    return { ok: d.action === want.action, said: `${d.action === "deny" ? "refused" : d.action}: ${d.reason}` };
   },
   async scanner(input, want) {
     const { scanPickleBytes } = await import("../scanner/modelscan.js");
     const refs = Object.fromEntries(scanPickleBytes(Uint8Array.from(input, (c) => c.charCodeAt(0))).map((i) => [i.ref, i.severity]));
     const ok = JSON.stringify(refs) === JSON.stringify(want.refs);
-    return { ok, said: Object.entries(refs).map(([k, v]) => `${k}: ${v}`).join(", ") || "nothing found" };
+    return { ok, said: Object.entries(refs).map(([k, v]) => `flagged the hidden call ${k} as ${v}`).join(", ") || "nothing found" };
   },
   async auditor(input, want) {
     const { auditText } = await import("../auditor/ghaudit.js");
     const f = auditText(input).findings, hit = f.find((x) => x.rule === want.rule && x.severity === want.severity);
-    return { ok: !!hit, said: hit ? `${hit.rule} ${hit.severity}: ${hit.message}` : `no ${want.rule} finding` };
+    return { ok: !!hit, said: hit ? `rated ${hit.severity} (${hit.rule}): ${hit.message}` : `no ${want.rule} finding` };
   },
   async detection(input, want) {
     const [{ loadRules, loads, run }, proof] = await Promise.all([import("../detection/detlab.js"), fetch(new URL("../detection/proof.json", import.meta.url)).then((r) => r.json())]);
     const ev = loads(JSON.stringify({ UtcTime: "2026-10-30T10:08:00Z", product: "linux", EventID: "execve", CommandLine: input }));
     const hit = run(loadRules(proof.rules), [ev]).find((a) => a.rule_id === want.rule);
-    return { ok: !!hit, said: hit ? `${hit.rule_id} ${hit.title} · ${hit.level}` : `no ${want.rule} alert` };
+    return { ok: !!hit, said: hit ? `alarm raised: ${hit.title} (${hit.rule_id}, ${hit.level})` : `no ${want.rule} alert` };
   },
 };
 export function runRule(rule) { return RULES[rule.tool](rule.input, rule.expect).catch((e) => ({ ok: false, said: "the rule could not run here: " + e.message })); }
@@ -76,23 +76,85 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS }) {
   // the camera for a step: it must see him and the door together, so it tries a ring of positions round the spot and
   // keeps the one with a clear line of sight to both, preferring a view from out in front, a little to one side
   const narrow = () => innerWidth < innerHeight * 0.8;
-  const ray = new Raycaster(), _c = V(0, 0, 0), _d = V(0, 0, 0);
-  const blocked = (from, to) => { _d.subVectors(to, from); const len = _d.length(); ray.set(from, _d.divideScalar(len)); ray.far = len - 0.2; ray.near = 0.25;
-    return ray.intersectObjects(scene.children, true).some((h) => h.object.visible && !h.object.isPoints && !h.object.isSprite && !isHim(h.object)); };
+  // tested against each building's box, not every triangle: the search must cost well under a frame on a slow phone
+  let boxes = null;
+  const occluders = () => boxes ??= [...Object.values(OUT), town.bank?.g].filter(Boolean).map((g) => new Box3().setFromObject(g)).filter((b) => !b.isEmpty());
+  const ray = new Ray(), _c = V(0, 0, 0), _d = V(0, 0, 0), _h = V(0, 0, 0);
+  // the precise test (every triangle) is used ahead of time, while nobody is waiting; the box test is the fallback
+  const rc = new Raycaster();
   const isHim = (o) => { for (; o; o = o.parent) if (o === I.g) return true; return false; };
-  function shotOf(site, stand, far = 1) {
-    const at = stand.clone().lerp(site.door, 0.4); at.y = Math.max(stand.y, 0) + 1.2;
-    const head = stand.clone().setY(Math.max(stand.y, 0) + 1.3), doorTop = site.door.clone().setY(site.door.y + Math.min(site.h, 3) * 0.6);
+  // only solid things of building size or smaller, near the place, are tested; the ground, the water and the town wall
+  // are left out (the wall is kept out of the picture by staying inside it)
+  let solids = null;
+  const solidsAll = () => solids ??= (() => { const out = []; scene.updateMatrixWorld(true);
+    scene.traverse((o) => { if (!o.isMesh || !o.visible || o.material?.transparent || isHim(o) || o.raycast !== Mesh.prototype.raycast && !o.isInstancedMesh) return;
+      const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const s = g.boundingSphere.clone().applyMatrix4(o.matrixWorld); if (s.radius < 15) out.push({ o, s }); });
+    return out; })();
+  let near = [];
+  const nearTo = (at, r) => { near = solidsAll().filter((x) => x.s.center.distanceTo(at) < r + x.s.radius).map((x) => x.o); };
+  const blockedPrecise = (from, to) => { _d.subVectors(to, from); const len = _d.length(); rc.set(from, _d.divideScalar(len)); rc.near = 0.25; rc.far = len - 0.3;
+    return rc.intersectObjects(near, false).some((x) => x.object.visible); };
+  const blockedBox = (from, to) => { _d.subVectors(to, from); const len = _d.length(); ray.set(from, _d.divideScalar(len));
+    for (const b of occluders()) { if (b.containsPoint(to)) continue; if (b.containsPoint(from)) return true; const p = ray.intersectBox(b, _h); if (p && from.distanceTo(p) < len - 0.3) return true; } return false; };
+  const inTown = (p) => Math.hypot(p.x, p.z) < R.wall - 1.2;   // the town wall stands round everything; the camera stays inside it
+  const shots = new Map();
+  const keyOf = (key) => `${key}|${narrow() ? "n" : "w"}`;
+  function shotFor(key, site, stand, far) {   // a run takes the precise shot if idle time has made it, else a quick one
+    const k = keyOf(key), have = shots.get(k); if (have) return have;
+    const g = shotSearch(site, stand, far, blockedBox); let r; while (!(r = g.next()).done); shots.set(k, r.value); return r.value;
+  }
+  const standOf = (site) => { const p = site.door.clone().addScaledVector(site.out, site.kind === "bridge" ? 1.1 : 1.25); p.y = Math.max(0, site.door.y); return p; };
+  const fromOf = (site) => { const p = site.door.clone().addScaledVector(site.out, 4.6).addScaledVector(site.side, 1.6); p.y = Math.max(0, site.door.y); return p; };
+  const prizePath = (site) => { const from = site.door.clone(), to = site.door.clone().addScaledVector(site.out, 4).addScaledVector(site.side, -2.4); to.y = 0; return { from, to, mid: from.clone().lerp(to, 0.5) }; };
+  // every step's camera, worked out precisely in idle moments after the city loads, a few rays at a time
+  let jobs = null;
+  // the attack the visitor is looking at goes to the front of the queue
+  function prefer(id) { if (!jobs) return; const refs = new Set(RAIDS.raids.find((r) => r.id === id)?.steps.map((s) => s.ref)); jobs.sort((a, b) => (refs.has(b[0].replace("prize:", "")) ? 1 : 0) - (refs.has(a[0].replace("prize:", "")) ? 1 : 0)); }
+  function warm() {
+    if (jobs) return;
+    const refs = [...new Set(RAIDS.raids.flatMap((r) => r.steps.map((s) => s.ref)))]; jobs = [];
+    for (const ref of refs) {
+      jobs.push([ref, () => { const s = siteOf(ref); return shotSearch(s, standOf(s), 1, blockedPrecise); }]);
+      jobs.push(["prize:" + ref, () => { const s = siteOf(ref), p = prizePath(s); return shotSearch({ ...s, door: p.from }, p.mid, 1.35, blockedPrecise); }]);
+    }
+    const idle = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 6 }), 50));
+    let cur = null;
+    const go = (dl) => {
+      // a busy device never reports spare time, so a late call still gets a few milliseconds
+      const end = performance.now() + Math.max(4, Math.min(12, dl.timeRemaining() - 1));
+      while (jobs.length && performance.now() < end) {
+        if (!cur) { const [key, make] = jobs.shift(); if (shots.has(keyOf(key))) continue; cur = { k: keyOf(key), g: make() }; }
+        const r = cur.g.next();
+        if (r.done) { shots.set(cur.k, r.value); cur = null; }
+      }
+      if (jobs.length) idle(go, { timeout: 200 });
+    };
+    idle(go, { timeout: 200 });
+  }
+  // the search: every position round the spot is scored first on what costs nothing (how far it turns from the
+  // preferred view, how close, how steep); then lines of sight are tested best-first, one position per step, and the
+  // search ends as soon as no position left could beat the best one found
+  function* shotSearch(site, stand, far, blocked) {
+    // on a phone the caption covers the lower third, so the camera aims below him and he sits in the upper half
+    const at = stand.clone().lerp(site.door, 0.4); at.y = Math.max(stand.y, 0) + (narrow() ? -0.6 : 1.2);
+    const head = stand.clone().setY(Math.max(stand.y, 0) + 1.3), creep = fromOf(site).lerp(stand, 0.4).setY(Math.max(stand.y, 0) + 1.1), doorTop = site.door.clone().setY(site.door.y + Math.min(site.h, 3) * 0.6);
     const pref = Math.atan2(site.out.x + site.side.x * 0.55, site.out.z + site.side.z * 0.55);
     const base = (site.kind === "bridge" ? 8.5 : 7.2) * (narrow() ? 1.4 : 1) * far;
-    let best = null;
+    const cands = [];
     for (const rk of [1, 0.78, 0.6]) for (const phi of [1.12, 0.92, 0.72]) for (let k = 0; k < 24; k++) {
       const theta = pref + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12), r = base * rk;
-      _c.set(at.x + r * Math.sin(phi) * Math.sin(theta), at.y + r * Math.cos(phi), at.z + r * Math.sin(phi) * Math.cos(theta));
+      const c = V(at.x + r * Math.sin(phi) * Math.sin(theta), at.y + r * Math.cos(phi), at.z + r * Math.sin(phi) * Math.cos(theta));
       const turn = Math.abs(Math.atan2(Math.sin(theta - pref), Math.cos(theta - pref)));
-      const score = (blocked(_c, head) ? 100 : 0) + (blocked(_c, doorTop) ? 40 : 0) + turn * 6 + (1 - rk) * 8 + Math.abs(phi - 1.0) * 4;
-      if (!best || score < best.score) best = { score, theta, phi, radius: r };
-      if (score < 1.5) break;
+      cands.push({ c, theta, phi, radius: r, prior: (inTown(c) ? 0 : 200) + turn * 6 + (1 - rk) * 8 + Math.abs(phi - 1.0) * 4 });
+    }
+    cands.sort((x, y) => x.prior - y.prior);
+    if (blocked === blockedPrecise) nearTo(at, base + 2);
+    let best = null, tried = 0;
+    for (const x of cands) {
+      if (best && (x.prior >= best.score || ++tried > 40)) break;   // forty looks are enough: keep the best of them
+      const score = x.prior + (blocked(x.c, head) ? 100 : 0) + (blocked(x.c, doorTop) ? 25 : 0) + (blocked(x.c, creep) ? 15 : 0);
+      if (!best || score < best.score) best = { score, theta: x.theta, phi: x.phi, radius: x.radius };
+      yield;
     }
     return { target: at, theta: best.theta, phi: best.phi, radius: best.radius };
   }
@@ -123,9 +185,8 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS }) {
   // one step: he creeps up, tries, and the layer answers by its switch
   function stepBeat(st) {
     const site = siteOf(st.ref), on = run.sw[st.layer];   // a step happens at the building of the statement that covers it
-    const from = site.door.clone().addScaledVector(site.out, 4.6).addScaledVector(site.side, 1.6); from.y = Math.max(0, site.door.y);
-    const stand = site.door.clone().addScaledVector(site.out, site.kind === "bridge" ? 1.1 : 1.25); stand.y = Math.max(0, site.door.y);
-    const b = { st, site, on, from, stand, shot: shotOf(site, stand), rule: null, ruleSaid: null, outcome: null, T: { arrive: 2.6, act: 3.2, hit: 3.7, end: on && st.effect === "stop" ? 7.4 : 6.4 } };
+    const from = fromOf(site), stand = standOf(site);
+    const b = { st, site, on, from, stand, shot: shotFor(st.ref, site, stand, 1), rule: null, ruleSaid: null, outcome: null, T: { arrive: 2.6, act: 3.2, hit: 3.7, end: on && st.effect === "stop" ? 7.4 : 6.4 } };
     if (st.loss && on) { b.T.loss = 3.8; b.T.hit = 5.0; b.T.end = 8.6; }
     if (st.rule) runRule(st.rule).then((r) => { b.rule = r; });
     b.cues = new Set();
@@ -135,10 +196,9 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS }) {
   }
 
   function prizeBeat() {
-    const last = run.beat?.site || siteOf("data:0");
-    const from = last.door.clone(), to = last.door.clone().addScaledVector(last.out, 4).addScaledVector(last.side, -2.4); to.y = 0;
-    const mid = from.clone().lerp(to, 0.5);   // the camera holds the whole walk out: framed on its middle, stood further back
-    return { prize: true, site: last, shot: shotOf({ ...last, door: from }, mid, 1.35), T: { end: 6.2 }, cues: new Set(), from, to };
+    const ref = run.beat?.st?.ref || "data:0", last = run.beat?.site || siteOf(ref);
+    const { from, to, mid } = prizePath(last);   // the camera holds the whole walk out: framed on its middle, stood further back
+    return { prize: true, site: last, shot: shotFor("prize:" + ref, { ...last, door: from }, mid, 1.35), T: { end: 6.2 }, cues: new Set(), from, to };
   }
 
   // ---------------------------------------------------------------- the clock
@@ -249,12 +309,12 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS }) {
     if (b.prize) return { k: `${head} · it got through`, t: "What would have been lost: " + run.raid.prize, s: "model · nothing stopped him on this route with these switches" };
     const st = b.st, lay = L[st.layer], sw = run.sw[st.layer] ? "on" : "off";
     const ruleLine = st.rule ? (b.rule ? `real rule, run just now in your browser: ${b.rule.said}${run.sw[st.layer] ? "" : " · switched off, so not used"}` : "real rule: running it in your browser…") : "";
-    const mark = st.mark === "recorded" ? `recorded · ${st.evidence.text}` : st.mark === "real rule" ? ruleLine : "model · this outcome is not measured";
+    const mark = !run.sw[st.layer] ? "model · with this layer switched off, the outcome is modelled" + (st.rule && b.rule ? ` · the rule, run anyway, said: ${b.rule.said}` : "") : st.mark === "recorded" ? `recorded · ${st.evidence.text}` : st.mark === "real rule" ? ruleLine : "model · an illustration, not a test";
     const where = (() => { const [d, i] = st.ref.split(":"); return P.items[d][+i].label; })();
     const said = b.outcome == null ? (run.t < b.T.act ? (run.i === 0 ? run.raid.plain : `He moves on: ${where}.`) : "") : null;
     let text = said ?? (b.outcome === "stopped" || b.outcome === "seen" || b.outcome === "recorded" ? st.on : st.rule && run.sw[st.layer] && b.rule && !b.rule.ok ? "The rule did not answer as recorded, so he gets through." : st.off);
     if (st.loss && run.sw[st.layer] && b.outcome == null && run.t >= b.T.loss) text = "Lost: " + st.loss;
     return { k: `${head} · step ${run.i + 1} of ${n} · ${lay.title} is ${sw}`, t: text, s: b.outcome == null && run.t < b.T.act ? "" : mark };
   }
-  return { start, stop, update, caption, reset, get run() { return run; }, siteOf };
+  return { start, stop, update, caption, reset, get run() { return run; }, siteOf, warm: () => { occluders(); warm(); }, prefer, shots };
 }

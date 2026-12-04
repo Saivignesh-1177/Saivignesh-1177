@@ -29,23 +29,11 @@
      "ref": "identity:1",
      "effect": "stop",
      "mark": "recorded",
-     "on": "The password opens one low-privilege account and nothing more. It cannot get the server's own access token.",
+     "on": "The password opens one low-privilege account. It cannot read the key that would get the server's own access token, and there is no saved password or key on the server to find.",
      "off": "Identity is switched off: the stolen account is trusted like the server itself.",
      "evidence": {
-      "text": "EVD-013 · A01, the insider asks for the machine's token: 401",
-      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-013-attacks-20261028T143118.txt#L2"
-     }
-    },
-    {
-     "layer": "workload",
-     "ref": "workload:4",
-     "effect": "stop",
-     "mark": "recorded",
-     "on": "He searches the server for saved passwords and keys. There are none to find.",
-     "off": "Workload is switched off: a password sits in the app's settings, and he takes it.",
-     "evidence": {
-      "text": "EVD-013 · A02, credential hunt on disk and in memory: nothing found",
-      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-013-attacks-20261028T143118.txt#L8"
+      "text": "Lab test EVD-013, attacks A01 and A02: the key is unreadable (Permission denied); no credential found on disk or in memory",
+      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-013-attacks-20261028T143118.txt#L2-L23"
      }
     },
     {
@@ -60,12 +48,12 @@
      "layer": "detection",
      "ref": "detection:4",
      "effect": "see",
-     "mark": "recorded",
-     "on": "Every read of a secret is logged with who made it, and the hunt for reads by identity brings his to the top.",
+     "mark": "model",
+     "on": "Every read of a secret is logged with the identity and address that made it, and the lab's hunts look for reads from an unexpected network. Whether they would catch him is modelled here.",
      "off": "Detection is switched off: nobody looks at who read what.",
      "evidence": {
-      "text": "EVD-009, secret reads by identity: every read names who made it",
-      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-009-kql-kv-secret-reads-by-identity.json"
+      "text": "The lab's hunt for access from an unexpected network (EVD-009)",
+      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-009-kql-kv-access-from-unexpected-network.json"
      }
     },
     {
@@ -73,10 +61,10 @@
      "ref": "evidence:5",
      "effect": "record",
      "mark": "recorded",
-     "on": "What happened is kept with the rest of the lab's evidence, each file sealed with a SHA-256 sum.",
+     "on": "The lab's test results are kept with their SHA-256 checksums, so a file changed later can be spotted.",
      "off": "Evidence is switched off: nothing is kept, so nothing can be proven later.",
      "evidence": {
-      "text": "SHA256SUMS.txt for the run of 2026-10-28",
+      "text": "SHA256SUMS.txt: checksums of the lab's test results of 28 October 2026",
       "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/SHA256SUMS.txt"
      }
     }
@@ -116,7 +104,7 @@
      "ref": "identity:3",
      "effect": "stop",
      "mark": "real rule",
-     "on": "The AI asks to fetch an internal address. The checkpoint says no: no rule allows it.",
+     "on": "The AI asks to fetch the cloud metadata address. The checkpoint refuses: that address is on its blocked list.",
      "off": "Identity is switched off: the fetch goes through.",
      "rule": {
       "tool": "guardrail",
@@ -143,7 +131,7 @@
      "ref": "workload:6",
      "effect": "stop",
      "mark": "real rule",
-     "on": "The scanner reads the file without opening it, finds the hidden call and refuses the file.",
+     "on": "The scanner reads the file without loading it, finds the hidden call and refuses the file.",
      "off": "Workload is switched off: the model is opened, and the hidden command runs as the app.",
      "rule": {
       "tool": "scanner",
@@ -155,8 +143,8 @@
       }
      },
      "evidence": {
-      "text": "The file is the repo's own test, tests/test_scanner.py line 53",
-      "url": "https://github.com/Saivignesh-1177/model-supply-chain-scanner/blob/40e27e93a991599ccf0c0f5939579d946bf9d3b7/tests/test_scanner.py#L51"
+      "text": "The file is the repo's own test, tests/test_scanner.py lines 51 to 53",
+      "url": "https://github.com/Saivignesh-1177/model-supply-chain-scanner/blob/40e27e93a991599ccf0c0f5939579d946bf9d3b7/tests/test_scanner.py#L51-L53"
      }
     },
     {
@@ -165,11 +153,11 @@
      "effect": "stop",
      "mark": "recorded",
      "loss": "The app's own secret, the one thing the app is meant to read.",
-     "on": "Running as the app, the command holds the app's identity: it reads the app's one secret, and every other secret, role and directory answers 403.",
+     "on": "The command runs on the server with the server's managed identity. It can read the app's one secret; the decoy secret, listing, writing and deleting secrets, an Owner role and the directory all answer 403, refused.",
      "off": "Identity is switched off: the app's identity can reach everything.",
      "evidence": {
-      "text": "EVD-013b, decoy secret, list, Owner role, directory: all 403",
-      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-013b-arc-server-probes.txt#L3"
+      "text": "Lab probes EVD-013b: the one secret read; everything else refused (403)",
+      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-013b-arc-server-probes.txt#L1-L10"
      }
     },
     {
@@ -177,11 +165,11 @@
      "ref": "detection:4",
      "effect": "see",
      "mark": "recorded",
-     "on": "Every read of a secret is logged with who made it, and the hunt for reads by identity brings these to the top.",
+     "on": "His refused attempts are logged under the server's identity, and the hunt for denied access brings them to the top.",
      "off": "Detection is switched off: nobody looks at who read what.",
      "evidence": {
-      "text": "EVD-009, secret reads by identity: every read names who made it",
-      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-009-kql-kv-secret-reads-by-identity.json"
+      "text": "EVD-009, denied access: the server identity's 10 refused attempts, logged",
+      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-009-kql-kv-denied-access.json"
      }
     },
     {
@@ -189,10 +177,10 @@
      "ref": "evidence:5",
      "effect": "record",
      "mark": "recorded",
-     "on": "What happened is kept with the lab's evidence, each file sealed with a SHA-256 sum.",
+     "on": "The lab's test results are kept with their SHA-256 checksums, so a file changed later can be spotted.",
      "off": "Evidence is switched off: nothing is kept, so nothing can be proven later.",
      "evidence": {
-      "text": "SHA256SUMS.txt for the run of 2026-10-28",
+      "text": "SHA256SUMS.txt: checksums of the lab's test results of 28 October 2026",
       "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/SHA256SUMS.txt"
      }
     }
@@ -209,7 +197,7 @@
      "ref": "workload:5",
      "effect": "stop",
      "mark": "real rule",
-     "on": "The auditor reads the workflow before it ever runs and flags the careless line as critical, so it is fixed before it ships.",
+     "on": "The auditor reads the workflow before it ever runs and flags the careless line as critical, so it can be fixed before it ships.",
      "off": "Workload is switched off: the careless line ships, and his command runs in the pipeline.",
      "rule": {
       "tool": "auditor",
@@ -220,8 +208,8 @@
       }
      },
      "evidence": {
-      "text": "The workflow is the repo's own example, examples/vulnerable.yml",
-      "url": "https://github.com/Saivignesh-1177/gha-workflow-auditor/blob/ec81a3d1d95ed0ef791a5a6803a1fb7738a876e6/examples/vulnerable.yml#L15"
+      "text": "The workflow is the repo's own example, examples/vulnerable.yml line 16",
+      "url": "https://github.com/Saivignesh-1177/gha-workflow-auditor/blob/ec81a3d1d95ed0ef791a5a6803a1fb7738a876e6/examples/vulnerable.yml#L16"
      }
     },
     {
@@ -229,10 +217,10 @@
      "ref": "identity:2",
      "effect": "stop",
      "mark": "recorded",
-     "on": "There is no deploy password in the pipeline to steal: it signs in with a short-lived token, and the one role it may grant is limited.",
+     "on": "There is no deploy password in the pipeline to steal: it has no client secret and signs in through a federated credential instead.",
      "off": "Identity is switched off: the pipeline keeps a long-lived deploy password, and he copies it.",
      "evidence": {
-      "text": "EVD-010c, the pipeline's client secrets: none",
+      "text": "EVD-010c: the pipeline's client secrets, none",
       "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-010c-ci-client-secrets-should-be-empty.json"
      }
     },
@@ -241,7 +229,7 @@
      "ref": "detection:5",
      "effect": "see",
      "mark": "real rule",
-     "on": "His next step pipes a downloaded script into a shell. A detection rule sees it and raises an alert.",
+     "on": "His next step pipes a downloaded script into a shell. If the runner's process log is collected, rule DET-008 raises an alert.",
      "off": "Detection is switched off: nothing notices.",
      "rule": {
       "tool": "detection",
@@ -285,11 +273,11 @@
      "effect": "see",
      "mark": "recorded",
      "finding": "RISK-08, accepted",
-     "on": "They also take the app's access token home. In the lab, a token replayed from the same network still worked, for the one secret only: an accepted risk. The reads are logged by identity and address, for the hunts to find.",
+     "on": "With root on the server, they also take the app's access token home. In the lab, the token replayed from the same home network still worked, but only for the one secret: an accepted risk. Its reads are logged by identity and address.",
      "off": "Detection is switched off: the reads go unwatched.",
      "evidence": {
-      "text": "EVD-013 · A05, token replayed from another machine",
-      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-013-attacks-20261028T142956.txt#L9"
+      "text": "Lab test EVD-013, attack A05: the token replayed from a laptop; the decoy still refused",
+      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-013-attacks-20261028T143118.txt#L59-L64"
      }
     },
     {
@@ -297,10 +285,10 @@
      "ref": "evidence:5",
      "effect": "record",
      "mark": "recorded",
-     "on": "The logs are kept with the lab's evidence, each file sealed with a SHA-256 sum, so what left can be proven.",
+     "on": "The lab's test results are kept with their SHA-256 checksums, so a file changed later can be spotted.",
      "off": "Evidence is switched off: nothing is kept, so nothing can be proven later.",
      "evidence": {
-      "text": "SHA256SUMS.txt for the run of 2026-10-28",
+      "text": "SHA256SUMS.txt: checksums of the lab's test results of 28 October 2026",
       "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/SHA256SUMS.txt"
      }
     }
