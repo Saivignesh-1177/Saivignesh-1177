@@ -1,4 +1,4 @@
-# Every pull request: the generated pages and preview/profile.json must match profile.json.
+# Every pull request: the generated pages and play/profile.json must match profile.json, and the city coverage check passes.
 name: build check
 on: pull_request
 permissions:

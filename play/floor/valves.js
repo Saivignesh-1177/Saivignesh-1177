@@ -761,7 +761,7 @@ export function mount(host, { score }) {
 }
 
 // ---------------------------------------------------------------- the proof: tests/test_checks.py, the examples, and recorded answers
-// As in the auditor's own bench (preview/auditor/machine.js), run here.
+// As in the auditor's own bench (play/auditor/machine.js), run here.
 const rulesFor = (y) => { const { findings } = auditText(y); return new Set(findings.map((f) => f.rule)); };
 const BASE = "permissions: {contents: read}\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n";
 const ex = (k) => PROOF.presets.find((p) => p.key === k).text;

@@ -1,6 +1,6 @@
 // The proof that detlab.js is the real engine: the repo's own tests (tests/test_rules.py, ported), answers recorded
 // from the Python original, and the "you beat it" evasions checked against the independent second reader.
-// Shaped like preview/auditor/machine.js's `proof` object: proof.run(row) calls row(ok, text) for each line.
+// Shaped like play/auditor/machine.js's `proof` object: proof.run(row) calls row(ok, text) for each line.
 import { loadRules, loadEvents, run, hunt, coverage, Rule, PyError } from "./detlab.js";
 import { second, unnamed, TARGETS } from "./second.js";
 

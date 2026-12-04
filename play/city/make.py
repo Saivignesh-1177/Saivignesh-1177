@@ -1,8 +1,6 @@
-"""Write preview/city/index.html from profile.json: the document text lives in the page itself, so search engines,
-link previews and visitors without 3D read the same facts the city shows. Never edit index.html by hand.
-
-    python preview/city/make.py          # writes index.html
-    python preview/city/make.py --check  # exits 1 if index.html is stale
+"""The city page, written from profile.json for each focus: the home page and the role pages (iam, grc, devsecops,
+microsoft). The document text lives in the page itself, so search engines, link previews and visitors without 3D read
+the same facts the city shows. build.py calls page() and coverage(); never edit the pages by hand.
 """
 import html
 import json
@@ -49,20 +47,24 @@ def counted(d, P, i):
     return n, f'<p class="d-count" data-stat="{i}"><b>{e(s["figure"])}</b> {e(s["label"])}. In the city you can count {n} of them.</p>'
 
 
-def document(d, P, S):
+def document(d, P, S, key, B):
     sub, out = d["subject"], []
-    cs = d["focus"]["cloud-security"]
+    cs = d["focus"][key]
+    lead = set(cs["lead"]) if cs["path"] else set()
+    first = lambda lay: sorted(range(len(lay["work"])), key=lambda i: 0 if lead & set(lay["work"][i]["tags"]) else 1)   # the role's own work first
+    others = " · ".join(f'<a href="{B}{e(f["path"] + "/" if f["path"] else "")}">{e(f["label"])}</a>' for k, f in d["focus"].items() if k != key)
     out.append(f'<header class="d-head"><h1>{e(sub["name"])}</h1><p class="d-role">{e(cs["role"])}</p>'
                f'<p>{e(cs["summary"])}</p>'
                '<ul class="d-stats">' + "".join(f'<li data-stat="{i}"><b>{e(s["figure"])}</b> {e(s["label"])}</li>' for i, s in enumerate(sub["stats"])) + "</ul>"
-               '<p class="d-key">Each statement says where it happened: <b>real job</b> when its source is a period of professional practice, <b>lab</b> when it is a public repository.</p></header>')
+               '<p class="d-key">Each statement says where it happened: <b>real job</b> when its source is a period of professional practice, <b>lab</b> when it is a public repository.</p>'
+               f'<p class="d-key">The same record, read for another role: {others}.</p></header>')
     for lay in d["layers"]:
         lid = lay["id"]
         rows = "".join(
             f'<tr id="w-{e(lid)}-{i}" data-ref="{e(lid)}:{i}"><th scope="row">{e(P["items"][lid][i]["label"])}</th><td>{e(w["text"])}</td><td>{e(where(d, w["src"]))}</td><td>{src(d, w["src"])}</td></tr>'
-            for i, w in enumerate(lay["work"]))
+            for i, w in ((i, lay["work"][i]) for i in first(lay)))
         shows = []
-        for i, w in enumerate(lay["work"]):
+        for i, w in ((i, lay["work"][i]) for i in first(lay)):
             sm = S["show"][f"{lid}:{i}"]
             ev = "".join(f'<li><a href="{e(x["url"])}">{e(x["text"])}</a></li>' for x in sm["evidence"]) or "<li>No public artifact.</li>"
             shows.append(f'<section class="d-show" id="s-{e(lid)}-{i}" data-show="{e(lid)}:{i}"><h4>{e(P["items"][lid][i]["label"])}</h4><dl>'
@@ -99,20 +101,24 @@ def document(d, P, S):
     out.append(f'<section id="d-school" aria-labelledby="h-school"><h2 id="h-school">Education <small>· The school</small></h2><p>{e(ed["name"])}<br>{e(ed["detail"])}</p></section>')
     out.append(f'<section id="d-post" aria-labelledby="h-post"><h2 id="h-post">Contact <small>· Post office</small></h2><p>{e(sub["location"])}<br>'
                f'<a href="mailto:{e(c["email"])}">{e(c["email"])}</a><br><a href="{e(c["github"])}">{e(c["github"])}</a></p></section>')
-    out.append('<section id="d-news" aria-labelledby="h-news"><h2 id="h-news">Field notes <small>· News stand</small></h2><p><a href="../../journal/">Read the field notes</a></p></section>')
+    out.append(f'<section id="d-news" aria-labelledby="h-news"><h2 id="h-news">Field notes <small>· News stand</small></h2><p><a href="{B}journal/">Read the field notes</a></p>'
+               f'<p><a href="{B}breach/">Try to breach the lab: play the attacker against recorded evidence</a></p>'
+               f'<p><a href="{B}play/hall/">The factory hall: defend the line</a> · <a href="{B}play/">Try to beat my machines</a></p></section>')
     out.append(f'<p class="d-note">{e(d["package"]["note"])}</p>')
-    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in preview/vendor/three-0.187.0/LICENSE). Type: IBM Plex and Instrument Serif, under the SIL Open Font License (assets/fonts/). The 3D city is drawn from simple shapes made for this page; no logos are used.</p>')
+    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in play/vendor/three-0.187.0/LICENSE). Type: IBM Plex and Instrument Serif, under the SIL Open Font License (assets/fonts/). The 3D city is drawn from simple shapes made for this page; no logos are used.</p>')
     return "\n".join(out)
 
 
-def page(d, P, S):
-    name, role = d["subject"]["name"], d["focus"]["cloud-security"]["role"]
-    desc = d["focus"]["cloud-security"]["summary"]
-    url = SITE + "preview/city/"
+def page(d, P, S, key):
+    f = d["focus"][key]
+    name, role, desc = d["subject"]["name"], f["role"], f["summary"]
+    B = "../" if f["path"] else ""   # role pages sit one folder down
+    C, V = B + "play/city/", B + "play/vendor/three-0.187.0/"
+    url = SITE + (f["path"] + "/" if f["path"] else "")
     first = desc.split(". ")[0].rstrip(".") + "."   # the summary's first sentence, word for word
     what = desc.split(". ")[-1]   # its last sentence, word for word: what I do
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en" data-focus="{e(key)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -124,33 +130,33 @@ def page(d, P, S):
 <meta property="og:title" content="{e(name)} · {e(role)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(url)}">
-<meta property="og:image" content="{e(url)}share.jpg">
+<meta property="og:image" content="{SITE}play/city/share.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="still.jpg" as="image" fetchpriority="high" media="(min-aspect-ratio: 4/5)">
-<link rel="preload" href="still-tall.jpg" as="image" fetchpriority="high" media="(max-aspect-ratio: 4/5)">
-<link rel="stylesheet" href="city.css">
-<noscript><link rel="stylesheet" href="nojs.css"></noscript>
-<link rel="modulepreload" href="../vendor/three-0.187.0/three.module.js">
-<link rel="modulepreload" href="../vendor/three-0.187.0/three.core.js">
-<link rel="modulepreload" href="town.js">
-<link rel="modulepreload" href="director.js">
-<link rel="modulepreload" href="people.js">
-<link rel="modulepreload" href="districts.js">
-<link rel="preload" href="places.json" as="fetch" crossorigin>
-<link rel="preload" href="showme.json" as="fetch" crossorigin>
-<script type="module" src="city.js"></script>
-<script nomodule src="nomodule.js"></script>
-<script defer src="early.js"></script>
+<link rel="icon" href="{B}assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="{C}still.jpg" as="image" fetchpriority="high" media="(min-aspect-ratio: 4/5)">
+<link rel="preload" href="{C}still-tall.jpg" as="image" fetchpriority="high" media="(max-aspect-ratio: 4/5)">
+<link rel="stylesheet" href="{C}city.css">
+<noscript><link rel="stylesheet" href="{C}nojs.css"></noscript>
+<link rel="modulepreload" href="{V}three.module.js">
+<link rel="modulepreload" href="{V}three.core.js">
+<link rel="modulepreload" href="{C}town.js">
+<link rel="modulepreload" href="{C}director.js">
+<link rel="modulepreload" href="{C}people.js">
+<link rel="modulepreload" href="{C}districts.js">
+<link rel="preload" href="{C}places.json" as="fetch" crossorigin>
+<link rel="preload" href="{C}showme.json" as="fetch" crossorigin>
+<script type="module" src="{C}city.js"></script>
+<script nomodule src="{C}nomodule.js"></script>
+<script defer src="{C}early.js"></script>
 </head>
 <body class="city boot">
 <a class="doc-link" id="doclink" href="#doc">Read as a document</a>
 <div class="still" id="still" aria-hidden="true"></div>
 <canvas id="view" aria-label="A small 3D city at night. Each district is one layer of cloud security. The same content is in the document below." tabindex="-1"></canvas>
 <div class="hud" id="hud">
-  <p class="who"><span>{e(name)}</span><span>{e(role)}</span><span class="what">{e(what)}</span></p>
-  <p class="clock" id="clock" aria-hidden="true">03:14</p>
+  <div class="tl"><p class="who"><span>{e(name)}</span><span>{e(role)}</span><span class="what{' long' if len(what) > 110 else ''}">{e(what)}</span></p>
+  <p class="clock" id="clock" aria-hidden="true">03:14</p></div>
   <div class="cap" id="cap" aria-live="polite"><p class="cap-k" id="capk">At night</p><p class="cap-t" id="capt">Someone is trying to break in.</p><p class="cap-s" id="caps">Watch each layer of the defence stop him.</p><p class="cap-snd" id="capsnd"></p></div>
   <div class="bar">
     <button type="button" class="chip" id="places-b" aria-haspopup="dialog" aria-controls="places">Places</button>
@@ -173,7 +179,7 @@ def page(d, P, S):
 </section>
 <main class="doc" id="doc" tabindex="-1">
 <p class="d-back"><a href="#" class="back-city">Back to the city</a></p>
-{document(d, P, S)}
+{document(d, P, S, key, B)}
 <p class="d-back"><a href="#" class="back-city">Back to the city</a></p>
 </main>
 </body>
@@ -238,27 +244,3 @@ def coverage(d, P, S, text):
         n += 1
         if (x.get("link") or x.get("url")) not in doc: err.append(f"number not in the document: {x.get('what') or x.get('src')}")
     return n, err
-
-
-def main():
-    d = json.loads((HERE.parent / "profile.json").read_text(encoding="utf-8"))  # generated from the top-level profile.json
-    P = json.loads((HERE / "places.json").read_text(encoding="utf-8"))
-    S = json.loads((HERE / "showme.json").read_text(encoding="utf-8"))
-    bad = [f"{l['id']}: {len(l['work'])} statements but {len(P['items'][l['id']])} buildings" for l in d["layers"] if len(P["items"][l["id"]]) != len(l["work"])]
-    bad += [f"{l['id']}:{i} has no Show me" for l in d["layers"] for i in range(len(l["work"])) if f"{l['id']}:{i}" not in S["show"]]
-    if bad:   # checked before the page is built, so a missing place fails with its name, not a traceback
-        sys.exit("coverage:\n  " + "\n  ".join(bad))
-    out, text = HERE / "index.html", page(d, P, S)
-    if "--check" in sys.argv:
-        n, err = coverage(d, P, S, text)
-        if err:
-            sys.exit("coverage:\n  " + "\n  ".join(err))
-        print(f"city coverage: {n} facts placed, each within two taps and in the document; every counted figure matches")
-        if not out.exists() or out.read_text(encoding="utf-8") != text:
-            sys.exit("stale: preview/city/index.html — run python preview/city/make.py")
-        return
-    out.write_text(text, encoding="utf-8", newline="\n")
-
-
-if __name__ == "__main__":
-    main()

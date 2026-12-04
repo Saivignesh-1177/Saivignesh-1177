@@ -4,6 +4,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, FogExp2, HemisphereLight, DirectionalLight, SpotLight, Vector2, Vector3, Raycaster,
   ACESFilmicToneMapping, PCFShadowMap, SRGBColorSpace, MathUtils, Box3, Ray,
+  InstancedMesh, CylinderGeometry, MeshBasicMaterial, AdditiveBlending, DoubleSide, Matrix4,
 } from "../vendor/three-0.187.0/three.module.js";
 import { buildTown, R } from "./town.js";
 import { makeIntruder, makeGuard, makeClerk, makeWalker } from "./people.js";
@@ -149,6 +150,19 @@ async function boot() {
   };
   const ORDER = ["identity", "network", "workload", "data", "detection", "evidence"];
   const OUT = town.dist.out;
+  // a role page (iam, grc, devsecops, microsoft) lights that role's own work: a soft beam over each place whose statement carries the role's tag
+  const FOCUS = data.focus[document.documentElement.dataset.focus] || data.focus["cloud-security"];
+  const ROLE = FOCUS.path ? new Set(FOCUS.lead) : null;
+  const forRole = (d, i) => !!ROLE && L[d].work[i].tags.some((t) => ROLE.has(t));
+  const LIT = ROLE ? ORDER.filter((d) => L[d].work.some((_, i) => forRole(d, i))) : [];
+  if (ROLE) {
+    const ids = ORDER.flatMap((d) => L[d].work.map((_, i) => d + ":" + i)).filter((id) => OUT[id] && forRole(...id.split(":").map((x, k) => (k ? +x : x))));
+    const beams = new InstancedMesh(new CylinderGeometry(0.15, 0.9, 16, 14, 1, true),
+      new MeshBasicMaterial({ color: 0xffb547, transparent: true, opacity: 0.09, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }), ids.length);
+    const bx = new Box3(), c = new Vector3(), m = new Matrix4();
+    ids.forEach((id, k) => { bx.setFromObject(OUT[id]); bx.getCenter(c); beams.setMatrixAt(k, m.makeTranslation(c.x, bx.max.y + 8, c.z)); });
+    beams.raycast = () => {}; beams.castShadow = beams.receiveShadow = false; scene.add(beams);
+  }
   const centre = { identity: new Vector3(0, 1.5, 19.5), network: new Vector3(0, 0.5, 12.3), workload: town.factory.g.position.clone().setY(2), data: town.bank.g.position.clone().setY(2), detection: town.tower.g.position.clone().setY(8), evidence: town.court.g.position.clone().setY(2) };
   const VIEW = {
     identity: { target: new Vector3(0, 2.4, 19.6), theta: 0.25, phi: 1.12, radius: 16 },
@@ -205,7 +219,7 @@ async function boot() {
           `<h3>The result</h3><p>${esc(sm.result)}</p>` + (c ? counted(c[0], c[1]) : "") +
           `<h3>The evidence</h3>${ev}<h3>The limits</h3><p>${esc(sm.limits)}</p>${backBtn(d)}` };
     }
-    const items = lay.work.map((w, i) => `<li><b>${esc(label(d, i))}.</b> ${esc(w.text)}<br>${where(w.src)} ${src(w.src)} ${showBtn(d + ":" + i)}</li>`).join("");
+    const items = lay.work.map((w, i) => [w, i]).sort((a, b) => forRole(d, b[1]) - forRole(d, a[1])).map(([w, i]) => `<li${forRole(d, i) ? ' class="for-role"' : ""}><b>${esc(label(d, i))}.</b> ${esc(w.text)}<br>${where(w.src)} ${src(w.src)} ${showBtn(d + ":" + i)}</li>`).join("");
     const extra = d === "workload" ? counted(2, COUNTED["workload:0"][1]) + `<p><a class="go" href="${HERE("../hall/")}">Go inside: the factory hall</a></p>` : d === "data" ? counted(3, COUNTED["data:3"][1]) : d === "evidence" ? numbersHtml() : "";
     return { k: `District ${n} of 6 · ${lay.title} · ${lay.question}`, h: NAMES[d],
       html: `<p class="stmt">${esc(lay.statement)}</p><p class="plain">${esc(PLAIN[d])}</p><p>${esc(lay.scene)} ${where(lay.scene_src)} ${src(lay.scene_src)}</p><ul class="items">${items}</ul><p class="tools">${esc(lay.tools.join(" · "))}</p>${extra}` };
@@ -241,13 +255,18 @@ async function boot() {
   const pl = $("pl-list");
   const group = (t) => { const li = document.createElement("li"); li.className = "pl-g"; li.textContent = t; pl.append(li); };
   const entry = (id, name, sub) => { const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.dataset.go = id; b.innerHTML = `${esc(name)}<span>${esc(sub)}</span>`; li.append(b); pl.append(li); };
-  group("The six districts");
-  ORDER.forEach((d) => entry(d, NAMES[d], `${L[d].title} · ${L[d].question}`));
+  const district = (d) => entry(d, NAMES[d], `${L[d].title} · ${L[d].question}`);
+  if (ROLE) { group(`Lit for ${FOCUS.label}`); LIT.forEach(district); group("The other districts"); ORDER.filter((d) => !LIT.includes(d)).forEach(district); }
+  else { group("The six districts"); ORDER.forEach(district); }
   group("Around town");
   for (const c of P.civic) entry("civic:" + c.id, c.label, c.sub);
   entry("civic:open", "Unfinished work", "five open items, under scaffolding");
   entry("overview", "The whole city", "Back to where you started");
-  const hall = document.createElement("li"); hall.innerHTML = `<a class="go wide" href="${HERE("../hall/")}">The factory hall: defend the line</a>`; pl.append(hall);
+  const link = (href, t) => { const li = document.createElement("li"); li.innerHTML = `<a class="go wide" href="${href}">${esc(t)}</a>`; pl.append(li); };
+  link(HERE("../hall/"), "The factory hall: defend the line");
+  link(HERE("../../breach/"), "Try to breach the lab: recorded evidence");
+  group("The same city, for one role");
+  for (const f of Object.values(data.focus)) if (f !== FOCUS) link(HERE("../../" + (f.path ? f.path + "/" : "")), f.path ? f.label : "Every role (home)");
   pl.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (!b) return; $("places").hidden = true; if (b.dataset.go === "civic:open") { openPanel("civic:open"); return; } flyTo(b.dataset.go, b.dataset.go !== "overview"); });
   $("places-b").addEventListener("click", () => { const p = $("places"); p.hidden = !p.hidden; if (!p.hidden) { closePanel(); p.querySelector("button").focus(); } poke(); });
   $("contact-b").addEventListener("click", () => { wake(); flyTo("civic:post", true); });
