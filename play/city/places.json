@@ -391,8 +391,8 @@
   },
   {
    "id": "clouds",
-   "label": "Three clouds",
-   "sub": "AWS · Azure · GCP · on the north tower",
+   "label": "Two clouds",
+   "sub": "AWS · Azure · on the north tower",
    "x": 0,
    "z": 0,
    "style": "flags",
@@ -401,7 +401,7 @@
    ],
    "count": {
     "stat": 1,
-    "n": 3
+    "n": 2
    }
   }
  ],
@@ -417,24 +417,6 @@
    "x": 22.33,
    "z": 16.22,
    "ry": 0.943
-  },
-  {
-   "poam": 2,
-   "x": 24.81,
-   "z": 12.1,
-   "ry": 1.117
-  },
-  {
-   "poam": 3,
-   "x": 26.53,
-   "z": 7.61,
-   "ry": 1.291
-  },
-  {
-   "poam": 4,
-   "x": 27.45,
-   "z": 2.88,
-   "ry": 1.466
   }
  ]
 }

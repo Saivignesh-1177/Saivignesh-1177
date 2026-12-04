@@ -25,7 +25,7 @@
   },
   "identity:2": {
    "problem": "Pipelines often keep a long-lived cloud password so they can deploy; if it leaks, anyone can deploy.",
-   "result": "The profile still lists this evidence as an open item (EVD-010), so no result is claimed here. The lab's own evidence index at the linked commit marks EVD-010 as passed; the profile has not been updated to match.",
+   "result": "The recorded OIDC deployment passed (EVD-010, 2026-10-28): the pipeline's app holds 0 client secrets, its sign-in subject is pinned, an ABAC condition limits the one role it may grant, and the deploy ran after a human approval. The first attempt failed closed and was logged as finding F-011.",
    "evidence": [
     {
      "text": "Lab README",

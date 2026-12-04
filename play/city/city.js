@@ -187,7 +187,7 @@ async function boot() {
   }
   { const tp = town.tower.g.position; VIEW.detection = { target: new Vector3(tp.x, 5, tp.z), theta: Math.atan2(-tp.x, -tp.z), phi: 1.08, radius: 22 }; }
   if (innerWidth < innerHeight * 0.8) for (const d of ["workload", "data", "detection", "evidence"]) VIEW[d].radius *= 1.5;   // a narrow screen steps back
-  VIEW["civic:clouds"] = { target: new Vector3(0, 9.6, -20.5), theta: 0, phi: 1.32, radius: innerWidth < innerHeight * 0.8 ? 16 : 12 };   // the three banners on the north tower, seen from inside the town
+  VIEW["civic:clouds"] = { target: new Vector3(0, 9.6, -20.5), theta: 0, phi: 1.32, radius: innerWidth < innerHeight * 0.8 ? 16 : 12 };   // the banners on the north tower, seen from inside the town
   VIEW["data:0"] = { target: town.bank.g.localToWorld(new Vector3(0, 2, 1.8)), theta: VIEW.data.theta, phi: 1.12, radius: 10 };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const src = (id) => { const s = data.sources[id]; return s.url && s.released !== false ? `<a class="tag" href="${s.url}" rel="noopener">${esc(s.label)}</a>` : `<span class="tag">${esc(s.label)}</span>`; };
@@ -207,7 +207,7 @@ async function boot() {
     const [d, sub] = id.split(":");
     if (d === "civic") return civicPanel(sub);
     if (d === "open") { const o = data.poam[P.open[+sub].poam];
-      return { k: "Under scaffolding · not finished", h: o.id, html: `<p class="stmt">${esc(o.item)}</p><p class="soon">This is an open item: it is listed in the profile as not finished, and is shown here as not finished.</p><p>${where(o.src)} ${src(o.src)}</p><p><button type="button" class="go" data-go="civic:open">All five open items</button></p>` }; }
+      return { k: "Under scaffolding · not finished", h: o.id, html: `<p class="stmt">${esc(o.item)}</p><p class="soon">This is an open item: it is listed in the profile as not finished, and is shown here as not finished.</p><p>${where(o.src)} ${src(o.src)}</p><p><button type="button" class="go" data-go="civic:open">All the open items</button></p>` }; }
     const lay = L[d], n = ORDER.indexOf(d) + 1;
     if (sub != null) {
       const w = lay.work[+sub], sm = SHOW.show[id], c = COUNTED[id];
@@ -230,7 +230,7 @@ async function boot() {
   }
   function civicPanel(id) {
     const c = P.civic.find((x) => x.id === id);
-    if (id === "open") return { k: "Around town", h: "Unfinished work", html: `<p>Five buildings are under scaffolding. Each is an item the profile lists as not finished.</p><ul class="items">${data.poam.map((o, i) => `<li><b>${esc(o.id)}.</b> ${esc(o.item)}<br>${where(o.src)} ${src(o.src)} <button type="button" class="chip" data-go="open:${i}">Show me</button></li>`).join("")}</ul>` };
+    if (id === "open") return { k: "Around town", h: "Unfinished work", html: `<p>${["No", "One", "Two", "Three", "Four", "Five"][data.poam.length] ?? data.poam.length} buildings are under scaffolding. Each is an item the profile lists as not finished.</p><ul class="items">${data.poam.map((o, i) => `<li><b>${esc(o.id)}.</b> ${esc(o.item)}<br>${where(o.src)} ${src(o.src)} <button type="button" class="chip" data-go="open:${i}">Show me</button></li>`).join("")}</ul>` };
     const k = "Around town";
     if (id === "townhall") return { k, h: c.label, html: `<p>Leadership, as the profile records it.</p><ul class="items">${data.leadership.map((x) => `<li>${esc(x.text)}<br>${where(x.src)} ${src(x.src)}</li>`).join("")}</ul>` };
     if (id === "history") return { k, h: c.label, html: `<p>Four eras, newest first.</p><ol class="items eras">${data.timeline.map((t) => `<li><b>${esc(t.from)} – ${esc(t.to)}</b><br>${esc(t.title)}. ${esc(t.scope)}</li>`).join("")}</ol>${counted(0, "lamps by the door, one for each year")}` };
@@ -260,7 +260,7 @@ async function boot() {
   else { group("The six districts"); ORDER.forEach(district); }
   group("Around town");
   for (const c of P.civic) entry("civic:" + c.id, c.label, c.sub);
-  entry("civic:open", "Unfinished work", "five open items, under scaffolding");
+  entry("civic:open", "Unfinished work", `${data.poam.length} open items, under scaffolding`);
   entry("overview", "The whole city", "Back to where you started");
   const link = (href, t) => { const li = document.createElement("li"); li.innerHTML = `<a class="go wide" href="${href}">${esc(t)}</a>`; pl.append(li); };
   link(HERE("../hall/"), "The factory hall: defend the line");
