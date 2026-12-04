@@ -50,6 +50,7 @@ def outputs():
     P = json.loads((ROOT / "play/city/places.json").read_text(encoding="utf-8"))
     S = json.loads((ROOT / "play/city/showme.json").read_text(encoding="utf-8"))
     Rd = json.loads((ROOT / "play/city/raids.json").read_text(encoding="utf-8"))
+    Rd["fort"] = json.loads((ROOT / "play/city/defences.json").read_text(encoding="utf-8"))   # the fortified city's defences ride along with the break-ins
     files = {ROOT / "assets/favicon.svg": seal(len(d["layers"]), "#9E2B2B"),
              # the pages under play/ read their own copy; it is generated from this one and never edited by hand
              ROOT / "play/profile.json": raw.decode("utf-8")}

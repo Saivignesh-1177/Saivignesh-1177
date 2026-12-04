@@ -1,0 +1,294 @@
+{
+ "_": "The fortified city: each structure is a real historical defence, paired with its cloud equivalent in one plain line. state 'built' needs at least one proof: a statement in profile.json (layer:index) whose source is published. state 'known' is drawn as an outline at the edge, with no proof and no promise. build.py --check enforces both, and that 'known' is at most one third of the whole.",
+ "honesty": "Built and manned: lit, and linked to my work in profile.json. Known, not built by me yet: drawn as an outline at the edge of town, with no promise attached.",
+ "defences": [
+  {
+   "id": "moat",
+   "name": "Moat and drawbridges",
+   "state": "built",
+   "at": "network",
+   "did": "Water round the wall kept attackers off it. A bridge came down only for those let in, and could be raised.",
+   "origin": {
+    "text": "Bodiam Castle, England (licensed 1385): a wide moat, with a drawbridge at the main gate and another at the back gate.",
+    "url": "https://historicengland.org.uk/listing/the-list/list-entry/1044134"
+   },
+   "cloud": "A network boundary, designed and hardened, and checked against a security baseline.",
+   "proof": [
+    "network:1",
+    "network:2",
+    "network:0"
+   ]
+  },
+  {
+   "id": "rings",
+   "name": "Concentric walls",
+   "state": "built",
+   "at": "fort:rings",
+   "did": "A second ring of wall inside the first, so that getting past one wall still left the next one to cross.",
+   "origin": {
+    "text": "The walls of Constantinople (from 413): a moat, an outer wall and a taller inner wall. Beaumaris, Wales (from 1295), was built as walls within walls.",
+    "url": "https://cadw.gov.wales/visit/places-to-visit/beaumaris-castle"
+   },
+   "cloud": "Defence in depth: get past one layer and the next still holds. With root on the server, the app's identity still reaches one secret and nothing else.",
+   "proof": [
+    "identity:1",
+    "detection:4"
+   ]
+  },
+  {
+   "id": "walls",
+   "name": "Surveying the walls",
+   "state": "built",
+   "at": "fort:walls",
+   "did": "The defences were viewed, each defect was listed with what it would cost to mend, and the list went to the people who paid for repairs.",
+   "origin": {
+    "text": "Marlborough Castle, England, 11 September 1327: a royal inquiry listed each defect, from the walls by the bridges to the main gate and portcullis, with its repair cost.",
+    "url": "https://www.cambridge.org/core/books/marlborough-mound/inquisition-into-the-state-of-marlborough-castle-11-september-1327/CB6CE46EE4BD8F490FE6FEA1D72294DD"
+   },
+   "cloud": "Vulnerability and configuration management: weaknesses found, rated for risk and tracked to closure.",
+   "proof": [
+    "detection:0",
+    "detection:1",
+    "network:0"
+   ]
+  },
+  {
+   "id": "barbican",
+   "name": "The barbican",
+   "state": "built",
+   "at": "fort:barbican",
+   "did": "An outwork in front of the gate. Arrivals were held in a walled yard and looked over before they reached the gate itself.",
+   "origin": {
+    "text": "Kraków Barbican (1498–99), and the 14th-century barbicans of Lewes Castle and Walmgate Bar, York, in front of their gates.",
+    "url": "https://historicengland.org.uk/listing/the-list/list-entry/1013268"
+   },
+   "cloud": "Filtering at the edge: what arrives is inspected before it reaches the system. Here, a prompt-injection firewall in front of an AI model.",
+   "proof": [
+    "detection:6"
+   ]
+  },
+  {
+   "id": "gatehouse",
+   "name": "Gatehouse and portcullis",
+   "state": "built",
+   "at": "identity",
+   "did": "The iron bars stayed down. The gate opened only for someone its keepers were told to let in.",
+   "origin": {
+    "text": "Harlech, Wales (about 1283–90): a great gatehouse closed by several portcullises and doors.",
+    "url": "https://cadw.gov.wales/visit/places-to-visit/harlech-castle"
+   },
+   "cloud": "Authorization that denies by default: an AI agent's tool call is refused unless a rule allows it, and an app's identity is refused outside its one role.",
+   "proof": [
+    "identity:3",
+    "identity:1"
+   ]
+  },
+  {
+   "id": "seals",
+   "name": "Seals at the gate",
+   "state": "built",
+   "at": "fort:seals",
+   "did": "A pass naming the traveller and the route, issued by an official and checked again at each checkpoint, instead of a password everyone knew.",
+   "origin": {
+    "text": "Tang China (7th–8th century): a traveller's guosuo pass was checked and endorsed by the officer at each checkpoint.",
+    "url": "https://emco.hcommons.org/2021/05/13/a-medieval-chinese-passport/"
+   },
+   "cloud": "Signed, short-lived tokens instead of stored secrets: the pipeline signs in with GitHub OIDC.",
+   "proof": [
+    "identity:2"
+   ]
+  },
+  {
+   "id": "search",
+   "name": "Searches at the gate",
+   "state": "built",
+   "at": "fort:search",
+   "did": "What left was searched, and goods that were not allowed out were stopped.",
+   "origin": {
+    "text": "Tudor England: the crown's searchers at each port inspected outgoing cargo; in 1619 the Searcher of Cardiff took merchants to court for shipping banned butter out of Wales.",
+    "url": "https://bristol.ac.uk/Depts/History/Maritime/Sources/2009sfphiggins.pdf"
+   },
+   "cloud": "Data loss prevention: what leaves is inspected, and sensitive information is stopped.",
+   "proof": [
+    "data:1"
+   ]
+  },
+  {
+   "id": "keep",
+   "name": "The keep",
+   "state": "built",
+   "at": "fort:keep",
+   "did": "The strongest tower, at the centre, where what mattered most was kept.",
+   "origin": {
+    "text": "The White Tower, Tower of London (about 1078–1100): the strongest tower, and the last refuge.",
+    "url": "https://www.worldhistory.org/Tower_of_London/"
+   },
+   "cloud": "A key vault: the app's identity may read its one secret and nothing else, and a decoy secret beside it answers 403.",
+   "proof": [
+    "identity:1"
+   ]
+  },
+  {
+   "id": "muster",
+   "name": "The muster roll",
+   "state": "built",
+   "at": "fort:muster",
+   "did": "The roll of who held which post was read out and checked against who should hold it.",
+   "origin": {
+    "text": "Roman army camps (Polybius, 2nd century BC): the watchword tablet went round every unit and had to come back, so a missing one was traced.",
+    "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/6*.html"
+   },
+   "cloud": "Access reviews: who can reach what, checked on a schedule against least privilege, with every exception written down.",
+   "proof": [
+    "identity:0"
+   ]
+  },
+  {
+   "id": "beacons",
+   "name": "Watchtowers and the beacon chain",
+   "state": "built",
+   "at": "fort:beacons",
+   "did": "Towers watched the approaches. A fire lit on one was seen by the next, and the warning ran ahead of the attack.",
+   "origin": {
+    "text": "Ming dynasty Great Wall (14th–17th century): beacon towers passed warnings on by smoke by day and fire by night.",
+    "url": "https://www.britannica.com/topic/Great-Wall-of-China/The-Ming-dynasty-to-the-present"
+   },
+   "cloud": "Detection rules written as code and tested against attack and harmless events, and cloud monitoring that fed incident response.",
+   "proof": [
+    "detection:5",
+    "detection:2"
+   ]
+  },
+  {
+   "id": "geese",
+   "name": "The geese on the citadel",
+   "state": "built",
+   "at": "fort:geese",
+   "did": "In Livy's account, geese kept on Rome's citadel woke the defenders when a night climb reached the top.",
+   "origin": {
+    "text": "Rome, traditionally 390 BC, in Livy's account (part legend): the geese of the Capitol woke the defenders when a night climb reached the top.",
+    "url": "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.02.0026:book=5:chapter=47"
+   },
+   "cloud": "Canary tokens: a marker hidden in an AI model's instructions, which raises the alarm if it ever shows up in a reply.",
+   "proof": [
+    "detection:6"
+   ]
+  },
+  {
+   "id": "inspector",
+   "name": "Inspector of works",
+   "state": "built",
+   "at": "fort:inspector",
+   "did": "Checked each new building against the plan and the rules before it was raised.",
+   "origin": {
+    "text": "Frontinus, Rome's water commissioner from AD 97, measured what came in against what was delivered, and removed illegal pipes.",
+    "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/De_Aquis/Rodgers/2**.html"
+   },
+   "cloud": "Infrastructure as code with policy checks: the pipeline refuses a template that breaks a rule.",
+   "proof": [
+    "workload:4",
+    "workload:2"
+   ]
+  },
+  {
+   "id": "horse",
+   "name": "The wooden horse, held outside",
+   "state": "built",
+   "at": "fort:horse",
+   "did": "In the legend of Troy, a gift that hid attackers was taken inside. Here it is held outside the gate and opened first.",
+   "origin": {
+    "text": "Legend, not history: the wooden horse of Troy, told in Homer's Odyssey (book 8) and Virgil's Aeneid (book 2).",
+    "url": "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.02.0055:book=2"
+   },
+   "cloud": "Scan what you are given before you load it: a model file can hide a call that runs the moment it is opened.",
+   "proof": [
+    "workload:6"
+   ]
+  },
+  {
+   "id": "well",
+   "name": "The covered well",
+   "state": "built",
+   "at": "fort:well",
+   "did": "The town's water was covered and kept by a warden, because a poisoned well harms everyone who draws from it.",
+   "origin": {
+    "text": "Dover Castle's great tower (1179–89) had its own deep well inside the walls, with lead pipes to its rooms.",
+    "url": "https://heritage.kent.gov.uk/Monument/MKE111493"
+   },
+   "cloud": "Supply-chain checks on the pipeline: a tool that flags shared actions not pinned to an exact commit, and downloaded scripts piped straight into a shell.",
+   "proof": [
+    "workload:5",
+    "workload:6"
+   ]
+  },
+  {
+   "id": "stores",
+   "name": "Granary and stepwell",
+   "state": "built",
+   "at": "fort:stores",
+   "did": "Grain and water stored inside the walls let a town hold out, and start again after a siege.",
+   "origin": {
+    "text": "Roman granaries such as the Horrea Epagathiana at Ostia (2nd century), and India's stepwells, such as Rani-ki-Vav at Patan (11th century).",
+    "url": "https://ostiaantica.cultura.gov.it/en/educational-panels-and-maps/the-central-area-and-the-official-complexes/horrea-epagathiana-et-epaphrodithiana/"
+   },
+   "cloud": "Backup and disaster recovery: systems and data can be brought back after they are lost.",
+   "proof": [
+    "evidence:4",
+    "evidence:2"
+   ]
+  },
+  {
+   "id": "ledger",
+   "name": "The ledger hall",
+   "state": "built",
+   "at": "evidence",
+   "did": "Every order and payment was written down, so an auditor could follow it later.",
+   "origin": {
+    "text": "England's Exchequer pipe rolls: each sheriff's yearly account was audited and written on the roll, from 1129–30 onwards.",
+    "url": "https://discovery.nationalarchives.gov.uk/details/r/C6749"
+   },
+   "cloud": "Audit evidence an assessor can trace from control to test, and an audit log whose hash chain shows where it was altered.",
+   "proof": [
+    "evidence:5",
+    "identity:3",
+    "evidence:0"
+   ]
+  },
+  {
+   "id": "sally",
+   "name": "Sally port",
+   "state": "known",
+   "at": "fort:sally",
+   "did": "A small, guarded door in the wall, for an emergency way out or a sortie, kept shut the rest of the time.",
+   "origin": {
+    "text": "Harlech, Wales: the 'Way from the Sea', a guarded path by which the garrison was supplied by ship in the siege of 1294–95.",
+    "url": "https://cadw.gov.wales/visit/places-to-visit/harlech-castle"
+   },
+   "cloud": "Break-glass accounts: emergency access that is sealed, watched and rarely used."
+  },
+  {
+   "id": "rotation",
+   "name": "Changing of the watch",
+   "state": "known",
+   "at": "fort:rotation",
+   "did": "Sentries were relieved on a fixed schedule, so no one held a post for too long.",
+   "origin": {
+    "text": "Roman army camps (Polybius, 2nd century BC): the night watch was kept in turns, each change sounded on the trumpet.",
+    "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/6*.html"
+   },
+   "cloud": "Credentials replaced on a schedule, so a stolen key stops working."
+  },
+  {
+   "id": "keys",
+   "name": "Divided keys",
+   "state": "known",
+   "at": "fort:keys",
+   "did": "A chest with two locks, each key held by a different person, so neither could open it alone.",
+   "origin": {
+    "text": "England, 1559: Elizabeth I's injunctions required each parish register to be kept in a coffer with two locks, one key with the parson and one with the churchwardens.",
+    "url": "https://history.hanover.edu/texts/ENGref/er78.html"
+   },
+   "cloud": "Separation of duties: no one person can act alone, and trusted accounts are watched too."
+  }
+ ]
+}
