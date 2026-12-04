@@ -162,9 +162,17 @@ async function boot() {
   for (const [id, g] of Object.entries(OUT)) {
     if (VIEW[id]) continue;
     const bridge = id.startsWith("network:"), local = bridge ? new Vector3(0, 2.2, R.moatOut + 0.4) : new Vector3(0, 1.8, 0);
-    const p = g.localToWorld(local.clone()), f = g.localToWorld(local.clone().add(new Vector3(0, 0, 1))).sub(p);
-    VIEW[id] = { target: p, theta: Math.atan2(f.x, f.z), phi: bridge ? 1.2 : 1.12, radius: (bridge ? 9 : id.startsWith("civic:clouds") ? 10 : 8) * (innerWidth < innerHeight * 0.8 ? 1.6 : 1) };   // a narrow screen steps back to keep the whole front in view
+    // a bridge is seen from the town side (outside it is the wall); everything else from its own front
+    const p = g.localToWorld(local.clone()), f = g.localToWorld(local.clone().add(new Vector3(0, 0, bridge ? -1 : 1))).sub(p);
+    VIEW[id] = { target: p, theta: Math.atan2(f.x, f.z), phi: bridge ? 0.95 : 1.12, radius: (bridge ? 9 : id.startsWith("civic:clouds") ? 10 : 8) * (innerWidth < innerHeight * 0.8 ? 1.6 : 1) };   // a narrow screen steps back to keep the whole front in view
   }
+  for (const [d, g] of [["workload", town.factory.g], ["data", town.bank.g], ["evidence", town.court.g]]) {
+    const p = g.localToWorld(new Vector3(0, 2.2, 1.5)), f = g.localToWorld(new Vector3(0, 2.2, 2.5)).sub(p);
+    VIEW[d] = { target: p, theta: Math.atan2(f.x, f.z), phi: 1.05, radius: 15 };
+  }
+  { const tp = town.tower.g.position; VIEW.detection = { target: new Vector3(tp.x, 5, tp.z), theta: Math.atan2(-tp.x, -tp.z), phi: 1.08, radius: 22 }; }
+  if (innerWidth < innerHeight * 0.8) for (const d of ["workload", "data", "detection", "evidence"]) VIEW[d].radius *= 1.5;   // a narrow screen steps back
+  VIEW["civic:clouds"] = { target: new Vector3(0, 9.6, -20.5), theta: 0, phi: 1.32, radius: innerWidth < innerHeight * 0.8 ? 16 : 12 };   // the three banners on the north tower, seen from inside the town
   VIEW["data:0"] = { target: town.bank.g.localToWorld(new Vector3(0, 2, 1.8)), theta: VIEW.data.theta, phi: 1.12, radius: 10 };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const src = (id) => { const s = data.sources[id]; return s.url ? `<a class="tag" href="${s.url}" rel="noopener">${esc(s.label)}</a>` : `<span class="tag">${esc(s.label)}</span>`; };
@@ -214,7 +222,7 @@ async function boot() {
     if (id === "school") { const e = data.subject.education; return { k, h: c.label, html: `<p class="stmt">${esc(e.name)}</p><p>${esc(e.detail)}</p>` }; }
     if (id === "post") { const x = data.subject.contact; return { k, h: c.label, html: `<p>${esc(data.subject.location)}</p><p><a class="go" href="mailto:${esc(x.email)}">${esc(x.email)}</a></p><p><a class="go" href="${esc(x.github)}" rel="noopener">${esc(x.github.replace("https://", ""))}</a></p>` }; }
     if (id === "news") return { k, h: c.label, html: `<p>Field notes: what was built, what broke and what was fixed, written as it happened.</p><p><a class="go" href="../../journal/">Read the field notes</a></p>` };
-    if (id === "clouds") return { k, h: c.label, html: counted(1, "flags round the fountain, one for each cloud, named in plain text") };
+    if (id === "clouds") return { k, h: c.label, html: counted(1, "banners on the north tower, one for each cloud, named in plain text") };
   }
   function openPanel(id) {
     const p = panelFor(id);
@@ -245,15 +253,16 @@ async function boot() {
   addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("places").hidden) { $("places").hidden = true; $("places-b").focus(); } else if (!$("panel").hidden) closePanel(); } poke(); });
 
   // a close view must see its building: try a few heights, distances and angles, and keep the first with a clear line
-  const clear = new Set(["overview", ...ORDER]);
+  const clear = new Set(["overview", "identity", "network"]);
   // blockers are boxes, not meshes: every building, landmark and house, so the search costs a few hundred box tests, not a frame
   const blockers = [];
   for (const [id, g] of Object.entries(OUT)) blockers.push({ id, g, box: new Box3().setFromObject(g) });
   for (const g of [town.factory.g, town.bank.g, town.court.g, town.gate.g]) blockers.push({ g, box: new Box3().setFromObject(g) });
   for (const l of town.houses.lots) { const r = Math.max(l.w, l.d) * 0.6; blockers.push({ box: new Box3(new Vector3(l.x - r, 0, l.z - r), new Vector3(l.x + r, l.h + l.w * 0.9, l.z + r)) }); }
+  const LAND = { workload: town.factory.g, data: town.bank.g, detection: town.tower.g, evidence: town.court.g };
   function clearView(id) {
-    if (clear.has(id) || !OUT[id]) return; clear.add(id);
-    const v = VIEW[id], own = OUT[id], cp = new Vector3(), dir = new Vector3(), hit = new Vector3(), rc = new Ray();
+    if (clear.has(id) || !(OUT[id] || LAND[id])) return; clear.add(id);
+    const v = VIEW[id], own = OUT[id] || LAND[id], cp = new Vector3(), dir = new Vector3(), hit = new Vector3(), rc = new Ray();
     for (const phi of [v.phi, 1.0, 0.86, 0.72, 0.6]) for (const dr of [0, 1.5, 3.5]) for (const dt of [0, 0.3, -0.3, 0.6, -0.6]) {
       const c = { target: v.target, theta: v.theta + dt, phi, radius: v.radius + dr }; orbitPose(cp, _a, c, false);
       dir.copy(cp).sub(v.target); const dist = dir.length(); dir.normalize(); rc.set(v.target.clone().addScaledVector(dir, 0.8), dir);

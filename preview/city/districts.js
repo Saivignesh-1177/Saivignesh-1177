@@ -217,10 +217,12 @@ export function buildDistricts(root, P, data, town) {
     if (s.style === "flags") {   // three flags round the fountain, each a cloud's name in plain text
       const g = new Group(); root.add(g); const names = ["AWS", "Azure", "GCP"];
       names.forEach((n, k) => {
-        const a = (k / 3) * Math.PI * 2 + 0.5, f = new Group(); f.position.set(Math.sin(a) * 2.5, 0, Math.cos(a) * 2.5); f.rotation.y = a + Math.PI / 2; g.add(f);
-        f.add(at(cyl(0.04, 0.05, 4.2, M.iron, 6), 0, 2.1, 0));
-        const cloth = new Mesh(new PlaneGeometry(1.2, 0.7, 8, 1), mat(0xffffff, 0.9, 0, { side: DoubleSide, map: canvasTex(256, 150, (x) => { x.fillStyle = ["#2C5F4A", "#2a4d7a", "#8E1F1F"][k]; x.fillRect(0, 0, 256, 150); x.fillStyle = "#F6EFDC"; x.font = "600 64px 'Plex Sans', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(n, 128, 78); }) }));
-        cloth.position.set(0.62, 3.75, 0); cloth.userData.flag = true; f.add(cloth);
+        const f = new Group(); f.position.set(-1.6 + k * 1.6, 6.4, -R.wall + 1.25); g.add(f);   // three poles on the north tower, above every street, facing the town
+        f.add(at(cyl(0.05, 0.07, 3.4, M.iron, 6), 0, 1.7, 0));
+        const tex = canvasTex(256, 150, (x) => { x.fillStyle = ["#2C5F4A", "#2a4d7a", "#8E1F1F"][k]; x.fillRect(0, 0, 256, 150); x.fillStyle = "#F6EFDC"; x.font = "600 64px 'Plex Sans', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(n, 128, 78); });
+        for (const side of [0, 1]) {   // two faces back to back, so the name reads the right way round from either side
+          const cloth = new Mesh(new PlaneGeometry(1.35, 0.8), mat(0xffffff, 0.9, 0, { map: tex })); cloth.position.set(0.7, 2.9, side ? -0.006 : 0.006); cloth.rotation.y = side ? Math.PI : 0; f.add(cloth);   // a stiff banner: a waving one would split its two faces
+        }
       });
       g.userData.place = "civic:" + s.id; shadow(g); out["civic:" + s.id] = g; counts["stat:1"] = names.length; continue;
     }
@@ -237,7 +239,7 @@ export function buildDistricts(root, P, data, town) {
 
   // the open items: half-built houses under scaffolding, each named
   P.open.forEach((s, i) => {
-    const item = data.poam[s.poam], [x, z] = polar(s), g = new Group(); at(g, x, 0, z, s.ry != null ? s.ry : Math.atan2(-x, -z)); root.add(g);   // outside the wall, along the road in: not yet part of the city
+    const item = data.poam[s.poam], [x, z] = polar(s), g = new Group(); at(g, x, 0, z, s.ry != null ? s.ry : Math.atan2(-x, -z)); root.add(g);   // outside the wall, in a builders' yard: not yet part of the city
     const w = 2.6, d = 2.4, h = 2.2;
     g.add(at(box(w, h, d, M.plaster), 0, h / 2, 0));
     g.add(at(box(w, 0.6, d, mat(0x9a8f7e, 0.95)), 0, h + 0.3, 0).translateX(0));   // the top course, unfinished
@@ -258,14 +260,14 @@ export function buildDistricts(root, P, data, town) {
     cars.push({ kind, ph: (k * 0.618) % 1, v: (0.006 + ((k * 37) % 13) / 13 * 0.01) * (k % 2 ? 1 : -1), lane: (k % 2 ? 0.45 : -0.45) });
   }
   const tg = new BufferGeometry(); tg.setAttribute("position", new Float32BufferAttribute(pos, 3));
-  const traffic = new Points(tg, new PointsMaterial({ map: T.glow, color: 0xFFC27A, size: 1.1, transparent: true, opacity: 1, blending: AdditiveBlending, depthWrite: false }));
+  const traffic = new Points(tg, new PointsMaterial({ map: T.glow, color: 0xFFC27A, size: 0.55, transparent: true, opacity: 1, blending: AdditiveBlending, depthWrite: false }));
   traffic.userData.glow = true; traffic.frustumCulled = false; root.add(traffic);
   const tp = tg.attributes.position.array;   // the attribute holds its own copy
   live.push((t) => {
     for (let k = 0; k < N; k++) {
       const c = cars[k]; let x, z;
       if (c.kind === "main") {   // south road from outside the gate to the island, back and forth, easing at each end
-        const u = 0.5 - 0.5 * Math.cos((t * Math.abs(c.v) * 3 + c.ph) * Math.PI * 2); x = c.lane * 1.6; z = 46 - u * 46;
+        const u = 0.5 - 0.5 * Math.cos((t * Math.abs(c.v) * 3 + c.ph) * Math.PI * 2); x = c.lane * 1.6; z = 9.6 - u * 6.4;   // the island's main street only: nothing crosses a gate or a bridge that may be shut
       } else {
         const r = c.kind === "outer" ? 15.0 + c.lane * 0.4 : 10.0 + c.lane * 0.3, a = (c.ph + t * c.v) * Math.PI * 2;
         x = Math.sin(a) * r; z = Math.cos(a) * r;
