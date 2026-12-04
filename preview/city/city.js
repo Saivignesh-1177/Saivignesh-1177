@@ -41,7 +41,8 @@ async function boot() {
   const canvas = $("view");
   const probe = document.createElement("canvas").getContext("webgl2");
   if (!probe) throw new Error("no webgl2");
-  const [data, P, SHOW] = await Promise.all(["../profile.json", "places.json", "showme.json"].map((u) => fetch(u).then((r) => r.json())));
+  const HERE = (u) => new URL(u, import.meta.url).href;   // files sit beside this module, whatever page loads it
+  const [data, P, SHOW] = await Promise.all(["../profile.json", "places.json", "showme.json"].map((u) => fetch(new URL(u, import.meta.url)).then((r) => r.json())));
   const mobile = matchMedia("(pointer: coarse)").matches || innerWidth < 700;
   const renderer = new WebGLRenderer({ canvas, antialias: !mobile || devicePixelRatio < 2, powerPreference: "high-performance" });
   const Qual = { ratio: Math.min(devicePixelRatio, mobile ? 1.6 : 2), shadows: true };
@@ -175,7 +176,7 @@ async function boot() {
   VIEW["civic:clouds"] = { target: new Vector3(0, 9.6, -20.5), theta: 0, phi: 1.32, radius: innerWidth < innerHeight * 0.8 ? 16 : 12 };   // the three banners on the north tower, seen from inside the town
   VIEW["data:0"] = { target: town.bank.g.localToWorld(new Vector3(0, 2, 1.8)), theta: VIEW.data.theta, phi: 1.12, radius: 10 };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const src = (id) => { const s = data.sources[id]; return s.url ? `<a class="tag" href="${s.url}" rel="noopener">${esc(s.label)}</a>` : `<span class="tag">${esc(s.label)}</span>`; };
+  const src = (id) => { const s = data.sources[id]; return s.url && s.released !== false ? `<a class="tag" href="${s.url}" rel="noopener">${esc(s.label)}</a>` : `<span class="tag">${esc(s.label)}</span>`; };
   // where it happened, from the kind of its source: practice is a real job, a repository is a lab
   const where = (id) => { const k = data.sources[id].kind, unrel = data.sources[id].released === false;
     const w = k === "practice" ? "real job" : k === "repo" ? "lab" : "not stated";
@@ -186,7 +187,7 @@ async function boot() {
   const stat = (i) => data.subject.stats[i];
   const COUNTED = { "workload:0": [2, "boxes in the yard, one for each microservice"], "data:3": [3, "lit screens on the shelves, one for each device"] };
   const counted = (i, what) => { const s = stat(i), n = P.civic.concat(P.items.workload, P.items.data).find((x) => x.count && x.count.stat === i).count.n;
-    return `<p class="count"><b>${esc(s.figure)}</b> ${esc(s.label)}. <span>Counted here: ${n} ${esc(what)}. The profile says ${esc(s.figure)}, so exactly ${n} are drawn.</span></p>`; };
+    return `<p class="count"><b>${esc(s.figure)}</b> ${esc(s.label)}. <span>Count them: ${n} ${esc(what)}.${s.figure.endsWith("+") ? ` The figure is ${esc(s.figure)}, so the city shows ${n}, not more.` : ""}</span></p>`; };
 
   function panelFor(id) {
     const [d, sub] = id.split(":");
@@ -205,7 +206,7 @@ async function boot() {
           `<h3>The evidence</h3>${ev}<h3>The limits</h3><p>${esc(sm.limits)}</p>${backBtn(d)}` };
     }
     const items = lay.work.map((w, i) => `<li><b>${esc(label(d, i))}.</b> ${esc(w.text)}<br>${where(w.src)} ${src(w.src)} ${showBtn(d + ":" + i)}</li>`).join("");
-    const extra = d === "workload" ? counted(2, COUNTED["workload:0"][1]) + `<p><a class="go" href="../hall/">Go inside: the factory hall</a></p>` : d === "data" ? counted(3, COUNTED["data:3"][1]) : d === "evidence" ? numbersHtml() : "";
+    const extra = d === "workload" ? counted(2, COUNTED["workload:0"][1]) + `<p><a class="go" href="${HERE("../hall/")}">Go inside: the factory hall</a></p>` : d === "data" ? counted(3, COUNTED["data:3"][1]) : d === "evidence" ? numbersHtml() : "";
     return { k: `District ${n} of 6 · ${lay.title} · ${lay.question}`, h: NAMES[d],
       html: `<p class="stmt">${esc(lay.statement)}</p><p class="plain">${esc(PLAIN[d])}</p><p>${esc(lay.scene)} ${where(lay.scene_src)} ${src(lay.scene_src)}</p><ul class="items">${items}</ul><p class="tools">${esc(lay.tools.join(" · "))}</p>${extra}` };
   }
@@ -221,7 +222,7 @@ async function boot() {
     if (id === "history") return { k, h: c.label, html: `<p>Four eras, newest first.</p><ol class="items eras">${data.timeline.map((t) => `<li><b>${esc(t.from)} – ${esc(t.to)}</b><br>${esc(t.title)}. ${esc(t.scope)}</li>`).join("")}</ol>${counted(0, "lamps by the door, one for each year")}` };
     if (id === "school") { const e = data.subject.education; return { k, h: c.label, html: `<p class="stmt">${esc(e.name)}</p><p>${esc(e.detail)}</p>` }; }
     if (id === "post") { const x = data.subject.contact; return { k, h: c.label, html: `<p>${esc(data.subject.location)}</p><p><a class="go" href="mailto:${esc(x.email)}">${esc(x.email)}</a></p><p><a class="go" href="${esc(x.github)}" rel="noopener">${esc(x.github.replace("https://", ""))}</a></p>` }; }
-    if (id === "news") return { k, h: c.label, html: `<p>Field notes: what was built, what broke and what was fixed, written as it happened.</p><p><a class="go" href="../../journal/">Read the field notes</a></p>` };
+    if (id === "news") return { k, h: c.label, html: `<p>Field notes: what was built, what broke and what was fixed, written as it happened.</p><p><a class="go" href="${HERE("../../journal/")}">Read the field notes</a></p>` };
     if (id === "clouds") return { k, h: c.label, html: counted(1, "banners on the north tower, one for each cloud, named in plain text") };
   }
   function openPanel(id) {
@@ -246,9 +247,10 @@ async function boot() {
   for (const c of P.civic) entry("civic:" + c.id, c.label, c.sub);
   entry("civic:open", "Unfinished work", "five open items, under scaffolding");
   entry("overview", "The whole city", "Back to where you started");
-  const hall = document.createElement("li"); hall.innerHTML = `<a class="go wide" href="../hall/">The factory hall: defend the line</a>`; pl.append(hall);
+  const hall = document.createElement("li"); hall.innerHTML = `<a class="go wide" href="${HERE("../hall/")}">The factory hall: defend the line</a>`; pl.append(hall);
   pl.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (!b) return; $("places").hidden = true; if (b.dataset.go === "civic:open") { openPanel("civic:open"); return; } flyTo(b.dataset.go, b.dataset.go !== "overview"); });
   $("places-b").addEventListener("click", () => { const p = $("places"); p.hidden = !p.hidden; if (!p.hidden) { closePanel(); p.querySelector("button").focus(); } poke(); });
+  $("contact-b").addEventListener("click", () => { wake(); flyTo("civic:post", true); });
   $("places-x").addEventListener("click", () => { $("places").hidden = true; $("places-b").focus(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("places").hidden) { $("places").hidden = true; $("places-b").focus(); } else if (!$("panel").hidden) closePanel(); } poke(); });
 

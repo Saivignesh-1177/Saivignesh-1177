@@ -6,11 +6,11 @@
    "problem": "People collect access over time and keep it after they no longer need it.",
    "result": "No figure is stated for this one.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "identity:1": {
    "problem": "A password or key stored in an app can be copied and used by anyone who finds it.",
-   "result": "The lab's tests pass at the commit linked below: 26 passed, 17 skipped (the skipped ones need the Bicep compiler, which was not installed for this run).",
+   "result": "At the commit linked below, 26 tests pass. The 17 design tests that check the managed identity and its narrow role were skipped: they need the Bicep compiler, which was not installed for this run. So this run does not prove the claim; the mapping file names those tests.",
    "evidence": [
     {
      "text": "Threat model",
@@ -21,15 +21,19 @@
      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/controls/control-mapping.csv"
     }
    ],
-   "limits": "A lab on a free Azure account. Its threat model leaves out Microsoft's side of the shared-responsibility line and an attacker who owns the admin's laptop (threat-model.md, line 18)."
+   "limits": "A lab on a free Azure account. Its threat model leaves out Microsoft's side of the shared-responsibility line and an attacker who owns the admin's laptop (threat-model.md, line 18). A stolen identity token still works for up to about a day from the same home network: the lab recorded this and accepted it as a risk (attacks/README.md line 15; threat-model.md line 159)."
   },
   "identity:2": {
    "problem": "Pipelines often keep a long-lived cloud password so they can deploy; if it leaks, anyone can deploy.",
-   "result": "The profile still lists the recorded deploy run as an open item (EVD-010), so no result is claimed here.",
+   "result": "The profile still lists this evidence as an open item (EVD-010), so no result is claimed here. The lab's own evidence index at the linked commit marks EVD-010 as passed; the profile has not been updated to match.",
    "evidence": [
     {
      "text": "Lab README",
      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/README.md"
+    },
+    {
+     "text": "Evidence index, line 30",
+     "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/README.md#L30"
     }
    ],
    "limits": "Accepted risk in the lab: the admin is subscription Owner on a free account with no just-in-time elevation, because that needs a paid licence (threat-model.md, line 158)."
@@ -53,19 +57,19 @@
    "problem": "Settings drift: a storage bucket or network rule ends up more open than anyone meant.",
    "result": "No figure is stated for this one.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "network:1": {
    "problem": "Cloud infrastructure that is not hardened is open by default and costs more than it should.",
    "result": "Cost reduced by 15%, as reported.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "network:2": {
    "problem": "A cloud architecture decides what can reach what; a careless one leaves doors open.",
    "result": "No figure is stated for this one.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "network:3": {
    "problem": "A practice range for attacks must not be able to reach the internet or leak out.",
@@ -77,29 +81,29 @@
    "problem": "Many small services means many things that can break or be left unpatched.",
    "result": "30+ microservices operated by a team of six, as reported.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "workload:1": {
    "problem": "Moving running services to a new platform risks downtime and lost settings.",
    "result": "No figure is stated for this one.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "workload:2": {
    "problem": "Building infrastructure by hand is slow and every copy comes out a little different.",
    "result": "Manual effort cut by 40%, as reported.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "workload:3": {
    "problem": "Hand-made deployments drift and are hard to repeat.",
    "result": "Manual effort cut by 30%, as reported.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "workload:4": {
    "problem": "If the pipeline only builds, insecure code and leaked secrets ship along with everything else.",
-   "result": "The lab's tests pass at the linked commit: 26 passed, 17 skipped (Bicep compiler not installed for this run). The Bicep lint, Checkov and Gitleaks jobs were not re-run for this page.",
+   "result": "At the linked commit, 26 tests pass and 17 design tests were skipped (they need the Bicep compiler, not installed for this run). The Bicep lint, Checkov and Gitleaks jobs were not re-run for this page.",
    "evidence": [
     {
      "text": "The CI workflow",
@@ -121,66 +125,66 @@
      "url": "https://github.com/Saivignesh-1177/gha-workflow-auditor/blob/ec81a3d1d95ed0ef791a5a6803a1fb7738a876e6/examples/vulnerable.yml"
     }
    ],
-   "limits": "Still open in its README: SARIF line numbers are not real yet, reusable workflows are not followed, and a pinned SHA is not checked against its upstream tag (README lines 63 to 65)."
+   "limits": "Still open in its README: SARIF line numbers are not real yet, reusable workflows are not followed, and a pinned SHA is not checked against its upstream tag (README lines 63 to 65). 20 more gaps found in review are fixed in a pull request that waits on review; details appear here once it is merged. The auditor also reports 3 low findings on its own CI file."
   },
   "workload:6": {
    "problem": "A downloaded AI model file can run code on your machine the moment it is loaded.",
    "result": "12 tests pass. It reads raw pickle, PyTorch checkpoints and safetensors without loading them.",
    "evidence": [
     {
-     "text": "Scanner README",
-     "url": "https://github.com/Saivignesh-1177/model-supply-chain-scanner/blob/40e27e93a991599ccf0c0f5939579d946bf9d3b7/README.md"
+     "text": "Scanner README, lines 57 to 58",
+     "url": "https://github.com/Saivignesh-1177/model-supply-chain-scanner/blob/40e27e93a991599ccf0c0f5939579d946bf9d3b7/README.md#L57"
     }
    ],
-   "limits": "Its own README: a denylist can never be complete, so unknown imports go to review; it does not emulate the pickle machine, so a name built from string operations can slip past (README lines 56 to 57)."
+   "limits": "Its own README: a denylist can never be complete, so unknown imports go to review; it does not emulate the pickle machine, so an import name built from string operations at run time is shown as unknown rather than resolved (README lines 57 to 58)."
   },
   "data:0": {
    "problem": "Regulated research data must be reachable by the right people and no one else.",
    "result": "Secure workload onboarding improved by 30%, as reported.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "data:1": {
    "problem": "Sensitive data leaves by email, sharing links or copies unless a policy stops it.",
    "result": "No figure is stated for this one.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "data:2": {
    "problem": "Mail, files and chat are where most of an organisation's data lives.",
    "result": "Platform reliability improved by 20%, as reported.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "data:3": {
    "problem": "Every unpatched laptop is a way in.",
    "result": "500+ devices managed, as reported.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "detection:0": {
    "problem": "Weak settings in cloud infrastructure are found by attackers if they are not found first.",
    "result": "High-risk misconfiguration exposure reduced by 25%, as reported.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "detection:1": {
    "problem": "A finding that is written down but never fixed protects no one.",
    "result": "No figure is stated for this one.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "detection:2": {
    "problem": "An attack that nobody notices keeps going.",
    "result": "Response turnaround improved by 20%, as reported.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "detection:3": {
    "problem": "Incidents need someone who knows the infrastructure in the room.",
    "result": "No figure is stated for this one.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "detection:4": {
    "problem": "Defences are only proven when someone attacks them on purpose.",
@@ -195,11 +199,11 @@
      "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/threat-model.md"
     }
    ],
-   "limits": "The lab's attack table lists seven attacks; the eighth scenario is a re-test, not a new technique."
+   "limits": "The lab's attack table lists seven attacks; the eighth scenario is a re-test, not a new technique. The attacks need a live Azure account, so they were not re-run for this page; the linked results are the recorded ones."
   },
   "detection:5": {
    "problem": "An attack leaves traces in logs, but only a rule that looks for them turns traces into an alert.",
-   "result": "9 rules covering 13 ATT&CK techniques: 7 Windows, 1 Linux auditd, 1 AWS CloudTrail. 7 tests pass and CI rebuilds the coverage table with no change.",
+   "result": "9 rules mapped to 13 ATT&CK technique IDs, most of them sub-techniques: 7 Windows, 1 Linux auditd, 1 AWS CloudTrail. 7 tests pass and CI rebuilds the coverage table with no change.",
    "evidence": [
     {
      "text": "Coverage table",
@@ -210,7 +214,7 @@
      "url": "https://github.com/Saivignesh-1177/detection-engineering-lab/tree/b4918459144b8314d17d7d8798a97f47e14e6992/rules"
     }
    ],
-   "limits": "Its own README: the test day of events is synthetic, so the rules should be validated against real telemetry before production use (README lines 49 to 51)."
+   "limits": "Its own README: the test day of events is synthetic, so the rules should be validated against real telemetry before production use (README lines 49 to 51). 7 gaps found in review are fixed in a pull request that waits on review; details appear here once it is merged."
   },
   "detection:6": {
    "problem": "Text sent to an AI can hide instructions that make it ignore its rules or leak its prompt.",
@@ -221,41 +225,41 @@
      "url": "https://github.com/Saivignesh-1177/llm-injection-firewall/blob/e38998cecb3b01f8db99f74a8a1a42c2a45d6847/tests/test_firewall.py#L64"
     }
    ],
-   "limits": "Its own README: the rules were developed against the same set, so a perfect score is a regression gate, not evidence of real-world accuracy; paraphrase and other languages can evade pattern matching (README lines 67 to 70)."
+   "limits": "Its own README: the rules were developed against the same set, so a perfect score is a regression gate, not evidence of real-world accuracy; paraphrase and other languages can evade pattern matching (README lines 67 to 70). The labelled set is 40 hand-written examples, 20 attacks and 20 harmless (README line 63)."
   },
   "evidence:0": {
    "problem": "Controls nobody has mapped to a requirement cannot be shown to an auditor.",
    "result": "No figure is stated for this one.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "evidence:1": {
    "problem": "Security requirements that live only in people's heads get skipped.",
    "result": "Documented control coverage up 35%, as reported.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "evidence:2": {
    "problem": "When something breaks at night, there must be a written way back.",
    "result": "Audit readiness and resilience improved by 30%, as reported.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "evidence:3": {
    "problem": "Security reviews that arrive late slow every team down.",
    "result": "Security-review delays reduced by 25%, as reported.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "evidence:4": {
    "problem": "Data that cannot be restored is lost the day a system fails.",
    "result": "99.9% data availability, as reported.",
    "evidence": [],
-   "limits": "Reported from professional practice. Outcome figures are as reported there, not live telemetry, and there is no public artifact to check."
+   "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "evidence:5": {
    "problem": "A control is only real if a test proves it and the evidence shows it.",
-   "result": "31 controls in the mapping file, each traced to a test, evidence and threat. The lab's tests pass at the linked commit: 26 passed, 17 skipped (Bicep compiler not installed for this run).",
+   "result": "31 controls in the mapping file, each with a way to check it, an evidence ID and a threat. 12 name an automated test and one names the test run in CI; the rest are checked by a script that needs Azure, a query or a manual record. At the linked commit 26 tests pass and 17 design tests were skipped (Bicep compiler not installed for this run).",
    "evidence": [
     {
      "text": "Control mapping, 31 rows",
@@ -277,7 +281,7 @@
      "url": "https://github.com/Saivignesh-1177/receipts/blob/cd0fadf63d1c2da0d5ff352df9b93e9be217792e/can_it_fail.json"
     }
    ],
-   "limits": "Its own help text: it reads words by rule of thumb and cannot open the files a report names (claim_audit.py, lines 16 to 17)."
+   "limits": "Narrower than the statement: at this commit the proof covers 3 of the 8 other checks, not every one. Its own help text: it reads words by rule of thumb and cannot open the files a report names (claim_audit.py, lines 16 to 17)."
   }
  },
  "numbers": [

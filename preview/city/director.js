@@ -106,7 +106,7 @@ export function buildOpening(town, cast, layers, sources) {
   const L = Object.fromEntries(layers.map((l) => [l.id, l]));
   const cap = (id, n) => ({ k: `${n} · ${L[id].title} · ${L[id].question}`, t: L[id].scene, s: "source: " + sources[L[id].scene_src].label });
   const caps = [
-    { at: 0, k: "03:14", t: "Someone is trying to break in.", s: "Watch each layer of the defence stop him." },
+    { at: 0, k: "At night", t: "Someone is trying to break in.", s: "Watch each layer of the defence stop him." },
     { at: marks.identity - 0.3, ...cap("identity", 1) },
     { at: marks.network - 0.9, ...cap("network", 2) },
     { at: marks.workload - 1.2, ...cap("workload", 3) },

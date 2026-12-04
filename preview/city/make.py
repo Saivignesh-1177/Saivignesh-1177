@@ -21,7 +21,7 @@ DISTRICT = {"identity": "The gates", "network": "Roads and bridges", "workload":
 
 def src(d, sid):
     s = d["sources"][sid]
-    if s.get("url"):
+    if s.get("url") and s.get("released") is not False:   # an unreleased repo has no page yet: name it, do not link it
         return f'<a class="src" href="{e(s["url"])}" data-src="{e(sid)}">{e(s["label"])}</a>'
     return f'<span class="src" data-src="{e(sid)}">{e(s["label"])}</span>'
 
@@ -46,7 +46,7 @@ PLAIN = {
 def counted(d, P, i):
     s = d["subject"]["stats"][i]
     n = next(x["count"]["n"] for x in P["civic"] + P["items"]["workload"] + P["items"]["data"] if x.get("count", {}).get("stat") == i)
-    return n, f'<p class="d-count" data-stat="{i}"><b>{e(s["figure"])}</b> {e(s["label"])}. Counted in the city: exactly {n}.</p>'
+    return n, f'<p class="d-count" data-stat="{i}"><b>{e(s["figure"])}</b> {e(s["label"])}. In the city you can count {n} of them.</p>'
 
 
 def document(d, P, S):
@@ -101,6 +101,7 @@ def document(d, P, S):
                f'<a href="mailto:{e(c["email"])}">{e(c["email"])}</a><br><a href="{e(c["github"])}">{e(c["github"])}</a></p></section>')
     out.append('<section id="d-news" aria-labelledby="h-news"><h2 id="h-news">Field notes <small>· News stand</small></h2><p><a href="../../journal/">Read the field notes</a></p></section>')
     out.append(f'<p class="d-note">{e(d["package"]["note"])}</p>')
+    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in preview/vendor/three-0.187.0/LICENSE). Type: IBM Plex and Instrument Serif, under the SIL Open Font License (assets/fonts/). The 3D city is drawn from simple shapes made for this page; no logos are used.</p>')
     return "\n".join(out)
 
 
@@ -150,9 +151,10 @@ def page(d, P, S):
 <div class="hud" id="hud">
   <p class="who"><span>{e(name)}</span><span>{e(role)}</span><span class="what">{e(what)}</span></p>
   <p class="clock" id="clock" aria-hidden="true">03:14</p>
-  <div class="cap" id="cap" aria-live="polite"><p class="cap-k" id="capk">03:14</p><p class="cap-t" id="capt">Someone is trying to break in.</p><p class="cap-s" id="caps">Watch each layer of the defence stop him.</p><p class="cap-snd" id="capsnd"></p></div>
+  <div class="cap" id="cap" aria-live="polite"><p class="cap-k" id="capk">At night</p><p class="cap-t" id="capt">Someone is trying to break in.</p><p class="cap-s" id="caps">Watch each layer of the defence stop him.</p><p class="cap-snd" id="capsnd"></p></div>
   <div class="bar">
     <button type="button" class="chip" id="places-b" aria-haspopup="dialog" aria-controls="places">Places</button>
+    <button type="button" class="chip" id="contact-b">Contact</button>
     <button type="button" class="chip" id="sound-b" aria-pressed="false">Sound off</button>
     <button type="button" class="chip" id="replay-b" hidden>Replay the night</button>
     <button type="button" class="chip skip" id="skip-b">Skip</button>
