@@ -116,7 +116,7 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ *Practice · 2025–26*
 - Delivered backup and disaster recovery for Azure resources and SQL databases, holding 99.9% data availability.  
   ↳ *Practice · 2023–25*
-- Traced 29 NIST SP 800-53 controls from implementation to test, evidence and threat, with tests that fail the build when a threat loses its control.  
+- Traced 31 NIST SP 800-53 controls from implementation to test, evidence and threat, with tests that fail the build when a threat loses its control.  
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
 - Built receipts: nine single-file checks for AI-built work, each with a self-test; no result is ever counted as a pass, and one tool proves that each check is able to fail.  
   ↳ [`receipts`](https://github.com/Saivignesh-1177/receipts)

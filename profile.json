@@ -158,7 +158,7 @@
         { "text": "Wrote security standards, runbooks and continuity and recovery procedures, improving audit readiness and resilience by 30%.", "src": "P25", "tags": ["grc"] },
         { "text": "Integrated cloud services across IT, development, research and infrastructure teams, reducing security-review delays by 25%.", "src": "P25", "tags": ["cloudsec", "devsecops"] },
         { "text": "Delivered backup and disaster recovery for Azure resources and SQL databases, holding 99.9% data availability.", "src": "P23", "tags": ["microsoft", "grc"] },
-        { "text": "Traced 29 NIST SP 800-53 controls from implementation to test, evidence and threat, with tests that fail the build when a threat loses its control.", "src": "E-AZ", "tags": ["grc", "devsecops"] },
+        { "text": "Traced 31 NIST SP 800-53 controls from implementation to test, evidence and threat, with tests that fail the build when a threat loses its control.", "src": "E-AZ", "tags": ["grc", "devsecops"] },
         { "text": "Built receipts: nine single-file checks for AI-built work, each with a self-test; no result is ever counted as a pass, and one tool proves that each check is able to fail.", "src": "E-RC", "tags": ["grc", "devsecops"] }
       ]
     }
