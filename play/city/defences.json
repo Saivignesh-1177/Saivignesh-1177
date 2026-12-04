@@ -1,6 +1,6 @@
 {
  "_": "The fortified city: each structure is a real historical defence, paired with its cloud equivalent in one plain line. state 'built' needs at least one proof: a statement in profile.json (layer:index) whose source is published. state 'known' is drawn as an outline at the edge, with no proof and no promise. build.py --check enforces both, and that 'known' is at most one third of the whole.",
- "honesty": "Built and manned: lit, and linked to my work in profile.json. Known, not built by me yet: drawn as an outline at the edge of town, with no promise attached.",
+ "honesty": "Built and manned: lit, guarded, and linked to my work in profile.json, from a real job or one of my published tools. Known, not built by me yet: drawn as an outline at the edge of town, with no promise attached.",
  "defences": [
   {
    "id": "moat",
@@ -26,10 +26,10 @@
    "at": "fort:rings",
    "did": "A second ring of wall inside the first, so that getting past one wall still left the next one to cross.",
    "origin": {
-    "text": "The walls of Constantinople (from 413): a moat, an outer wall and a taller inner wall. Beaumaris, Wales (from 1295), was built as walls within walls.",
+    "text": "The walls of Constantinople: an inner wall finished in 413, an outer wall and a moat added after 447. Beaumaris, Wales (from 1295), was built as walls within walls.",
     "url": "https://cadw.gov.wales/visit/places-to-visit/beaumaris-castle"
    },
-   "cloud": "Defence in depth: get past one layer and the next still holds. With root on the server, the app's identity still reaches one secret and nothing else.",
+   "cloud": "Defence in depth: get past one layer and the next still holds. If the server is taken over, the attacker still reaches only one secret.",
    "proof": [
     "identity:1",
     "detection:4"
@@ -40,10 +40,10 @@
    "name": "Surveying the walls",
    "state": "built",
    "at": "fort:walls",
-   "did": "The defences were viewed, each defect was listed with what it would cost to mend, and the list went to the people who paid for repairs.",
+   "did": "Weak places in the town wall were found and mended, paid for by a toll granted for the purpose.",
    "origin": {
-    "text": "Marlborough Castle, England, 11 September 1327: a royal inquiry listed each defect, from the walls by the bridges to the main gate and portcullis, with its repair cost.",
-    "url": "https://www.cambridge.org/core/books/marlborough-mound/inquisition-into-the-state-of-marlborough-castle-11-september-1327/CB6CE46EE4BD8F490FE6FEA1D72294DD"
+    "text": "Shrewsbury, England, 1361: a murage grant, a toll to repair walls 'so worn away by the water of Severn' that they were feared to fall.",
+    "url": "https://gatehouse-gazetteer.info/murage/muressay.html"
    },
    "cloud": "Vulnerability and configuration management: weaknesses found, rated for risk and tracked to closure.",
    "proof": [
@@ -57,9 +57,9 @@
    "name": "The barbican",
    "state": "built",
    "at": "fort:barbican",
-   "did": "An outwork in front of the gate. Arrivals were held in a walled yard and looked over before they reached the gate itself.",
+   "did": "An outer walled yard in front of the gate. Arrivals were held there and looked over before they reached the gate itself.",
    "origin": {
-    "text": "Kraków Barbican (1498–99), and the 14th-century barbicans of Lewes Castle and Walmgate Bar, York, in front of their gates.",
+    "text": "The barbican of Lewes Castle, England (early 14th century), in front of its gate; Kraków's barbican (1498–99) still stands.",
     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1013268"
    },
    "cloud": "Filtering at the edge: what arrives is inspected before it reaches the system. Here, a prompt-injection firewall in front of an AI model.",
@@ -77,7 +77,7 @@
     "text": "Harlech, Wales (about 1283–90): a great gatehouse closed by several portcullises and doors.",
     "url": "https://cadw.gov.wales/visit/places-to-visit/harlech-castle"
    },
-   "cloud": "Authorization that denies by default: an AI agent's tool call is refused unless a rule allows it, and an app's identity is refused outside its one role.",
+   "cloud": "Authorization that denies by default: an AI agent's tool call is refused unless a rule allows it, and an app's identity is refused everything but its one secret.",
    "proof": [
     "identity:3",
     "identity:1"
@@ -105,10 +105,10 @@
    "at": "fort:search",
    "did": "What left was searched, and goods that were not allowed out were stopped.",
    "origin": {
-    "text": "Tudor England: the crown's searchers at each port inspected outgoing cargo; in 1619 the Searcher of Cardiff took merchants to court for shipping banned butter out of Wales.",
+    "text": "England, 16th–17th century: the crown's searchers at each port inspected outgoing cargo; in 1619 the Searcher of Cardiff took merchants to court for shipping banned butter out of Wales.",
     "url": "https://bristol.ac.uk/Depts/History/Maritime/Sources/2009sfphiggins.pdf"
    },
-   "cloud": "Data loss prevention: what leaves is inspected, and sensitive information is stopped.",
+   "cloud": "Data loss prevention: rules that check what leaves for sensitive information. Here, DLP policy set up in Microsoft 365.",
    "proof": [
     "data:1"
    ]
@@ -123,7 +123,7 @@
     "text": "The White Tower, Tower of London (about 1078–1100): the strongest tower, and the last refuge.",
     "url": "https://www.worldhistory.org/Tower_of_London/"
    },
-   "cloud": "A key vault: the app's identity may read its one secret and nothing else, and a decoy secret beside it answers 403.",
+   "cloud": "A key vault: the app's identity may read its one secret and nothing else, and a decoy secret next to it is refused (HTTP 403), which shows the limit holds.",
    "proof": [
     "identity:1"
    ]
@@ -133,9 +133,9 @@
    "name": "The muster roll",
    "state": "built",
    "at": "fort:muster",
-   "did": "The roll of who held which post was read out and checked against who should hold it.",
+   "did": "On the night rounds, an officer collected a token from every sentry post, so a missing token showed which post was not kept.",
    "origin": {
-    "text": "Roman army camps (Polybius, 2nd century BC): the watchword tablet went round every unit and had to come back, so a missing one was traced.",
+    "text": "Roman army camps (Polybius, 2nd century BC, Histories 6.35–36): the night rounds and the sentries' tokens.",
     "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/6*.html"
    },
    "cloud": "Access reviews: who can reach what, checked on a schedule against least privilege, with every exception written down.",
@@ -164,12 +164,12 @@
    "name": "The geese on the citadel",
    "state": "built",
    "at": "fort:geese",
-   "did": "In Livy's account, geese kept on Rome's citadel woke the defenders when a night climb reached the top.",
+   "did": "Geese on Rome's citadel raised the alarm when attackers climbed the wall at night.",
    "origin": {
     "text": "Rome, traditionally 390 BC, in Livy's account (part legend): the geese of the Capitol woke the defenders when a night climb reached the top.",
     "url": "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.02.0026:book=5:chapter=47"
    },
-   "cloud": "Canary tokens: a marker hidden in an AI model's instructions, which raises the alarm if it ever shows up in a reply.",
+   "cloud": "Canary tokens: a marker hidden in an AI model's instructions, which raises the alarm if it shows up in a reply.",
    "proof": [
     "detection:6"
    ]
@@ -179,12 +179,12 @@
    "name": "Inspector of works",
    "state": "built",
    "at": "fort:inspector",
-   "did": "Checked each new building against the plan and the rules before it was raised.",
+   "did": "An official checked each new connection against what was allowed before it was made, and removed what broke the rules.",
    "origin": {
-    "text": "Frontinus, Rome's water commissioner from AD 97, measured what came in against what was delivered, and removed illegal pipes.",
+    "text": "Frontinus, Rome's water commissioner from AD 97: a private supply could join the aqueduct only through a stamped bronze nozzle of the approved size.",
     "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/De_Aquis/Rodgers/2**.html"
    },
-   "cloud": "Infrastructure as code with policy checks: the pipeline refuses a template that breaks a rule.",
+   "cloud": "Infrastructure as code with policy checks: the pipeline fails a template that breaks a checked security rule.",
    "proof": [
     "workload:4",
     "workload:2"
@@ -195,9 +195,9 @@
    "name": "The wooden horse, held outside",
    "state": "built",
    "at": "fort:horse",
-   "did": "In the legend of Troy, a gift that hid attackers was taken inside. Here it is held outside the gate and opened first.",
+   "did": "In the legend of Troy, a gift that hid attackers was taken inside. Here it is held outside the gate and searched without being let in.",
    "origin": {
-    "text": "Legend, not history: the wooden horse of Troy, told in Homer's Odyssey (book 8) and Virgil's Aeneid (book 2).",
+    "text": "Legend, not history: the wooden horse of Troy, told in Homer's Odyssey (book 8) and Virgil's Aeneid (book 2; the link is the Latin text).",
     "url": "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.02.0055:book=2"
    },
    "cloud": "Scan what you are given before you load it: a model file can hide a call that runs the moment it is opened.",
@@ -226,7 +226,7 @@
    "name": "Granary and stepwell",
    "state": "built",
    "at": "fort:stores",
-   "did": "Grain and water stored inside the walls let a town hold out, and start again after a siege.",
+   "did": "Grain and water stored for hard times, so a town could carry on and recover.",
    "origin": {
     "text": "Roman granaries such as the Horrea Epagathiana at Ostia (2nd century), and India's stepwells, such as Rani-ki-Vav at Patan (11th century).",
     "url": "https://ostiaantica.cultura.gov.it/en/educational-panels-and-maps/the-central-area-and-the-official-complexes/horrea-epagathiana-et-epaphrodithiana/"
@@ -288,7 +288,7 @@
     "text": "England, 1559: Elizabeth I's injunctions required each parish register to be kept in a coffer with two locks, one key with the parson and one with the churchwardens.",
     "url": "https://history.hanover.edu/texts/ENGref/er78.html"
    },
-   "cloud": "Separation of duties: no one person can act alone, and trusted accounts are watched too."
+   "cloud": "Separation of duties: no single person can both approve and carry out a sensitive change."
   }
  ]
 }

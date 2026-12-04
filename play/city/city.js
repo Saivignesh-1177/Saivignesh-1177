@@ -204,7 +204,9 @@ async function boot() {
   if (OUT["def:seals"]) VIEW["def:seals"] = { target: OUT["def:seals"].position.clone().setY(1.4), theta: -0.55, phi: 1.0, radius: narrowScreen() ? 10 : 7 };
   if (OUT["def:search"]) VIEW["def:search"] = { target: OUT["def:search"].position.clone().setY(1.0), theta: 3.25, phi: 0.95, radius: narrowScreen() ? 10 : 7 };
   if (OUT["def:horse"]) VIEW["def:horse"] = { target: OUT["def:horse"].position.clone().setY(1.8), theta: 0.5, phi: 1.1, radius: narrowScreen() ? 13 : 9 };
-  if (OUT["def:rings"]) VIEW["def:rings"] = { target: new Vector3(0, 1.4, 10.6), theta: 0.45, phi: 0.98, radius: narrowScreen() ? 22 : 15 };
+  if (OUT["def:rings"]) VIEW["def:rings"] = { target: new Vector3(0, 1.6, 9.0), theta: 0.12, phi: 0.82, radius: narrowScreen() ? 24 : 17 };
+  for (const [id, th, ph, r] of [["def:inspector", 0.15, 0.55, 8], ["def:well", 0.3, 0.85, 8], ["def:walls", -0.55, 0.95, 7]]) if (OUT[id]) { const g = OUT[id], p = g.localToWorld(new Vector3(0, 1.2, 0)), f = g.localToWorld(new Vector3(0, 1.2, 1)).sub(p); VIEW[id] = { target: p, theta: Math.atan2(f.x, f.z) + th, phi: ph, radius: narrowScreen() ? r * 1.5 : r }; }
+  if (OUT["def:stores"]) { VIEW["def:stores"] = { target: new Vector3(-17.3, 1.2, 10.0), theta: Math.atan2(17.3, -10.0) - 0.9, phi: 0.5, radius: narrowScreen() ? 17 : 12 }; }
   if (OUT["def:beacons"]) VIEW["def:beacons"] = { target: new Vector3(-62, 6, -36), theta: Math.atan2(62, 36), phi: 1.22, radius: narrowScreen() ? 62 : 46 };
   VIEW["data:0"] = { target: town.bank.g.localToWorld(new Vector3(0, 2, 1.8)), theta: VIEW.data.theta, phi: 1.12, radius: 10 };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -227,7 +229,7 @@ async function boot() {
   function defPanel(id) {
     const x = DEFS[id], built = x.state === "built";
     const go = x.at.startsWith("fort:") ? "" : `<p><button type="button" class="go" data-go="${x.at}">Go to ${esc(NAMES[x.at].replace(/^The /, "the "))}</button></p>`;
-    return { k: built ? "A defence · built by me" : "A defence · known, not built by me yet", h: x.name, html:
+    return { k: built ? "A defence · built and manned · my work" : "A defence · known, not built by me yet", h: x.name, html:
       `<table class="nums def"><tbody><tr><th>What it did</th><td>${esc(x.did)}</td></tr><tr><th>Where it comes from</th><td>${esc(x.origin.text)} <a href="${x.origin.url}" rel="noopener">source</a></td></tr>` +
       `<tr><th>The cloud equivalent</th><td>${esc(x.cloud)}</td></tr></tbody></table>` +
       (built ? `<h3>My proof</h3><ul class="items">${x.proof.map(proofLi).join("")}</ul>` : `<p class="soon">Not built by me yet. It is drawn as an outline at the edge of town, with no promise attached.</p>`) +
@@ -237,7 +239,7 @@ async function boot() {
     const li = (x) => `<li><b>${esc(x.name)}.</b> ${esc(x.cloud)} <button type="button" class="chip" data-go="${x.at.startsWith("fort:") ? "def:" + x.id : x.at}"${x.at.startsWith("fort:") ? "" : ` data-def="${x.id}"`}>Show me</button></li>`;
     const known = DEF.defences.filter((x) => x.state === "known");
     return { k: "The fortified city", h: "The defences", html: `<p class="honest">${esc(DEF.honesty)}</p>` +
-      `<p>${BUILT.length} built by me · ${known.length} known, not built by me yet.</p><p><button type="button" class="go" data-tour>Take the 60-second tour</button></p>` +
+      `<p>${BUILT.length} built and manned, each linked to my work · ${known.length} known, not built by me yet.</p><p><button type="button" class="go" data-tour>Take the 60-second tour</button></p>` +
       `<h3>Built and manned</h3><ul class="items">${BUILT.map(li).join("")}</ul><h3>Known, not built by me yet</h3><ul class="items">${known.map(li).join("")}</ul>` };
   }
   function panelFor(id) {
@@ -361,8 +363,8 @@ async function boot() {
   for (const c of P.civic) entry("civic:" + c.id, c.label, c.sub);
   entry("civic:open", "Unfinished work", `${data.poam.length} open items, under scaffolding`);
   group("The fortified city");
-  entry("defences", "The defences", `${BUILT.length} built by me, ${DEF.defences.length - BUILT.length} known, not built by me yet`);
-  entry("tour", "Take the tour", "60 seconds, the defences I have built");
+  entry("defences", "The defences", `${BUILT.length} built and manned, ${DEF.defences.length - BUILT.length} known, not built by me yet`);
+  entry("tour", "Take the tour", "60 seconds, the defences that are my work");
   group("Attack and defend");
   entry("raids", "Try a break-in", "pick an attack, switch layers off, see what gets through");
   for (const q of P.quarters || []) entry("quarter:" + q.id, q.label, q.sub);
@@ -380,7 +382,7 @@ async function boot() {
   addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("places").hidden) { $("places").hidden = true; $("places-b").focus(); } else if (!$("panel").hidden) closePanel(); } poke(); });
 
   // a close view must see its building: try a few heights, distances and angles, and keep the first with a clear line
-  const clear = new Set(["overview", "identity", "network"]);
+  const clear = new Set(["overview", "identity", "network", "def:inspector", "def:walls", "def:stores", "def:rings", "def:beacons", "def:seals", "def:search"]);   // views set by hand
   // blockers are boxes, not meshes: every building, landmark and house, so the search costs a few hundred box tests, not a frame
   const blockers = [];
   for (const [id, g] of Object.entries(OUT)) if (id !== "def:rings" && id !== "def:beacons") blockers.push({ id, g, box: new Box3().setFromObject(g) });   // a ring of wall or a chain of hills is no box
@@ -502,13 +504,13 @@ async function boot() {
     if (mode === "opening") endOpening(true); if (mode === "raid") endRaid(false);
     closePanel(); $("places").hidden = true; $("hint").hidden = true;
     const stops = tourStops(); tour = { stops, i: -1, t: 0, each: 60 / stops.length };
-    mode = "tour"; $("cap").hidden = false; $("capm").textContent = DEF.honesty; $("capm").hidden = false;
+    mode = "tour"; body.classList.add("touring"); $("cap").hidden = false; $("capm").textContent = DEF.honesty; $("capm").hidden = false;
     $("skip-b").textContent = "End the tour"; $("skip-b").hidden = false; $("replay-b").hidden = true; body.classList.add("raiding");
     h.tour = true; poke(); wake();
   }
   function endTour() {
     if (mode !== "tour") return;
-    mode = "explore"; tour = null; h.tour = false; body.classList.remove("raiding");
+    mode = "explore"; tour = null; h.tour = false; body.classList.remove("raiding", "touring");
     $("capm").hidden = true; $("skip-b").hidden = true; $("skip-b").textContent = "Skip"; $("replay-b").hidden = false;
     caption(-2); for (const id of ["capk", "capt", "caps"]) $(id).textContent = "";
     flyTo("overview"); poke();
@@ -517,7 +519,7 @@ async function boot() {
     tour.t += dt; const i = Math.floor(tour.t / tour.each);
     if (i >= tour.stops.length) { endTour(); return; }
     if (i !== tour.i) { tour.i = i; const s = tour.stops[i]; clearView(s.x.at.startsWith("fort:") ? "def:" + s.x.id : s.x.at); flyView(s.v);
-      capShown = -4; const c = { capk: `Defence ${i + 1} of ${tour.stops.length} · built by me`, capt: s.x.name, caps: s.x.cloud };
+      capShown = -4; const c = { capk: `Defence ${i + 1} of ${tour.stops.length} · built and manned · my work`, capt: s.x.name, caps: s.x.cloud };
       for (const [id, v] of Object.entries(c)) { const el = $(id); el.textContent = v; el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); } }
   }
   let lastShot = null, shake = 0, raidCap = "";

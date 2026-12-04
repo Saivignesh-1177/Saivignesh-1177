@@ -112,7 +112,7 @@ def fort_doc(d, P, F):
         f'<tr data-def="{e(x["id"])}"><th scope="row">{e(x["name"])}</th><td data-l="What it did">{e(x["did"])}</td>'
         f'<td data-l="Where it comes from">{e(x["origin"]["text"])} <a href="{e(x["origin"]["url"])}">source</a></td><td data-l="Cloud equivalent">{e(x["cloud"])}</td>'
         f'<td data-l="My proof">{"<br>".join(proof_cell(d, P, r) for r in x["proof"]) if x["state"] == "built" else "not built by me yet"}</td></tr>' for x in F["defences"])
-    return (f'<section id="d-fort" aria-labelledby="h-fort"><h2 id="h-fort">The fortified city <small>· {len(built)} defences built by me, {len(F["defences"]) - len(built)} known, not built by me yet</small></h2>'
+    return (f'<section id="d-fort" aria-labelledby="h-fort"><h2 id="h-fort">The fortified city <small>· {len(built)} defences built and manned (my work), {len(F["defences"]) - len(built)} known, not built by me yet</small></h2>'
             f'<p class="d-honest">{e(F["honesty"])}</p><p>Each structure in the city is a real historical defence, paired with its cloud equivalent. '
             'Any structure shown stopping an attack is a model, marked as such in the break-ins.</p>'
             '<table class="d-raid d-fort"><thead><tr><th scope="col">Defence</th><th scope="col">What it did</th><th scope="col">Where it comes from</th>'
@@ -179,7 +179,7 @@ def document(d, P, S, key, B, Rd=None):
     if Rd and Rd.get("fort"): out.append(fort_doc(d, P, Rd["fort"]))
     if Rd: out.append(raids_doc(d, P, S, Rd))
     out.append(f'<p class="d-note">{e(d["package"]["note"])}</p>')
-    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in play/vendor/three-0.187.0/LICENSE). Type: IBM Plex, Instrument Serif and Source Serif 4, under the SIL Open Font License (assets/fonts/; FONTS.md there records the version and origin of every file). The 3D city is drawn from simple shapes made for this page; no logos are used. OWASP is a trademark of the OWASP Foundation, and MITRE ATT&amp;CK® is a registered trademark of The MITRE Corporation; both are named for reference only and do not endorse this site.</p>')
+    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in play/vendor/three-0.187.0/LICENSE). Type: IBM Plex, Instrument Serif and Source Serif 4, under the SIL Open Font License (assets/fonts/; FONTS.md there records the version and origin of every file). The 3D city is drawn from simple shapes made for this page; no logos are used. AWS is a trademark of Amazon.com, Inc.; Azure and Microsoft 365 are trademarks of Microsoft Corporation; GitHub is a trademark of GitHub, Inc.; OWASP is a trademark of the OWASP Foundation; and MITRE ATT&amp;CK® is a registered trademark of The MITRE Corporation. All are named as plain text, for reference only, and none endorses this site.</p>')
     return "\n".join(out)
 
 
@@ -238,7 +238,7 @@ def page(d, P, S, key, Rd):
   <div class="cap" id="cap" aria-live="polite"><p class="cap-k" id="capk">At night</p><p class="cap-t" id="capt">Someone is trying to break in.</p><p class="cap-s" id="caps">Watch each layer of the defence stop him.</p><p class="cap-m" id="capm" hidden></p><p class="cap-snd" id="capsnd"></p></div>
   <div class="bar">
     <button type="button" class="chip" id="places-b" aria-haspopup="dialog" aria-controls="places">Places</button>
-    <button type="button" class="chip" id="tour-b">Tour</button>
+    <button type="button" class="chip" id="tour-b">Tour · 60 s</button>
     <button type="button" class="chip" id="raid-b">Break in</button>
     <button type="button" class="chip" id="contact-b">Contact</button>
     <button type="button" class="chip" id="sound-b" aria-pressed="false">Sound off</button>

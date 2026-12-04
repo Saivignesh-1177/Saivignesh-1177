@@ -18,12 +18,12 @@ export const SPOTS = {
   keep: [-8.0, 2.2], barbican: [0, 30.0], horse: [-5.6, 36.0], seals: [-2.5, 25.5], search: [2.6, 18.5], muster: [-3.1, 14.5],
   inspector: [18.6, 1.4], well: [11.4, 16.0], stepwell: [-18.0, 8.6], granary: [-16.6, 11.4], geese: [Math.sin(147 * D) * 13.95, Math.cos(147 * D) * 13.95],
   walls: [Math.sin(-125 * D) * 20.7, Math.cos(-125 * D) * 20.7],
-  sally: [Math.sin(-90 * D) * 23.4, Math.cos(-90 * D) * 23.4], rotation: [Math.sin(-160 * D) * 25.2, Math.cos(-160 * D) * 25.2], keys: [16.6, 24.2],
+  sally: [Math.sin(-103 * D) * 23.4, Math.cos(-103 * D) * 23.4], rotation: [Math.sin(-160 * D) * 25.2, Math.cos(-160 * D) * 25.2], keys: [16.6, 24.2],
   beacons: [[-33, -15], [-52, -29], [-74, -44], [-100, -60], [-130, -78]],
 };
 // ground the houses must leave clear: [x, z, radius]
 export const KEEP_OUT = [[-8.0, 2.2, 2.4], [0, 30.0, 4.5], [-2.5, 25.5, 1.3], [2.6, 18.5, 3.6], [-3.1, 14.5, 1.0], [18.6, 1.4, 1.4], [11.4, 16.0, 1.4],
-  [-18.0, 8.6, 2.2], [-16.6, 11.4, 1.6], [SPOTS.walls[0], SPOTS.walls[1], 1.6]];
+  [-18.0, 8.6, 2.2], [-16.6, 11.4, 1.6], [-15.6, 9.4, 2.6], [SPOTS.walls[0], SPOTS.walls[1], 1.6]];
 
 let GLOW_A = null, GLOW_B = null, OUTLINE = null;
 const glowMat = (strong) => (strong ? (GLOW_A ||= new MeshBasicMaterial({ map: T.glow, color: 0xFFB45A, transparent: true, opacity: 0.6, blending: AdditiveBlending, depthWrite: false, toneMapped: false }))
@@ -66,7 +66,7 @@ const B = {
     g.add(at(cyl(0.04, 0.04, 2.2, M.iron, 5), 0, h + 1.3, 0));
     const ban = new Mesh(new PlaneGeometry(1.0, 1.5), mat(0xffffff, 0.9, 0, { map: emblem(KEY, "#7A1F1F"), side: DoubleSide })); ban.position.set(0, h - 1.2, w / 2 + 0.03); g.add(ban);
     lantern(g, -0.75, 2.3, w / 2 + 0.2); lantern(g, 0.75, 2.3, w / 2 + 0.2, false);
-    const p = plate("The keep", "key vault · one secret, one reader", 2.4); p.position.set(0, 0.85, w / 2 + 0.36); g.add(p);
+    const p = plate("The keep", "key vault · one identity, one secret", 2.4); p.position.set(0, 0.85, w / 2 + 0.36); g.add(p);
     return [[1.1, w / 2 + 0.9, 0]];
   },
   barbican(g) {   // an outwork in front of the gate: two drum towers, an arch over the road, and walls back to the gatehouse
@@ -112,7 +112,7 @@ const B = {
       x.fillStyle = "#E9A58F"; x.font = `600 44px ${FONT.sans}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("ONE", 128, 104); x.fillText("JOURNEY", 128, 152); });
     const seal = new Mesh(new CircleGeometry(0.5, 28), mat(0xffffff, 0.5, 0.1, { map: sealTex, side: DoubleSide })); seal.position.set(0.65, 2.15, -0.14); g.add(seal);
     lantern(g, -0.7, 1.7, 0.1, false);
-    const p = plate("Seals at the gate", "a signed pass, good for one trip", 1.9); p.position.set(0, 0.55, 0.42); g.add(p);
+    const p = plate("Seals at the gate", "a signed pass, short-lived", 1.9); p.position.set(0, 0.55, 0.42); g.add(p);
     return [[-0.9, 0.9, 0]];
   },
   search(g) {   // the searchers' table inside the gate: an opened crate and a balance
@@ -192,15 +192,16 @@ const B = {
   },
   walls(g) {   // the wall under survey: scaffold, ladder, a fresh patch of stone and the surveyor's lantern
     const pipe = mat(0x8a7350, 0.8);
-    g.add(at(box(1.6, 1.2, 0.12, mat(0xb8ad97, 0.9, 0, { map: T.stone })), 0, 2.2, -0.2));
-    for (const sx of [-1, 1]) for (const sz of [0, 0.7]) g.add(at(cyl(0.04, 0.04, 4.0, pipe, 5), sx * 1.0, 2.0, sz));
-    for (const y of [1.3, 2.7]) { g.add(at(box(2.2, 0.06, 0.8, M.deck), 0, y, 0.35)); g.add(at(box(2.1, 0.05, 0.05, pipe), 0, y + 0.6, 0.72)); }
+    g.add(at(box(1.6, 1.2, 0.12, mat(0xd8cdb4, 0.9, 0, { map: T.stone })), 0, 2.2, -0.2));
+    const list = canvasTex(256, 192, (x) => { x.fillStyle = "#EDE2C6"; x.fillRect(0, 0, 256, 192); x.fillStyle = "#2A2520"; x.font = `600 24px ${FONT.sans}`; x.textAlign = "center"; x.fillText("DEFECTS", 128, 28);
+      for (let i = 0; i < 5; i++) { x.fillStyle = "#6a6050"; x.fillRect(30, 50 + i * 26, 150, 4); x.strokeStyle = i < 3 ? "#2C5F4A" : "#8a7d62"; x.lineWidth = 4; x.beginPath(); if (i < 3) { x.moveTo(200, 50 + i * 26); x.lineTo(208, 58 + i * 26); x.lineTo(224, 42 + i * 26); } else x.rect(200, 40 + i * 26, 18, 18); x.stroke(); } });
+    g.add(at(box(0.1, 1.5, 0.1, M.woodDark), -1.3, 0.75, 0.6)); g.add(at(new Mesh(new PlaneGeometry(1.0, 0.75), mat(0xffffff, 0.9, 0, { map: list })), -1.3, 1.6, 0.66));
     const lad = new Group(); lad.position.set(1.3, 0, 0.9); lad.rotation.z = 0.15; g.add(lad);
     for (const sx of [-1, 1]) lad.add(at(box(0.05, 3.0, 0.05, pipe), sx * 0.2, 1.5, 0));
     for (let k = 0; k < 7; k++) lad.add(at(box(0.4, 0.04, 0.04, pipe), 0, 0.3 + k * 0.42, 0));
     g.add(at(cyl(0.16, 0.13, 0.25, M.woodDark, 10), -0.5, 1.46, 0.4));
     lantern(g, -0.8, 3.1, 0.5, false);
-    const p = plate("Surveying the walls", "weaknesses found and mended", 2.0); p.position.set(0, 0.6, 0.9); g.add(p);
+    const p = plate("Surveying the walls", "weaknesses found, tracked to closure", 2.0); p.position.set(0, 0.6, 0.9); g.add(p);
     return [[-1.4, 1.0, 0]];
   },
 };
@@ -230,7 +231,7 @@ function rings(root) {
 function beacons(root, live) {
   const g = new Group(); root.add(g);
   const hill = mat(0xffffff, 1, 0, { map: T.grass.clone() }); hill.map.repeat.set(4, 4); hill.map.needsUpdate = true;
-  const fires = [];
+  const fires = [], flame = new MeshBasicMaterial({ map: T.glow, color: 0xFF9A3C, transparent: true, opacity: 0.9, blending: AdditiveBlending, depthWrite: false, toneMapped: false, fog: false, side: DoubleSide }), coreM = new MeshBasicMaterial({ color: 0xFFD58A, toneMapped: false });
   SPOTS.beacons.forEach(([x, z], k) => {
     const s = 1 + k * 0.35, b = new Group(); at(b, x, 0, z); g.add(b);
     const h = new Mesh(new SphereGeometry(6 * s, 20, 10, 0, TAU, 0, Math.PI / 2), hill); h.scale.y = 0.42; b.add(h);
@@ -238,12 +239,12 @@ function beacons(root, live) {
     b.add(at(cyl(0.9 * s, 1.15 * s, 4.2 * s, M.stone, 10), 0, y0 + 2.1 * s, 0));
     b.add(at(cyl(0.75 * s, 0.4 * s, 0.6 * s, M.iron, 10), 0, y0 + 4.5 * s, 0));
     const f = new Group(); f.position.set(0, y0 + 5.0 * s, 0); b.add(f); f.userData.live = true;
-    for (let q = 0; q < 2; q++) { const fl = new Mesh(new PlaneGeometry(2.6 * s, 3.4 * s), new MeshBasicMaterial({ map: T.glow, color: 0xFF9A3C, transparent: true, opacity: 0.9, blending: AdditiveBlending, depthWrite: false, toneMapped: false, fog: false, side: DoubleSide }));
+    for (let q = 0; q < 2; q++) { const fl = new Mesh(new PlaneGeometry(2.6 * s, 3.4 * s), flame);
       fl.rotation.y = q * Math.PI / 2; f.add(fl); }
-    const core = new Mesh(new ConeGeometry(0.4 * s, 1.0 * s, 8), new MeshBasicMaterial({ color: 0xFFD58A, toneMapped: false })); core.position.y = 0.1 * s; f.add(core);
+    const core = new Mesh(new ConeGeometry(0.4 * s, 1.0 * s, 8), coreM); core.position.y = 0.1 * s; f.add(core);
     fires.push({ f, k, s });
   });
-  shadow(g, false, true);
+  shadow(g, false, true); mergeStatic(g);
   live.push((t) => { for (const { f, k, s } of fires) { const q = 0.85 + Math.sin(t * 7 + k * 2) * 0.08 + Math.sin(t * 13 + k) * 0.05; f.scale.set(q, q * (1 + Math.sin(t * 9 + k) * 0.06), q); } });
   g.userData.place = "def:beacons";
   return { g, fires };

@@ -185,3 +185,5 @@ body.raiding .bar .chip:not(.skip) { opacity: .45; }
 .def-here { margin: 0 0 10px; padding: 8px 10px; border-left: 3px solid var(--accent); background: #FFB5471a; font-size: 14px; }
 .def-here .chip { min-height: 36px; padding: 4px 12px; margin-right: 4px; }
 .nums.def th { width: 34%; }
+body.touring .cap-s { font: 500 15px/1.35 var(--sans); color: var(--paper); }
+body.touring .cap-m { font-size: 12px; opacity: .85; }

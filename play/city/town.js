@@ -9,7 +9,7 @@ import {
   ShaderMaterial, BackSide, MathUtils, LatheGeometry, Vector2,
 } from "../vendor/three-0.187.0/three.module.js";
 import { mat, sign, canvasTex, FONT } from "./kit.js";
-import { buildDistricts, keepOutOf } from "./districts.js";
+import { buildDistricts, keepOutOf, mergeStatic } from "./districts.js";
 import { buildFort, KEEP_OUT } from "./fort.js";
 
 export const R = { wall: 22, moatIn: 11, moatOut: 13.4, island: 10.6 };
@@ -544,7 +544,7 @@ export function buildTown(scene, P, data, DEF) {
   textures(); mats();
   const root = new Group(); scene.add(root);
   const S = sky(scene), G = ground(root);
-  wall(root);
+  const W = wall(root);
   const gate = gatehouse(root), br = bridges(root), fac = factory(root), bk = bank(root), tw = tower(root), ct = courthouse(root), idd = identityDistrict(root, P);
   const dist = buildDistricts(root, P, data, { bridges: br, bank: bk, identity: idd });
   const keepOut = [...keepOutOf(P), [0, R.wall, 6], [-7.6, 20.4, 2.4], [-4.6, 19.8, 2.2], [-2.4, 18.2, 2.0], [15.6, 6.2, 5.2], [5.2, -0.6, 4.6], [-17.2, -5.6, 5.5], [-3.8, -5.4, 4.8], [0, 0, 3.4], [-6.1, 17.3, 2.6], [6.1, 17.3, 2.6], [-9.9, 14.6, 2.3], ...(P.items.identity[3]?.a == null ? [[9.9, 14.6, 2.3]] : []), [0, 15, 2.2]];
@@ -559,6 +559,9 @@ export function buildTown(scene, P, data, DEF) {
   towerBanners(root);
   const puff = smoke(root, [...H.chim, { x: fac.g.position.x + 1.2, y: 9.3, z: fac.g.position.z - 2.0 }]);
   const flags = []; root.traverse((o) => { if (o.userData.flag) flags.push(o); });
+  // fewer draws: the still stonework of the wall, the gate and the four landmarks merges by material; what moves is kept apart
+  for (const o of [gate.port, fac.slats.parent, bk.vault, bk.path, tw.head, tw.bell, ...ct.doors, ct.book.parent, ...flags]) o.userData.live = true;
+  for (const g of [W, gate.g, fac.g, bk.g, tw.g, ct.g]) mergeStatic(g);
   const flagBase = flags.map((f) => Float32Array.from(f.geometry.attributes.position.array));
   // a fountain in the plaza
   const fount = new Group(); root.add(fount);
