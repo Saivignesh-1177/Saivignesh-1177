@@ -3,7 +3,7 @@
 // anywhere and keeps one note on this device (that the opening was seen, so it is not forced on a second visit).
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, FogExp2, HemisphereLight, DirectionalLight, SpotLight, Vector2, Vector3, Raycaster,
-  ACESFilmicToneMapping, PCFSoftShadowMap, SRGBColorSpace, MathUtils,
+  ACESFilmicToneMapping, PCFShadowMap, SRGBColorSpace, MathUtils,
 } from "../vendor/three-0.187.0/three.module.js";
 import { buildTown, R } from "./town.js";
 import { makeIntruder, makeGuard, makeClerk, makeWalker } from "./people.js";
@@ -27,8 +27,9 @@ function toDocument(why) {
   try { loopStop(); } catch {}
 }
 const CALM_WHY = "Your device asks for reduced motion, so this is the document version. It has every fact the city shows.";
-$("doclink").addEventListener("click", (e) => { e.preventDefault(); toDocument(); history.replaceState(null, "", "#doc"); $("doc").focus(); scrollTo(0, 0); });
-$("back-city").addEventListener("click", (e) => { e.preventDefault(); location.hash = ""; location.reload(); });
+$("doclink").addEventListener("click", (e) => { e.preventDefault(); toDocument(); history.pushState(null, "", "#doc"); $("doc").focus(); scrollTo(0, 0); });
+for (const a of document.querySelectorAll(".back-city")) a.addEventListener("click", (e) => { e.preventDefault(); history.replaceState(null, "", location.pathname + location.search); location.reload(); });
+addEventListener("popstate", () => { if (location.hash !== "#doc" && !body.classList.contains("city")) location.reload(); });
 if (location.hash === "#doc") toDocument();
 else if (CALM) toDocument(CALM_WHY);
 else boot().catch((err) => { console.error(err); toDocument("The 3D city could not start on this device, so here is the document. It has every fact the city shows."); });
@@ -45,7 +46,7 @@ async function boot() {
   const renderer = new WebGLRenderer({ canvas, antialias: !mobile || devicePixelRatio < 2, powerPreference: "high-performance" });
   const Qual = { ratio: Math.min(devicePixelRatio, mobile ? 1.6 : 2), shadows: true };
   renderer.setPixelRatio(Qual.ratio); renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); toDocument("The 3D view stopped on this device, so here is the document. It has every fact the city shows."); });
 
   const scene = new Scene(); scene.fog = new FogExp2(0x1a2740, 0.0085);
@@ -101,7 +102,7 @@ async function boot() {
     return night;
   }
   // the light moves the short way round the clock, so night eases into the visitor's hour
-  const shortWay = (from, to, dur) => { let d = to - from; if (d > 12) d -= 24; if (d < -12) d += 24; return { t: 0, from, to: from + d, dur }; };
+  const shortWay = (from, to, dur) => ({ t: 0, from, to: from + ((to - from) % 24 + 24) % 24, dur });
   const localHour = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   const clock = (hr) => { hr = ((hr % 24) + 24) % 24; const H = Math.floor(hr) % 24, m = Math.floor((hr % 1) * 60); return `${String(H).padStart(2, "0")}:${String(m).padStart(2, "0")}`; };
   light(3.23);
@@ -132,7 +133,7 @@ async function boot() {
 
   // ---------------------------------------------------------------- the places: districts, and the identity district's four buildings
   const L = Object.fromEntries(data.layers.map((l) => [l.id, l]));
-  const NAMES = { identity: "The gates", network: "Roads and bridges", workload: "The factories", data: "The bank vault", detection: "The watchtower", evidence: "The courthouse archive" };
+  const NAMES = { identity: "The gates", network: "Roads and bridges", workload: "The factories", data: "The bank vault", detection: "The watchtowers", evidence: "The courthouse archive" };
   const PLAIN = {
     identity: "Only people and programs that prove who they are get in, they get only what they need, and no password is left lying around.",
     "identity:0": "Checking, on a schedule, who can reach what, and cutting it back to only what each person needs.",
@@ -142,7 +143,7 @@ async function boot() {
   };
   const centre = { identity: new Vector3(0, 1.5, 19.5), network: new Vector3(0, 0.5, 12.3), workload: town.factory.g.position.clone().setY(2), data: town.bank.g.position.clone().setY(2), detection: town.tower.g.position.clone().setY(8), evidence: town.court.g.position.clone().setY(2) };
   const VIEW = {
-    identity: { target: new Vector3(0, 1.5, 18.3), theta: Math.PI, phi: 0.95, radius: 12.5 },
+    identity: { target: new Vector3(0, 2.4, 19.6), theta: 0.25, phi: 1.12, radius: 16 },
     network: { target: new Vector3(0, 0.5, 12.4), theta: 0.6, phi: 1.0, radius: 12 },
     workload: { target: centre.workload, theta: -0.55, phi: 1.1, radius: 14 },
     data: { target: centre.data, theta: -0.9, phi: 1.12, radius: 13 },
@@ -322,7 +323,7 @@ async function boot() {
       $("clock").textContent = Q.has("fps") ? $("clock").textContent : clock(3 + 14 / 60 + openT / 3600 * 6);
       if (openT >= opening.dur) endOpening(false);
     } else {
-      if (dawn) { dawn.t += dt; const k = E.inOut(Math.min(1, dawn.t / (dawn.dur || 5))); const hr = dawn.from + (dawn.to - dawn.from) * k; light(hr); if (!Q.has("fps")) $("clock").textContent = k < 1 ? `your time · ${clock(dawn.to)}` : `${clock(hr)} · your time`; if (k >= 1) dawn = null; }
+      if (dawn) { dawn.t += dt; const k = E.inOut(Math.min(1, dawn.t / (dawn.dur || 5))); const hr = dawn.from + (dawn.to - dawn.from) * k; light(hr); if (!Q.has("fps")) $("clock").textContent = k < 1 ? clock(hr) : `${clock(hr)} · your time`; if (k >= 1) dawn = null; }
       afterT = Math.min(opening.dur + 6, afterT + dt); opening.update(afterT, dt);
       if (cam.fly) {
         const f = cam.fly; f.t += dt; const k = E.inOut(Math.min(1, f.t / f.dur));

@@ -56,6 +56,7 @@ def page(d):
     name, role = d["subject"]["name"], d["focus"]["cloud-security"]["role"]
     desc = d["focus"]["cloud-security"]["summary"]
     url = SITE + "preview/city/"
+    first = desc.split(". ")[0].rstrip(".") + "."   # the summary's first sentence, word for word
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -100,7 +101,7 @@ def page(d):
     <button type="button" class="chip" id="replay-b" hidden>Replay the night</button>
     <button type="button" class="chip skip" id="skip-b">Skip</button>
   </div>
-  <p class="hint" id="hint" hidden>Tap a building, or open Places. Drag to look around, pinch to zoom.</p>
+  <p class="hint" id="hint" hidden><b>{e(first)}</b> Tap a building, or open Places. Drag to look around, pinch to zoom.</p>
 </div>
 <section class="panel" id="panel" hidden aria-labelledby="p-h" tabindex="-1">
   <button type="button" class="x" id="panel-x" aria-label="Close">Close</button>
@@ -113,8 +114,9 @@ def page(d):
   <button type="button" class="chip" id="places-x">Close</button>
 </section>
 <main class="doc" id="doc" tabindex="-1">
+<p class="d-back"><a href="#" class="back-city">Back to the city</a></p>
 {document(d)}
-<p class="d-back"><a href="#" id="back-city">Back to the city</a></p>
+<p class="d-back"><a href="#" class="back-city">Back to the city</a></p>
 </main>
 </body>
 </html>
