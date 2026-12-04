@@ -14,8 +14,9 @@ function limb(len, r, m) {
 }
 
 export function makeOperator(look) {
-  const L = Object.assign({ skin: 0xC98E66, coat: 0x2F4B6E, trousers: 0x23262B, cap: 0x1E2F45, band: 0xF4B400, hair: 0x3A2A1E, pitch: 170 }, look);
-  const g = new Group(), body = new Group(); g.add(body);
+  // look options beyond colour: tache, glasses, cap (false: bare head), bun, board (clipboard), tall/wide (body scale), idle style
+  const L = Object.assign({ skin: 0xC98E66, coat: 0x2F4B6E, trousers: 0x23262B, cap: 0x1E2F45, band: 0xF4B400, hair: 0x3A2A1E, pitch: 170, tache: true, glasses: false, hat: true, bun: false, board: true, tall: 1, wide: 1, idle: "steady" }, look);
+  const g = new Group(), body = new Group(); g.add(body); body.scale.set(L.wide, L.tall, L.wide);
   const mSkin = mat(L.skin, 0.8), mCoat = mat(L.coat, 0.75), mTrou = mat(L.trousers, 0.85), mCap = mat(L.cap, 0.6), mBand = mat(L.band, 0.4, 0.3), mHair = mat(L.hair, 0.9), mBoot = mat(0x141414, 0.6);
   const mWhite = mat(0xF4F1EA, 0.5), mBlack = mat(0x111111, 0.4), mBoard = mat(0x8B5A2B, 0.8), mPaper = mat(0xF7F0DC, 0.9), mBrass = mat(0xC99A45, 0.35, 0.8);
 
@@ -39,13 +40,13 @@ export function makeOperator(look) {
   // the clipboard lives in the left hand
   const board = new Group(); board.position.set(0, -0.36, 0.06); board.rotation.x = -0.4; elL.add(board);
   const bb = new Mesh(new BoxGeometry(0.22, 0.3, 0.015), mBoard), bp = new Mesh(new BoxGeometry(0.19, 0.25, 0.004), mPaper), bc = new Mesh(new BoxGeometry(0.08, 0.025, 0.02), mBrass);
-  bp.position.z = 0.01; bc.position.set(0, 0.14, 0.012); board.add(bb, bp, bc);
+  bp.position.z = 0.01; bc.position.set(0, 0.14, 0.012); board.add(bb, bp, bc); board.visible = L.board;
   // head: neck, face, nose, moustache, eyes with brows that can frown, and the peaked cap
   const neck = new Mesh(new CylinderGeometry(0.06, 0.07, 0.08, 10), mSkin); neck.position.y = 0.7; torso.add(neck);
   const head = new Group(); head.position.y = 0.86; torso.add(head);
   const face = new Mesh(new SphereGeometry(0.15, 18, 14), mSkin); face.scale.set(0.95, 1.08, 1); face.castShadow = true; head.add(face);
   const nose = new Mesh(new SphereGeometry(0.035, 10, 8), mSkin); nose.scale.set(1, 1, 1.4); nose.position.set(0, -0.005, 0.15); head.add(nose);
-  const tache = new Mesh(new CapsuleGeometry(0.022, 0.12, 4, 8), mHair); tache.rotation.z = Math.PI / 2; tache.position.set(0, -0.05, 0.14); head.add(tache);
+  const tache = new Mesh(new CapsuleGeometry(0.022, 0.12, 4, 8), mHair); tache.rotation.z = Math.PI / 2; tache.position.set(0, -0.05, 0.14); if (L.tache) head.add(tache);
   const eyes = [], brows = [];
   for (const s of [-1, 1]) {
     const w = new Mesh(new SphereGeometry(0.026, 10, 8), mWhite); w.position.set(0.055 * s, 0.035, 0.125); head.add(w);
@@ -53,7 +54,10 @@ export function makeOperator(look) {
     const br = new Mesh(new BoxGeometry(0.06, 0.014, 0.014), mHair); br.position.set(0.055 * s, 0.075, 0.135); head.add(br); brows.push(br);
   }
   const hair = new Mesh(new SphereGeometry(0.153, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2.2), mHair); hair.position.y = 0.01; hair.rotation.x = -0.25; head.add(hair);
-  const cap = new Group(); cap.position.y = 0.11; head.add(cap);
+  if (L.glasses) for (const s of [-1, 1]) { const rim = new Mesh(new TorusGeometry(0.036, 0.006, 6, 16), mBlack); rim.position.set(0.055 * s, 0.035, 0.15); head.add(rim); }
+  if (L.glasses) { const bridge = new Mesh(new BoxGeometry(0.04, 0.006, 0.006), mBlack); bridge.position.set(0, 0.04, 0.155); head.add(bridge); }
+  if (L.bun) { const b = new Mesh(new SphereGeometry(0.07, 12, 10), mHair); b.position.set(0, 0.08, -0.13); head.add(b); }
+  const cap = new Group(); cap.position.y = 0.11; head.add(cap); cap.visible = L.hat;
   const crown = new Mesh(new CylinderGeometry(0.165, 0.15, 0.09, 18), mCap), band = new Mesh(new CylinderGeometry(0.152, 0.152, 0.03, 18), mBand), peak = new Mesh(new CylinderGeometry(0.13, 0.13, 0.012, 18, 1, false, -Math.PI / 2.2, Math.PI / 1.1), mBlack);
   crown.position.y = 0.04; band.position.y = -0.005; peak.position.set(0, -0.02, 0.06); peak.rotation.x = 0.15; cap.add(crown, band, peak);
   const badge = new Mesh(new TorusGeometry(0.02, 0.007, 6, 12), mBrass); badge.position.set(0, 0.04, 0.165); cap.add(badge);
@@ -68,7 +72,15 @@ export function makeOperator(look) {
     st.t += dt; st.moodT += dt; const t = st.t, m = st.mood, k = st.moodT;
     // targets for this moment
     const P = JSON.parse(JSON.stringify(pose)); let bob = Math.sin(t * 2.1) * 0.006, frown = 0, hop = 0, lean = 0, nod = 0, turn = 0;
-    if (m === "watch") { P.elR = [-0.25 + Math.sin(t * 0.7) * 0.05, 0, 0]; if (Math.sin(t * 0.37) > 0.92) nod = 0.25; }
+    if (m === "watch") {
+      P.elR = [-0.25 + Math.sin(t * 0.7) * 0.05, 0, 0]; if (Math.sin(t * 0.37) > 0.92) nod = 0.25;
+      // each person idles in their own way
+      if (L.idle === "fidget") { P.elR = [-0.9 + Math.sin(t * 3.1) * 0.12, 0, 0]; P.shR = [-0.35, 0, -0.15]; turn = Math.sin(t * 0.9) * 0.08; }
+      if (L.idle === "slow") { bob *= 0.5; turn = Math.sin(t * 0.25) * 0.35; lean = 0.04; }
+      if (L.idle === "restless") { hop = Math.max(0, Math.sin(t * 1.6)) * 0.015; turn = Math.sin(t * 1.3) * 0.15; P.shL = [0.1 + Math.sin(t * 1.6) * 0.15, 0, 0.12]; }
+      if (L.idle === "stiff") { bob *= 0.3; P.shL = [0, 0, 0.05]; P.shR = [0, 0, -0.05]; P.elR = [-0.1, 0, 0]; P.elL = [-0.1, 0, 0]; }
+      if (L.idle === "quick") { P.elR = [-1.3 + Math.sin(t * 6) * 0.2, 0, 0]; P.elL = [-1.3 + Math.cos(t * 6) * 0.2, 0, 0]; P.shR = [-0.5, 0, -0.2]; P.shL = [-0.5, 0, 0.2]; }
+    }
     if (m === "catch") {   // a sharp stamp of the hand, a hop, then a satisfied tap on the clipboard
       if (k < 0.9) { P.shR = [-2.6, 0, -0.3]; P.elR = [-0.4, 0, 0]; hop = Math.max(0, Math.sin(k * Math.PI / 0.9)) * 0.12; }
       else { P.shR = [-0.9, 0, -0.4]; P.elR = [-1.4 + Math.sin(k * 18) * 0.15, 0, 0]; }
