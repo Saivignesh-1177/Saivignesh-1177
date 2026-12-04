@@ -135,7 +135,7 @@ def readme(d):
             "## Contact", "", f"[{who['contact']['email']}](mailto:{who['contact']['email']}) · {who['location']}", "",
             "---", "",
             f"<sub>{d['package']['note']} Generated from <code>profile.json</code> — the same source as the site and the artwork. "
-            "Typefaces: Instrument Serif and IBM Plex (SIL Open Font License), self-hosted. No trackers or third-party requests.</sub>", ""]
+            "Typefaces: Instrument Serif and IBM Plex (SIL Open Font License), self-hosted. The 3D previews use three.js 0.187.0 (MIT License), kept in <code>preview/vendor/</code> with its licence. No trackers or third-party requests.</sub>", ""]
     return "\n".join(out)
 
 
