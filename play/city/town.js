@@ -407,7 +407,7 @@ function smoke(root, sources) {
 }
 
 // ---------------------------------------------------------------- the four buildings of the identity district (the checkpoint district)
-function identityDistrict(root) {
+function identityDistrict(root, P) {
   const out = [];
   const shop = (x, z, ry, w, h, d, label, sub, body, roofM, id) => {
     const g = new Group(); at(g, x, 0, z, ry); root.add(g);
@@ -427,14 +427,17 @@ function identityDistrict(root) {
   const d403 = sign("403", { w: 0.5, h: 0.24, bg: "#FF4A3D", fg: "#16130F", px: 160, lit: true }); d403.position.set(0, 1.55, 0.05); decoy.add(d403);
   // delivery without a secret: the courier post, where carts pass on a short-lived token
   const c = shop(-9.9, 14.6, Math.PI / 2 + 0.35, 2.6, 3.0, 2.4, "GitHub OIDC", "no stored secret", M.brick, M.slate, "identity:2");
-  // the agents' checkpoint: every tool call stops at the barrier, and the chain-ledger records it
-  const dd = shop(9.9, 14.6, -Math.PI / 2 - 0.35, 2.6, 3.0, 2.4, "Agent checkpoint", "default deny", M.brick, M.roof, "identity:3");
-  const bar = new Group(); bar.position.set(-1.7, 0, 1.6); dd.add(bar);
-  bar.add(at(box(0.18, 1.0, 0.18, M.iron), 0, 0.5, 0));
-  const arm = new Group(); arm.position.set(0, 0.95, 0); bar.add(arm);
-  const stripes = canvasTex(128, 16, (x) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? "#F6EFDC" : "#FF4A3D"; x.fillRect(i * 16, 0, 16, 16); } });
-  const pole = new Mesh(new BoxGeometry(2.2, 0.1, 0.1), mat(0xffffff, 0.6, 0, { map: stripes })); pole.position.x = 1.1; arm.add(pole);
-  shadow(bar);
+  // the agents' checkpoint stands in the AI quarter (districts.js builds it from places.json); here only if it has no lot there
+  let arm = null;
+  if (P.items.identity[3]?.a == null) {
+    const dd = shop(9.9, 14.6, -Math.PI / 2 - 0.35, 2.6, 3.0, 2.4, "Agent checkpoint", "default deny", M.brick, M.roof, "identity:3");
+    const bar = new Group(); bar.position.set(-1.7, 0, 1.6); dd.add(bar);
+    bar.add(at(box(0.18, 1.0, 0.18, M.iron), 0, 0.5, 0));
+    arm = new Group(); arm.position.set(0, 0.95, 0); bar.add(arm);
+    const stripes = canvasTex(128, 16, (x) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? "#F6EFDC" : "#FF4A3D"; x.fillRect(i * 16, 0, 16, 16); } });
+    const pole = new Mesh(new BoxGeometry(2.2, 0.1, 0.1), mat(0xffffff, 0.6, 0, { map: stripes })); pole.position.x = 1.1; arm.add(pole);
+    shadow(bar);
+  }
   return { buildings: out, decoy, arm };
 }
 
@@ -444,9 +447,9 @@ export function buildTown(scene, P, data) {
   const root = new Group(); scene.add(root);
   const S = sky(scene), G = ground(root);
   wall(root);
-  const gate = gatehouse(root), br = bridges(root), fac = factory(root), bk = bank(root), tw = tower(root), ct = courthouse(root), idd = identityDistrict(root);
+  const gate = gatehouse(root), br = bridges(root), fac = factory(root), bk = bank(root), tw = tower(root), ct = courthouse(root), idd = identityDistrict(root, P);
   const dist = buildDistricts(root, P, data, { bridges: br, bank: bk, identity: idd });
-  const keepOut = [...keepOutOf(P), [0, R.wall, 6], [-7.6, 20.4, 2.4], [-4.6, 19.8, 2.2], [-2.4, 18.2, 2.0], [15.6, 6.2, 5.2], [5.2, -0.6, 4.6], [-17.2, -5.6, 5.5], [-3.8, -5.4, 4.8], [0, 0, 3.4], [-6.1, 17.3, 2.6], [6.1, 17.3, 2.6], [-9.9, 14.6, 2.3], [9.9, 14.6, 2.3], [0, 15, 2.2]];
+  const keepOut = [...keepOutOf(P), [0, R.wall, 6], [-7.6, 20.4, 2.4], [-4.6, 19.8, 2.2], [-2.4, 18.2, 2.0], [15.6, 6.2, 5.2], [5.2, -0.6, 4.6], [-17.2, -5.6, 5.5], [-3.8, -5.4, 4.8], [0, 0, 3.4], [-6.1, 17.3, 2.6], [6.1, 17.3, 2.6], [-9.9, 14.6, 2.3], ...(P.items.identity[3]?.a == null ? [[9.9, 14.6, 2.3]] : []), [0, 15, 2.2]];
   for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) keepOut.push([Math.sin(a) * 15.6, Math.cos(a) * 15.6, 2.2]);
   const H = houses(root, keepOut);
   trees(root, keepOut);

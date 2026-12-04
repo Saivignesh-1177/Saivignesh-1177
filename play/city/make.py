@@ -47,7 +47,60 @@ def counted(d, P, i):
     return n, f'<p class="d-count" data-stat="{i}"><b>{e(s["figure"])}</b> {e(s["label"])}. In the city you can count {n} of them.</p>'
 
 
-def document(d, P, S, key, B):
+MARKS = {"recorded": "the lab's recorded evidence", "real rule": "the tool's own rule, run on an input from the repo's own tests", "model": "modelled, not measured"}
+
+
+def work_of(d, ref):
+    """The statement a place or a step stands for: layer:index in profile.json."""
+    lid, i = ref.split(":")
+    return next(l for l in d["layers"] if l["id"] == lid)["work"][int(i)]
+
+
+def place_name(P, ref):
+    lid, i = ref.split(":")
+    return P["items"][lid][int(i)]["label"]
+
+
+def raid_row(d, P, L, r, i, s):
+    ev = f'<br><a href="{e(s["evidence"]["url"])}">{e(s["evidence"]["text"])}</a>' if s.get("evidence") else ""
+    finding = f' · {e(s["finding"])}' if s.get("finding") else ""
+    return (f'<tr data-step="{e(r["id"])}:{i}"><th scope="row">{i + 1} · {e(L[s["layer"]]["title"])}</th><td data-l="Where">{e(place_name(P, s["ref"]))}</td>'
+            f'<td data-l="Switched on">{e(s["on"])}</td><td data-l="Switched off">{e(s["off"])}</td><td data-l="Mark">{e(s["mark"])}{finding}{ev}</td><td data-l="Statement">{src(d, work_of(d, s["ref"])["src"])}</td></tr>')
+
+
+def repairs_doc(S):
+    rep = S["repairs"]
+    gaps = sum(x["gaps"] for x in rep["open"])
+    line = lambda x, state: f'<li>{e(x["repo"])}: {x["gaps"]} gap{"s" if x["gaps"] > 1 else ""}, {state}</li>'
+    return (f'<h3 id="d-repairs">Defend: the repairs</h3><p>I attack my own tools too. So far {gaps} gaps have been found in {len(rep["open"])} of them, '
+            'and each has a fix with its own test, waiting for review. Each gap is described here once its fix is accepted into the tool.</p><ul>'
+            + "".join(line(x, "fix waiting for review") for x in rep["open"]) + "".join(line(x, "fixed") for x in rep["merged"]) + "</ul>")
+
+
+def raids_doc(d, P, S, Rd):
+    """The break-ins, the repairs and the quarters, as plain text and tables: everything the switchboard shows."""
+    L = {l["id"]: l for l in d["layers"]}
+    out = ['<section id="d-raids" aria-labelledby="h-raids"><h2 id="h-raids">Try a break-in <small>· Attack and defend · the switchboard</small></h2>'
+           f'<p class="d-honest">{e(Rd["honesty"])}</p>'
+           f'<p>In the city you choose one of {len(Rd["raids"])} attacks and set one switch for each layer: {e(", ".join(L[l]["title"] for l in Rd["switches"]))}. '
+           'With every switch on, each attack is stopped early. Detection and Evidence do not block: they raise the alarm and keep the proof. Switch a layer off and the intruder gets further; if nothing on the route stops him, the city shows what would have been lost.</p>'
+           "<p>Marks: " + " · ".join(f"<b>{e(k)}</b>, {e(v)}" for k, v in MARKS.items()) + ". A mark describes the step with its layer switched on; with the layer switched off, the outcome is always modelled.</p>"]
+    for r in Rd["raids"]:
+        rows = "".join(raid_row(d, P, L, r, i, s) for i, s in enumerate(r["steps"]))
+        losses = "".join(f'<li>Even when this step holds: {e(s["loss"])}</li>' for s in r["steps"] if s.get("loss"))
+        out.append(f'<h3 id="raid-{e(r["id"])}">{e(r["title"])}</h3><p>{e(r["plain"])}</p>'
+                   '<table class="d-raid"><thead><tr><th scope="col">Step and layer</th><th scope="col">Where</th><th scope="col">Switched on</th><th scope="col">Switched off</th>'
+                   f'<th scope="col">Mark and evidence</th><th scope="col">Statement</th></tr></thead><tbody>{rows}</tbody></table>'
+                   f'<ul><li>If nothing on the route stops him: {e(r["prize"])}</li>{losses}</ul>')
+    out.append(repairs_doc(S) + "</section>")
+    for q in P.get("quarters", []):
+        items = "".join(f'<li data-ref="{e(ref)}"><b>{e(place_name(P, ref))}</b> ({e(L[ref.split(":")[0]]["title"])} layer): {e(work_of(d, ref)["text"])} {src(d, work_of(d, ref)["src"])}</li>' for ref in q["places"])
+        out.append(f'<section id="d-quarter-{e(q["id"])}" aria-labelledby="h-quarter-{e(q["id"])}"><h2 id="h-quarter-{e(q["id"])}">{e(q["label"])} <small>· {e(q["sub"])}</small></h2>'
+                   f'<p>{e(q["plain"])}</p><ul>{items}</ul></section>')
+    return "\n".join(out)
+
+
+def document(d, P, S, key, B, Rd=None):
     sub, out = d["subject"], []
     cs = d["focus"][key]
     lead = set(cs["lead"]) if cs["path"] else set()
@@ -104,12 +157,13 @@ def document(d, P, S, key, B):
     out.append(f'<section id="d-news" aria-labelledby="h-news"><h2 id="h-news">Field notes <small>· News stand</small></h2><p><a href="{B}journal/">Read the field notes</a></p>'
                f'<p><a href="{B}breach/">Try to breach the lab: play the attacker against recorded evidence</a></p>'
                f'<p><a href="{B}play/hall/">The factory hall: defend the line</a> · <a href="{B}play/">Try to beat my machines</a></p></section>')
+    if Rd: out.append(raids_doc(d, P, S, Rd))
     out.append(f'<p class="d-note">{e(d["package"]["note"])}</p>')
-    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in play/vendor/three-0.187.0/LICENSE). Type: IBM Plex and Instrument Serif, under the SIL Open Font License (assets/fonts/; FONTS.md there records the version and origin of every file). The 3D city is drawn from simple shapes made for this page; no logos are used.</p>')
+    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in play/vendor/three-0.187.0/LICENSE). Type: IBM Plex, Instrument Serif and Source Serif 4, under the SIL Open Font License (assets/fonts/; FONTS.md there records the version and origin of every file). The 3D city is drawn from simple shapes made for this page; no logos are used. OWASP is a trademark of the OWASP Foundation, and MITRE ATT&amp;CK® is a registered trademark of The MITRE Corporation; both are named for reference only and do not endorse this site.</p>')
     return "\n".join(out)
 
 
-def page(d, P, S, key):
+def page(d, P, S, key, Rd):
     f = d["focus"][key]
     name, role, desc = d["subject"]["name"], f["role"], f["summary"]
     B = "../" if f["path"] else ""   # role pages sit one folder down
@@ -146,6 +200,8 @@ def page(d, P, S, key):
 <link rel="modulepreload" href="{C}districts.js">
 <link rel="preload" href="{C}places.json" as="fetch" crossorigin>
 <link rel="preload" href="{C}showme.json" as="fetch" crossorigin>
+<link rel="preload" href="{C}raids.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="{C}raid.js">
 <script type="module" src="{C}city.js"></script>
 <script nomodule src="{C}nomodule.js"></script>
 <script defer src="{C}early.js"></script>
@@ -157,9 +213,10 @@ def page(d, P, S, key):
 <div class="hud" id="hud">
   <div class="tl"><p class="who"><span>{e(name)}</span><span>{e(role)}</span><span class="what{' long' if len(what) > 110 else ''}">{e(what)}</span></p>
   <p class="clock" id="clock" aria-hidden="true">03:14</p></div>
-  <div class="cap" id="cap" aria-live="polite"><p class="cap-k" id="capk">At night</p><p class="cap-t" id="capt">Someone is trying to break in.</p><p class="cap-s" id="caps">Watch each layer of the defence stop him.</p><p class="cap-snd" id="capsnd"></p></div>
+  <div class="cap" id="cap" aria-live="polite"><p class="cap-k" id="capk">At night</p><p class="cap-t" id="capt">Someone is trying to break in.</p><p class="cap-s" id="caps">Watch each layer of the defence stop him.</p><p class="cap-m" id="capm" hidden></p><p class="cap-snd" id="capsnd"></p></div>
   <div class="bar">
     <button type="button" class="chip" id="places-b" aria-haspopup="dialog" aria-controls="places">Places</button>
+    <button type="button" class="chip raid" id="raid-b">Break in</button>
     <button type="button" class="chip" id="contact-b">Contact</button>
     <button type="button" class="chip" id="sound-b" aria-pressed="false">Sound off</button>
     <button type="button" class="chip" id="replay-b" hidden>Replay the night</button>
@@ -179,7 +236,7 @@ def page(d, P, S, key):
 </section>
 <main class="doc" id="doc" tabindex="-1">
 <p class="d-back"><a href="#" class="back-city">Back to the city</a></p>
-{document(d, P, S, key, B)}
+{document(d, P, S, key, B, Rd)}
 <p class="d-back"><a href="#" class="back-city">Back to the city</a></p>
 </main>
 </body>
@@ -187,7 +244,7 @@ def page(d, P, S, key):
 """
 
 
-def coverage(d, P, S, text):
+def coverage(d, P, S, text, Rd):
     """Every fact in profile.json has a place a visitor reaches within two taps (Places, then the place), every counted
     thing matches its figure, and everything the city shows is also in the document. Returns (facts checked, errors)."""
     err, n = [], 0
@@ -243,4 +300,38 @@ def coverage(d, P, S, text):
     for x in S["numbers"] + S["tests"]:
         n += 1
         if (x.get("link") or x.get("url")) not in doc: err.append(f"number not in the document: {x.get('what') or x.get('src')}")
+    # the break-ins: five attacks; each step is covered by a statement in its own layer, carries a known mark, and a
+    # recorded step or a real rule links its source; every sentence the city shows is in the document
+    layers = {l["id"]: l for l in d["layers"]}
+    if len(Rd["raids"]) != 5: err.append(f"{len(Rd['raids'])} break-ins, not 5")
+    if sorted(Rd["switches"]) != sorted(layers): err.append("the switchboard does not have one switch per layer")
+    for t in [Rd["honesty"]]: n += 1; err += [] if indoc(t) else ["the model line is not in the document"]
+    for r in Rd["raids"]:
+        for t in (r["title"], r["plain"], r["prize"]):
+            n += 1
+            if not indoc(t): err.append(f"break-in {r['id']}: not in the document: {t[:40]}")
+        for i, s in enumerate(r["steps"]):
+            n += 1; where_ = f"break-in {r['id']} step {i + 1}"
+            lid, k = s["ref"].split(":")
+            if lid != s["layer"]: err.append(f"{where_}: its statement {s['ref']} is not in the {s['layer']} layer")
+            if lid not in layers or int(k) >= len(layers[lid]["work"]): err.append(f"{where_}: no statement {s['ref']}"); continue
+            if s["mark"] not in MARKS: err.append(f"{where_}: unknown mark {s['mark']}")
+            if s["mark"] in ("recorded", "real rule") and not (s.get("evidence") or {}).get("url"): err.append(f"{where_}: a {s['mark']} step needs its source")
+            if s["mark"] == "real rule" and not s.get("rule"): err.append(f"{where_}: a real rule step needs its rule")
+            if s["mark"] == "recorded" and layers[lid]["work"][int(k)]["src"] != "E-AZ": err.append(f"{where_}: recorded evidence comes from the lab, but its statement cites {layers[lid]['work'][int(k)]['src']}")
+            if s["effect"] not in ("stop", "see", "record"): err.append(f"{where_}: unknown effect {s['effect']}")
+            for t in (s["on"], s["off"], s.get("loss"), (s.get("evidence") or {}).get("text")):
+                if t and not indoc(t): err.append(f"{where_}: not in the document: {t[:40]}")
+            if s.get("evidence") and s["evidence"]["url"] not in doc: err.append(f"{where_}: its evidence link is not in the document")
+        if not any(s["effect"] == "stop" for s in r["steps"]): err.append(f"break-in {r['id']}: nothing on the route can stop it")
+    # the repairs: counts only, until a fix is merged
+    rep = S["repairs"]; n += 1
+    if f'So far {sum(x["gaps"] for x in rep["open"])} gaps' not in doc: err.append("the repair count is not in the document")
+    # the quarters: their places exist, and the AI quarter holds exactly the three AI tools
+    for q in P.get("quarters", []):
+        n += 1
+        for ref in q["places"]:
+            lid, k = ref.split(":")
+            if f'data-ref="{ref}"' not in doc: err.append(f"quarter {q['id']}: {ref} is not in the document")
+        if q["id"] == "ai" and sorted(work_of(d, ref)["src"] for ref in q["places"]) != ["E-AG", "E-MS", "E-PI"]: err.append("the AI quarter must hold the guardrail, the scanner and the firewall")
     return n, err

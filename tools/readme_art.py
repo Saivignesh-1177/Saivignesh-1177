@@ -135,7 +135,7 @@ def readme(d):
             "## Contact", "", f"[{who['contact']['email']}](mailto:{who['contact']['email']}) · {who['location']}", "",
             "---", "",
             f"<sub>{d['package']['note']} Generated from <code>profile.json</code> — the same source as the site and the artwork. "
-            "Typefaces: Instrument Serif and IBM Plex (SIL Open Font License), self-hosted; <code>assets/fonts/FONTS.md</code> records the version and origin of every font file. The 3D city uses three.js 0.187.0 (MIT License), kept in <code>play/vendor/</code> with its licence. No trackers or third-party requests.</sub>", ""]
+            "Typefaces: Instrument Serif, Source Serif 4 and IBM Plex (SIL Open Font License), self-hosted; <code>assets/fonts/FONTS.md</code> records the version and origin of every font file. The 3D city uses three.js 0.187.0 (MIT License), kept in <code>play/vendor/</code> with its licence. No trackers or third-party requests. OWASP is a trademark of the OWASP Foundation, and MITRE ATT&amp;CK® is a registered trademark of The MITRE Corporation; both are named for reference only and do not endorse this site.</sub>", ""]
     return "\n".join(out)
 
 

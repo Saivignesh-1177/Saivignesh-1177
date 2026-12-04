@@ -10,6 +10,7 @@ import { buildTown, R } from "./town.js";
 import { makeIntruder, makeGuard, makeClerk, makeWalker } from "./people.js";
 import { buildOpening, E } from "./director.js";
 import { A, start as audioStart, setOn, fx, mix, crickets } from "./snd.js";
+import { buildRaids } from "./raid.js";
 
 const Q = new URLSearchParams(location.search);
 const CAPTURE = Q.has("capture");
@@ -43,7 +44,7 @@ async function boot() {
   const probe = document.createElement("canvas").getContext("webgl2");
   if (!probe) throw new Error("no webgl2");
   const HERE = (u) => new URL(u, import.meta.url).href;   // files sit beside this module, whatever page loads it
-  const [data, P, SHOW] = await Promise.all(["../profile.json", "places.json", "showme.json"].map((u) => fetch(new URL(u, import.meta.url)).then((r) => r.json())));
+  const [data, P, SHOW, RAIDS] = await Promise.all(["../profile.json", "places.json", "showme.json", "raids.json"].map((u) => fetch(new URL(u, import.meta.url)).then((r) => r.json())));
   const mobile = matchMedia("(pointer: coarse)").matches || innerWidth < 700;
   const renderer = new WebGLRenderer({ canvas, antialias: !mobile || devicePixelRatio < 2, powerPreference: "high-performance" });
   const Qual = { ratio: Math.min(devicePixelRatio, mobile ? 1.6 : 2), shadows: true };
@@ -61,7 +62,7 @@ async function boot() {
   const town = buildTown(scene, P, data);
   scene.updateMatrixWorld(true);
   // ---------------------------------------------------------------- the people
-  const intruder = makeIntruder(); scene.add(intruder.g);
+  const intruder = makeIntruder(); scene.add(intruder.g); intruder.g.name = "intruder";
   // a soft moonlit key light that keeps him readable against the dark (only during the opening)
   const key = new SpotLight(0xcfe0ff, 0, 16, 0.42, 1, 1.4); key.castShadow = false; scene.add(key, key.target);
   const guard = makeGuard(); scene.add(guard.g);
@@ -71,6 +72,8 @@ async function boot() {
   const walkers = [0x4a5d4a, 0x6a4a5a, 0x4a5a6e].map((c, i) => { const w = makeWalker(c); scene.add(w.g); w.lap = { r: [14.3, 9.4, 14.0][i], v: [0.07, -0.09, -0.06][i], a0: [0.4, 2.2, 4.1][i] }; return w; });
   const cast = { intruder, guard, clerk, walkers };
   const opening = buildOpening(town, cast, data.layers, data.sources);
+  const raids = buildRaids({ scene, town, intruder, OUT: town.dist.out, P, data, RAIDS });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => raids.warm(), { timeout: 4000 }); h.raidShots = raids.shots;   // each step's camera, worked out while nobody is waiting
 
   // ---------------------------------------------------------------- light: the night of the opening, then the visitor's own hour
   const KEYS = [
@@ -164,6 +167,7 @@ async function boot() {
     beams.raycast = () => {}; beams.castShadow = beams.receiveShadow = false; scene.add(beams);
   }
   const centre = { identity: new Vector3(0, 1.5, 19.5), network: new Vector3(0, 0.5, 12.3), workload: town.factory.g.position.clone().setY(2), data: town.bank.g.position.clone().setY(2), detection: town.tower.g.position.clone().setY(8), evidence: town.court.g.position.clone().setY(2) };
+  const narrowScreen = () => innerWidth < innerHeight * 0.8;
   const VIEW = {
     identity: { target: new Vector3(0, 2.4, 19.6), theta: 0.25, phi: 1.12, radius: 16 },
     network: { target: new Vector3(0, 0.5, 12.4), theta: 0.6, phi: 1.0, radius: 12 },
@@ -188,6 +192,10 @@ async function boot() {
   { const tp = town.tower.g.position; VIEW.detection = { target: new Vector3(tp.x, 5, tp.z), theta: Math.atan2(-tp.x, -tp.z), phi: 1.08, radius: 22 }; }
   if (innerWidth < innerHeight * 0.8) for (const d of ["workload", "data", "detection", "evidence"]) VIEW[d].radius *= 1.5;   // a narrow screen steps back
   VIEW["civic:clouds"] = { target: new Vector3(0, 9.6, -20.5), theta: 0, phi: 1.32, radius: innerWidth < innerHeight * 0.8 ? 16 : 12 };   // the banners on the north tower, seen from inside the town
+  for (const q of P.quarters || []) {
+    const c = new Vector3(); for (const id of q.places) c.add(new Box3().setFromObject(OUT[id]).getCenter(new Vector3())); c.divideScalar(q.places.length).setY(1.6);
+    VIEW["quarter:" + q.id] = { target: c, theta: Math.atan2(-c.x, -c.z), phi: 1.0, radius: (narrowScreen() ? 19 : 13) };
+  }
   VIEW["data:0"] = { target: town.bank.g.localToWorld(new Vector3(0, 2, 1.8)), theta: VIEW.data.theta, phi: 1.12, radius: 10 };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const src = (id) => { const s = data.sources[id]; return s.url && s.released !== false ? `<a class="tag" href="${s.url}" rel="noopener">${esc(s.label)}</a>` : `<span class="tag">${esc(s.label)}</span>`; };
@@ -205,6 +213,9 @@ async function boot() {
 
   function panelFor(id) {
     const [d, sub] = id.split(":");
+    if (id === "raids") return raidsPanel();
+    if (id === "raid:result") return resultPanel(lastResult);
+    if (d === "quarter") return quarterPanel(sub);
     if (d === "civic") return civicPanel(sub);
     if (d === "open") { const o = data.poam[P.open[+sub].poam];
       return { k: "Under scaffolding · not finished", h: o.id, html: `<p class="stmt">${esc(o.item)}</p><p class="soon">This is an open item: it is listed in the profile as not finished, and is shown here as not finished.</p><p>${where(o.src)} ${src(o.src)}</p><p><button type="button" class="go" data-go="civic:open">All the open items</button></p>` }; }
@@ -224,6 +235,53 @@ async function boot() {
     return { k: `District ${n} of 6 · ${lay.title} · ${lay.question}`, h: NAMES[d],
       html: `<p class="stmt">${esc(lay.statement)}</p><p class="plain">${esc(PLAIN[d])}</p><p>${esc(lay.scene)} ${where(lay.scene_src)} ${src(lay.scene_src)}</p><ul class="items">${items}</ul><p class="tools">${esc(lay.tools.join(" · "))}</p>${extra}` };
   }
+  // ---------------------------------------------------------------- red team, blue team: the switchboard, the five break-ins, the repairs
+  const sw = Object.fromEntries(RAIDS.switches.map((l) => [l, true]));
+  let raidPick = RAIDS.raids[0].id, lastResult = null;
+  const placeName = (ref) => { const [d, i] = ref.split(":"); return label(d, +i); };
+  const MARK = { recorded: "recorded", "real rule": "real rule", model: "model" };
+  const markTag = (m) => `<span class="mark m-${m.replace(" ", "-")}">${MARK[m]}</span>`;
+  function raidsPanel() {
+    raids.prefer(raidPick);
+    const raid = RAIDS.raids.find((r) => r.id === raidPick), route = new Set(raid.steps.map((s) => s.layer));
+    return { k: "Attack and defend", h: "Try a break-in", html:
+      `<p class="honest">${esc(RAIDS.honesty)}</p>` +
+      `<h3>1 · Choose the attack</h3><div class="attacks" role="group" aria-label="The attack">${RAIDS.raids.map((r) => `<button type="button" class="att" data-raid="${r.id}" aria-pressed="${r.id === raidPick}"><b>${esc(r.title)}</b><span>${esc(r.plain)}</span></button>`).join("")}</div>` +
+      `<h3>2 · The switchboard: one switch per layer</h3><p class="sw-help">Everything is on. Switch a layer off and run it again: he gets further, and you see what would have been lost. Detection and Evidence do not block him: they raise the alarm and keep the proof.</p>` +
+      `<ul class="switches">${RAIDS.switches.map((l) => `<li><button type="button" class="sw" data-sw="${l}" aria-pressed="${sw[l]}"><span class="knob" aria-hidden="true"></span><b>${esc(L[l].title)}</b><span>${esc(NAMES[l])}${route.has(l) ? "" : " · this attack does not pass here"}</span><i>${sw[l] ? "on" : "off"}</i></button></li>`).join("")}</ul>` +
+      `<p><button type="button" class="go wide" data-run>Run the break-in</button></p>` +
+      `<h3>The route of this attack</h3><ol class="route">${raid.steps.map((s) => `<li><b>${esc(L[s.layer].title)}</b> · ${esc(placeName(s.ref))} ${markTag(s.mark)}</li>`).join("")}</ol>` +
+      repairsHtml() };
+  }
+  function repairsHtml() {
+    const R = SHOW.repairs, gaps = R.open.reduce((t, x) => t + x.gaps, 0);
+    return `<h3>Defend: the repairs</h3><p>I attack my own tools too. So far ${gaps} gaps have been found in ${R.open.length} of them, and each has a fix with its own test, waiting for review. Each gap is described here once its fix is accepted into the tool.</p>` +
+      `<ul class="items">${R.open.map((x) => `<li>${esc(x.repo)}: ${x.gaps} gap${x.gaps > 1 ? "s" : ""}, fix waiting for review</li>`).join("")}${R.merged.map((x) => `<li>${esc(x.repo)}: ${x.gaps} gap${x.gaps > 1 ? "s" : ""}, fixed</li>`).join("")}</ul>`;
+  }
+  const DID = { stopped: "stopped him", through: "let him through", seen: "saw him: an alert is raised", unseen: "did not see him", recorded: "wrote it down", unrecorded: "kept no record" };
+  function resultPanel(res) {
+    if (!res) return raidsPanel();
+    const n = res.raid.steps.length, at = res.stopped ? res.raid.steps.indexOf(res.stopped) + 1 : 0;
+    const head = res.stopped ? `Stopped at step ${at} of ${n}: ${placeName(res.stopped.ref)}, in the ${L[res.stopped.layer].title.toLowerCase()} layer.` : `Nothing on this route stopped him. What would have been lost: ${res.raid.prize}`;
+    const rows = res.log.map((x, i) => { const s = x.st, src = s.ref.split(":"), w = L[src[0]].work[+src[1]];
+      const ev = s.evidence ? `${res.sw[s.layer] ? "" : "with the layer on: "}<a href="${s.evidence.url}" rel="noopener">${esc(s.evidence.text)}</a>` : "";
+      const said = s.mark === "real rule" && x.rule ? `<br><small>${res.sw[s.layer] ? "The rule said" : "The rule, run anyway, said"}: ${esc(x.rule.said)}${res.sw[s.layer] ? "" : ". The layer was switched off, so its answer was not used."}</small>` : "";
+      return `<tr><th scope="row">${i + 1} · ${esc(L[s.layer].title)} <small>switch ${res.sw[s.layer] ? "on" : "off"}</small></th><td>${esc(placeName(s.ref))} ${DID[x.outcome] || ""}. ${(res.sw[s.layer] ? markTag(s.mark) : markTag("model"))}${said}<br><small>${ev}${ev ? " · " : ""}where I did this: ${where(w.src)} ${src_(w.src)}</small></td></tr>`; }).join("");
+    return { k: `After action · ${res.raid.title}`, h: res.stopped ? "Stopped" : "It got through", html:
+      `<p class="stmt">${esc(head)}</p>` + ((res.stopped ? res.lost : res.lost.filter((x) => x !== res.raid.prize)).length ? `<p class="lost">Lost on the way: ${(res.stopped ? res.lost : res.lost.filter((x) => x !== res.raid.prize)).map(esc).join(" ")}</p>` : "") +
+      `<p class="aa-line">Switches: ${RAIDS.switches.map((l) => `${esc(L[l].title)} ${res.sw[l] ? "on" : "off"}`).join(" · ")}</p>` +
+      `<table class="nums aa"><tbody>${rows}</tbody></table><p class="sw-help">${markTag("recorded")} shown in my lab's records · ${markTag("real rule")} my tool's own rule, run in your browser · ${markTag("model")} an illustration, not a test</p>` +
+      `<p><button type="button" class="go" data-run>Run it again</button> <button type="button" class="go ghost" data-panel="raids">Change the switches</button></p>` };
+  }
+  function quarterPanel(qid) {
+    const q = P.quarters.find((x) => x.id === qid);
+    const items = q.places.map((id) => { const [d, i] = id.split(":"), w = L[d].work[+i];
+      return `<li><b>${esc(label(d, +i))}.</b> ${esc(w.text)}<br><span class="tag">${esc(L[d].title)} layer · ${esc(NAMES[d])}</span> ${where(w.src)} ${src(w.src)} ${showBtn(id)}</li>`; }).join("");
+    return { k: "A quarter of the city", h: q.label, html: `<p class="stmt">${esc(q.plain)}</p><ul class="items">${items}</ul>` +
+      `<p><button type="button" class="go" data-raid-go="prompt">Try a break-in: a poisoned instruction to an AI</button></p>` +
+      `<p><a class="go ghost" href="${HERE("../")}">Try to beat my machines</a></p>` };
+  }
+  const src_ = (id) => src(id);
   function numbersHtml() {
     return `<h3>Numbers you can check</h3><table class="nums"><tbody>${SHOW.numbers.map((x) => `<tr><th>${esc(x.what)}</th><td><a href="${x.link}" rel="noopener">${esc(x.value)}</a><br><small>${esc(x.how)}</small></td></tr>`).join("")}</tbody></table>` +
       `<h3>Tests, re-run on ${esc(SHOW.run_on)}</h3><table class="nums"><tbody>${SHOW.tests.map((t) => `<tr><th>${esc(data.sources[t.src].label)}</th><td>${esc(t.result)}<br><small><a href="${t.url}" rel="noopener">commit ${t.commit.slice(0, 7)}</a> · ${esc(t.command)}</small></td></tr>`).join("")}</tbody></table>`;
@@ -239,15 +297,22 @@ async function boot() {
     if (id === "news") return { k, h: c.label, html: `<p>Field notes: what was built, what broke and what was fixed, written as it happened.</p><p><a class="go" href="${HERE("../../journal/")}">Read the field notes</a></p>` };
     if (id === "clouds") return { k, h: c.label, html: counted(1, "banners on the north tower, one for each cloud, named in plain text") };
   }
-  function openPanel(id) {
-    const p = panelFor(id);
-    $("p-k").textContent = p.k; $("p-h").textContent = p.h; $("p-body").innerHTML = p.html; $("panel").scrollTop = 0;
+  function openPanel(id, redraw = false) {
+    const p = panelFor(id), keep = redraw && h.panel === id ? { top: $("panel").scrollTop, focus: document.activeElement?.dataset } : null;
+    $("p-k").textContent = p.k; $("p-h").textContent = p.h; $("p-body").innerHTML = p.html; $("panel").scrollTop = keep ? keep.top : 0;
     $("panel").hidden = false; body.classList.add("panel-open"); $("cap").hidden = true; $("places").hidden = true; $("hint").hidden = true;
-    $("panel").focus({ preventScroll: true }); h.panel = id;
+    h.panel = id;
+    if (keep?.focus) { const k = Object.entries(keep.focus)[0]; const el = k && $("p-body").querySelector(`[data-${k[0].replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())}="${k[1]}"]`); if (el) { el.focus({ preventScroll: true }); return; } }
+    $("panel").focus({ preventScroll: true });
   }
   function closePanel() { $("panel").hidden = true; body.classList.remove("panel-open"); h.panel = null; }
   $("panel-x").addEventListener("click", () => { closePanel(); flyTo("overview"); });
   $("p-body").addEventListener("click", (e) => {
+    const r = e.target.closest("[data-raid]"); if (r) { raidPick = r.dataset.raid; openPanel("raids", true); fx.tap(); return; }
+    const s = e.target.closest("[data-sw]"); if (s) { const l = s.dataset.sw; sw[l] = !sw[l]; openPanel("raids", true); fx.lamp(sw[l]); A.caption(`the ${L[l].title.toLowerCase()} switch is ${sw[l] ? "on" : "off"}`); return; }
+    if (e.target.closest("[data-run]")) { startRaid(); return; }
+    const pn = e.target.closest("[data-panel]"); if (pn) { openPanel(pn.dataset.panel); return; }
+    const rg = e.target.closest("[data-raid-go]"); if (rg) { raidPick = rg.dataset.raidGo; openPanel("raids"); return; }
     const g = e.target.closest("[data-go]"); if (g) { const id = g.dataset.go; if (id === "civic:open") openPanel(id); else flyTo(id, true); return; }
     const d = e.target.closest("[data-doc]"); if (d) { e.preventDefault(); toDocument(); history.replaceState(null, "", "#" + d.dataset.doc); document.getElementById(d.dataset.doc)?.scrollIntoView(); }
   });
@@ -261,15 +326,19 @@ async function boot() {
   group("Around town");
   for (const c of P.civic) entry("civic:" + c.id, c.label, c.sub);
   entry("civic:open", "Unfinished work", `${data.poam.length} open items, under scaffolding`);
+  group("Attack and defend");
+  entry("raids", "Try a break-in", "pick an attack, switch layers off, see what gets through");
+  for (const q of P.quarters || []) entry("quarter:" + q.id, q.label, q.sub);
   entry("overview", "The whole city", "Back to where you started");
   const link = (href, t) => { const li = document.createElement("li"); li.innerHTML = `<a class="go wide" href="${href}">${esc(t)}</a>`; pl.append(li); };
   link(HERE("../hall/"), "The factory hall: defend the line");
   link(HERE("../../breach/"), "Try to breach the lab: recorded evidence");
   group("The same city, for one role");
   for (const f of Object.values(data.focus)) if (f !== FOCUS) link(HERE("../../" + (f.path ? f.path + "/" : "")), f.path ? f.label : "Every role (home)");
-  pl.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (!b) return; $("places").hidden = true; if (b.dataset.go === "civic:open") { openPanel("civic:open"); return; } flyTo(b.dataset.go, b.dataset.go !== "overview"); });
+  pl.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (!b) return; $("places").hidden = true; if (b.dataset.go === "civic:open" || b.dataset.go === "raids") { if (mode === "opening") endOpening(true); openPanel(b.dataset.go); return; } flyTo(b.dataset.go, b.dataset.go !== "overview"); });
   $("places-b").addEventListener("click", () => { const p = $("places"); p.hidden = !p.hidden; if (!p.hidden) { closePanel(); p.querySelector("button").focus(); } poke(); });
   $("contact-b").addEventListener("click", () => { wake(); flyTo("civic:post", true); });
+  $("raid-b").addEventListener("click", () => { wake(); if (mode === "opening") endOpening(true); if (mode === "raid") return; $("places").hidden = true; openPanel("raids"); poke(); });
   $("places-x").addEventListener("click", () => { $("places").hidden = true; $("places-b").focus(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("places").hidden) { $("places").hidden = true; $("places-b").focus(); } else if (!$("panel").hidden) closePanel(); } poke(); });
 
@@ -294,11 +363,15 @@ async function boot() {
     clearView(id);
     const v = VIEW[id]; if (!v) return;
     if (mode === "opening") endOpening(true);
+    if (mode === "raid") endRaid(false);
+    flyView(v, open ? id : null);
+  }
+  function flyView(v, open = null) {
     const from = { target: cam.target.clone(), theta: cam.theta, phi: cam.phi, radius: cam.radius };
     // the shorter way round
     let th = v.theta; while (th - from.theta > Math.PI) th -= Math.PI * 2; while (th - from.theta < -Math.PI) th += Math.PI * 2;
     const dist = from.target.distanceTo(v.target) + Math.abs(from.radius - v.radius);
-    cam.fly = { t: 0, dur: MathUtils.clamp(0.9 + dist * 0.025, 1.0, 2.0), from, to: { ...v, theta: th }, open: open ? id : null, lift: Math.min(8, dist * 0.12) };
+    cam.fly = { t: 0, dur: MathUtils.clamp(0.9 + dist * 0.025, 1.0, 2.0), from, to: { ...v, theta: th }, open, lift: Math.min(8, dist * 0.12) };
     if (!open) closePanel();
     fx.whoosh(); poke();
   }
@@ -308,7 +381,9 @@ async function boot() {
   const ray = new Raycaster(), ndc = new Vector2();
   const ripple = (x, y) => { const r = document.createElement("div"); r.className = "ripple"; r.style.left = x + "px"; r.style.top = y + "px"; body.append(r); setTimeout(() => r.remove(), 520); };
   let firstTap = false;
-  const wake = () => { if (!firstTap) { firstTap = true; audioStart(); } };
+  // opening the sound device can take a quarter of a second, so the tap is answered on screen first; a browser that
+  // wants a fresh gesture to unlock sound (Safari) gets it from the next tap
+  const wake = () => { if (!firstTap) { firstTap = true; requestAnimationFrame(() => setTimeout(audioStart, 0)); addEventListener("pointerup", () => A.ctx?.state === "suspended" && A.ctx.resume(), { passive: true }); } };
   canvas.addEventListener("pointerdown", (e) => {
     canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); poke(); wake();
     if (ptrs.size === 1) { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = 0; ripple(e.clientX, e.clientY); fx.tap(); }
@@ -316,7 +391,7 @@ async function boot() {
   let pinch = null;
   canvas.addEventListener("pointermove", (e) => {
     if (!ptrs.has(e.pointerId)) return; const p = ptrs.get(e.pointerId); const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy); poke();
-    if (mode === "opening") return;
+    if (mode !== "explore") return;
     if (ptrs.size === 1) { cam.tTheta -= dx * 0.006; cam.tPhi = MathUtils.clamp(cam.tPhi - dy * 0.005, 0.35, 1.38); cam.fly = null; }
     else if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x);
@@ -330,7 +405,7 @@ async function boot() {
     downAt = ptrs.size ? downAt : null;
   };
   canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", (e) => { ptrs.delete(e.pointerId); pinch = null; downAt = null; });
-  canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (mode !== "opening") { cam.tRadius = MathUtils.clamp(cam.tRadius * Math.exp(e.deltaY * 0.0012), 6, 70); cam.fly = null; } poke(); }, { passive: false });
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (mode === "explore") { cam.tRadius = MathUtils.clamp(cam.tRadius * Math.exp(e.deltaY * 0.0012), 6, 70); cam.fly = null; } poke(); }, { passive: false });
   for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(ev, (e) => e.preventDefault());
   canvas.addEventListener("keydown", (e) => {
     const k = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, -0.08], ArrowDown: [0, 0.08] }[e.key];
@@ -339,7 +414,7 @@ async function boot() {
   });
   function placeOf(o) { while (o) { if (o.userData.place) return o.userData.place; o = o.parent; } return null; }
   function pick(x, y) {
-    if (mode === "opening") return;
+    if (mode !== "explore") return;
     ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
     for (const hit of ray.intersectObjects(town.root.children, true)) {
       const id = placeOf(hit.object); if (id) { flyTo(id, true); return; }
@@ -359,7 +434,7 @@ async function boot() {
   // sound captions show even with the sound off: they are captions of what is happening
   const soundB = $("sound-b");
   soundB.addEventListener("click", () => { const on = !A.on; setOn(on); soundB.setAttribute("aria-pressed", String(on)); soundB.textContent = on ? "Sound on" : "Sound off"; wake(); poke(); });
-  $("skip-b").addEventListener("click", () => { wake(); endOpening(true); });
+  $("skip-b").addEventListener("click", () => { wake(); if (mode === "raid") endRaid(false); else endOpening(true); });
   $("replay-b").addEventListener("click", () => { wake(); closePanel(); startOpening(); });
 
   // ---------------------------------------------------------------- the opening, and the hand-over to exploring
@@ -381,6 +456,29 @@ async function boot() {
     later(6, () => { if (mode === "explore") { caption(-2); $("capk").textContent = ""; $("capt").textContent = ""; $("caps").textContent = ""; if (!h.panel && $("places").hidden) $("hint").hidden = false; } });
   }
   const timers = []; const later = (d, fn) => timers.push({ at: clockT + d, fn });
+  let lastShot = null, shake = 0, raidCap = "";
+  function startRaid() {
+    if (mode === "opening") endOpening(true);
+    closePanel(); $("places").hidden = true; $("hint").hidden = true;
+    mode = "raid"; raids.start(raidPick, sw); lastShot = null; raidCap = "";
+    $("cap").hidden = false; $("capm").textContent = RAIDS.honesty; $("capm").hidden = false;
+    $("skip-b").textContent = "Stop the break-in"; $("skip-b").hidden = false; $("replay-b").hidden = true; $("raid-b").hidden = true; body.classList.add("raiding");
+    h.raid = raidPick; poke(); wake();
+  }
+  function endRaid(show) {
+    if (mode !== "raid") return;
+    const res = raids.run?.result; raids.stop(); mode = "explore"; shake = 0; h.raid = null;
+    $("capm").hidden = true; $("skip-b").hidden = true; $("skip-b").textContent = "Skip"; $("replay-b").hidden = false; $("raid-b").hidden = false; body.classList.remove("raiding");
+    caption(-2); for (const id of ["capk", "capt", "caps"]) $(id).textContent = "";
+    if (show && res) { lastResult = res; h.result = res; openPanel("raid:result"); }
+    poke();
+  }
+  function raidCaption() {
+    const c = raids.caption(); if (!c) return;
+    const key = c.k + "|" + c.t + "|" + c.s; if (key === raidCap) return;
+    const fresh = !raidCap.startsWith(c.k + "|" + c.t); raidCap = key; capShown = -3;
+    for (const [id, v] of [["capk", c.k], ["capt", c.t], ["caps", c.s]]) { const el = $(id); if (el.textContent === v) continue; el.textContent = v; el.classList.remove("fade"); if (fresh || id === "caps") { void el.offsetWidth; el.classList.add("fade"); } }
+  }
 
   // ---------------------------------------------------------------- drawing: stop when hidden, or after 30 s with nothing to do
   let shadowTick = 0, lastPoke = 0, raf = 0, running = false, fps = 60, fpsAcc = 0, fpsN = 0, slow = 0;
@@ -419,7 +517,12 @@ async function boot() {
       if (openT >= opening.dur) endOpening(false);
     } else {
       if (dawn) { dawn.t += dt; const k = E.inOut(Math.min(1, dawn.t / (dawn.dur || 5))); const hr = dawn.from + (dawn.to - dawn.from) * k; light(hr); if (!Q.has("fps")) $("clock").textContent = k < 1 ? clock(hr) : `${clock(hr)} · your time`; if (k >= 1) dawn = null; }
-      afterT = Math.min(opening.dur + 6, afterT + dt); opening.update(afterT, dt);
+      if (mode === "raid") {
+        const r = raids.update(dt);
+        if (r && r.shot !== lastShot) { lastShot = r.shot; flyView(r.shot); }
+        shake = r ? r.shake : 0; raidCaption();
+        if (raids.run?.done) endRaid(true);
+      } else { afterT = Math.min(opening.dur + 6, afterT + dt); opening.update(afterT, dt); }
       if (cam.fly) {
         const f = cam.fly; f.t += dt; const k = E.inOut(Math.min(1, f.t / f.dur));
         cam.target.lerpVectors(f.from.target, f.to.target, k); cam.theta = MathUtils.lerp(f.from.theta, f.to.theta, k); cam.phi = MathUtils.lerp(f.from.phi, f.to.phi, k);
@@ -430,12 +533,13 @@ async function boot() {
         cam.theta += (cam.tTheta - cam.theta) * kk; cam.phi += (cam.tPhi - cam.phi) * kk; cam.radius += (cam.tRadius - cam.radius) * kk; cam.target.lerp(cam.tTarget, kk);
       }
       orbitPose(_p, _a); camera.position.copy(_p); camera.lookAt(_a);
+      if (shake > 0.002) { camera.position.x += Math.sin(clockT * 61) * shake; camera.position.y += Math.sin(clockT * 47 + 1) * shake * 0.8; }   // a stop lands with weight
     }
     if (clockT > sndCapUntil) $("capsnd").textContent = "";
     { const sheet = h.panel || !$("places").hidden, k = 1 - Math.exp(-7 * dt);
       const want = camera.aspect < 0.8 ? (sheet ? 0.3 : 0.12) : 0, wantX = camera.aspect >= 0.8 && innerWidth >= 900 && sheet ? 222 : 0;
       if (Math.abs(want - offNow) > 0.002 || Math.abs(wantX - offX) > 0.5) { offNow += (want - offNow) * k; offX += (wantX - offX) * k; applyOffset(); } }
-    key.intensity = mode === "opening" && intruder.g.visible ? 30 : 0;
+    key.intensity = (mode === "opening" || mode === "raid") && intruder.g.visible ? 30 : 0;
     if (key.intensity) { const ip = intruder.g.position; key.target.position.set(ip.x, ip.y + 0.9, ip.z); key.position.set(ip.x + (camera.position.x - ip.x) * 0.25, ip.y + 6, ip.z + (camera.position.z - ip.z) * 0.25); }
     // the town lives: water, smoke, flags; the guard watches whatever matters; walkers go round
     town.update(clockT);
@@ -443,7 +547,7 @@ async function boot() {
     const toW = Math.atan2(watch.x - guard.g.position.x, watch.z - guard.g.position.z) - guard.g.rotation.y;
     guard.set("look", MathUtils.clamp(Math.atan2(Math.sin(toW), Math.cos(toW)), -1.0, 1.0), 3);
     guard.set("raiseR", mode === "opening" && openT > opening.marks.slam + 0.35 && openT < opening.marks.climb + 0.8 ? 0.85 : 0, 5);
-    guard.update(dt, clockT); clerk.update(dt, clockT); intruder.update(dt, clockT);
+    guard.update(dt, clockT); clerk.update(dt, clockT); if (intruder.g.visible || mode !== "explore") intruder.update(dt, clockT);
     for (const w of walkers) { const a = w.lap.a0 + clockT * w.lap.v; const x = Math.sin(a) * w.lap.r, z = Math.cos(a) * w.lap.r; w.place(x, z, a + (w.lap.v > 0 ? Math.PI / 2 : -Math.PI / 2), dt); w.update(dt, clockT); }
     // each district sounds different: mix the beds by distance
     const cp = camera.position, near = (p, r) => Math.max(0, 1 - cp.distanceTo(p) / r);
@@ -462,7 +566,8 @@ async function boot() {
   h.ready = true;
   Object.assign(h, {
     frame: (dt) => frame(dt), mode: () => mode, openT: () => openT, dur: opening.dur, marks: opening.marks, renderer, scene, camera, fps: () => fps,
-    api: { skip: () => endOpening(true), replay: startOpening, fly: (id, open = true) => flyTo(id, open), pick, panel: () => h.panel, places: () => $("places-b").click(), sound: (on) => setOn(on), counts: () => town.dist.counts, views: () => Object.keys(VIEW), info: () => ({ running, mode, cam: [cam.theta, cam.phi, cam.radius].map((v) => +v.toFixed(3)), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, ratio: Qual.ratio, shadows: Qual.shadows }) },
+    api: { raid: (id, switches) => { raidPick = id; Object.assign(sw, switches || {}); startRaid(); }, raidState: () => ({ mode, run: raids.run && { i: raids.run.i, t: raids.run.t, done: raids.run.done }, result: lastResult && { stopped: lastResult.stopped?.ref || null, lost: lastResult.lost, log: lastResult.log.map((x) => [x.st.ref, x.outcome, x.rule?.said || null]) } }), stopRaid: () => endRaid(false),
+      skip: () => endOpening(true), replay: startOpening, fly: (id, open = true) => flyTo(id, open), pick, panel: () => h.panel, places: () => $("places-b").click(), sound: (on) => setOn(on), counts: () => town.dist.counts, views: () => Object.keys(VIEW), info: () => ({ running, mode, cam: [cam.theta, cam.phi, cam.radius].map((v) => +v.toFixed(3)), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, ratio: Qual.ratio, shadows: Qual.shadows }) },
   });
   if (!CAPTURE) poke();
 }
