@@ -1,0 +1,440 @@
+{
+ "_": "Where everything in profile.json lives in the city. Read by city.js (to build and label each place), by make.py (to write the document) and by the coverage check. Positions are polar unless x and z are given: a = degrees from south (the gate), r = distance from the fountain. 'shows' names what each place carries from profile.json; 'count' is how many of a thing the place draws, checked against the figure it stands for.",
+ "items": {
+  "identity": [
+   {
+    "label": "Access reviews",
+    "sub": "least privilege · exceptions"
+   },
+   {
+    "label": "Managed identities",
+    "sub": "no reusable credential"
+   },
+   {
+    "label": "GitHub OIDC",
+    "sub": "no stored secret"
+   },
+   {
+    "label": "Agent checkpoint",
+    "sub": "default deny"
+   }
+  ],
+  "network": [
+   {
+    "label": "Baseline review",
+    "sub": "the south bridge",
+    "bridge": 0
+   },
+   {
+    "label": "Azure infrastructure",
+    "sub": "the east bridge",
+    "bridge": 1
+   },
+   {
+    "label": "AWS architecture",
+    "sub": "the west bridge",
+    "bridge": 3
+   },
+   {
+    "label": "Sealed range",
+    "sub": "the north bridge · no route out",
+    "bridge": 2
+   }
+  ],
+  "workload": [
+   {
+    "label": "Microservices yard",
+    "sub": "30+ microservices",
+    "a": 44,
+    "r": 16.4,
+    "w": 3.6,
+    "h": 2.6,
+    "d": 2.8,
+    "style": "yard",
+    "count": {
+     "stat": 2,
+     "n": 30
+    }
+   },
+   {
+    "label": "Migration works",
+    "sub": "Linux → OpenShift → AWS",
+    "a": 52,
+    "r": 19.9,
+    "w": 3.0,
+    "h": 3.4,
+    "d": 2.4,
+    "style": "works",
+    "prop": "crane"
+   },
+   {
+    "label": "Automation shop",
+    "sub": "Terraform · PowerShell",
+    "a": 93,
+    "r": 16.0,
+    "w": 2.8,
+    "h": 3.0,
+    "d": 2.4,
+    "style": "works",
+    "prop": "gears"
+   },
+   {
+    "label": "Template works",
+    "sub": "PowerShell · JSON templates",
+    "a": 100,
+    "r": 19.9,
+    "w": 2.8,
+    "h": 3.2,
+    "d": 2.4,
+    "style": "works"
+   },
+   {
+    "label": "Security gate",
+    "sub": "the pipeline that blocks",
+    "a": 107,
+    "r": 16.0,
+    "w": 2.8,
+    "h": 3.0,
+    "d": 2.4,
+    "style": "works",
+    "prop": "barrier"
+   },
+   {
+    "label": "Workflow auditor",
+    "sub": "eight rules · SARIF",
+    "a": 114,
+    "r": 19.9,
+    "w": 2.8,
+    "h": 3.2,
+    "d": 2.4,
+    "style": "works",
+    "prop": "lamps8"
+   },
+   {
+    "label": "Model scanner",
+    "sub": "reads models without loading them",
+    "a": 121,
+    "r": 16.2,
+    "w": 2.8,
+    "h": 3.0,
+    "d": 2.4,
+    "style": "works",
+    "prop": "arch"
+   }
+  ],
+  "data": [
+   {
+    "label": "The vault",
+    "sub": "regulated research data",
+    "landmark": true
+   },
+   {
+    "label": "Data loss prevention",
+    "sub": "Security & Compliance Center",
+    "a": 60,
+    "r": 8.3,
+    "w": 2.6,
+    "h": 3.0,
+    "d": 2.4,
+    "style": "shop"
+   },
+   {
+    "label": "Microsoft 365 office",
+    "sub": "Exchange · SharePoint · Teams",
+    "a": 128,
+    "r": 8.3,
+    "w": 2.8,
+    "h": 3.4,
+    "d": 2.4,
+    "style": "shop"
+   },
+   {
+    "label": "Device depot",
+    "sub": "500+ devices · Intune · SCCM",
+    "a": 137,
+    "r": 19.4,
+    "w": 4.2,
+    "h": 3.4,
+    "d": 3.0,
+    "style": "depot",
+    "count": {
+     "stat": 3,
+     "n": 500
+    }
+   }
+  ],
+  "detection": [
+   {
+    "label": "Assessment office",
+    "sub": "vulnerability testing",
+    "a": -70,
+    "r": 16.2,
+    "w": 2.6,
+    "h": 3.2,
+    "d": 2.4,
+    "style": "shop"
+   },
+   {
+    "label": "Findings desk",
+    "sub": "tracked to closure",
+    "a": -77,
+    "r": 19.9,
+    "w": 2.6,
+    "h": 3.4,
+    "d": 2.4,
+    "style": "shop"
+   },
+   {
+    "label": "Response station",
+    "sub": "monitoring · incident response",
+    "a": -84,
+    "r": 16.2,
+    "w": 2.8,
+    "h": 3.4,
+    "d": 2.4,
+    "style": "station",
+    "prop": "bell"
+   },
+   {
+    "label": "Incident post",
+    "sub": "with IT security",
+    "a": -138,
+    "r": 16.2,
+    "w": 2.6,
+    "h": 3.0,
+    "d": 2.4,
+    "style": "shop"
+   },
+   {
+    "label": "Threat range",
+    "sub": "eight emulated attacks",
+    "a": -131,
+    "r": 19.9,
+    "w": 3.0,
+    "h": 3.0,
+    "d": 2.4,
+    "style": "works",
+    "prop": "targets8"
+   },
+   {
+    "label": "Detection post",
+    "sub": "nine detections as code",
+    "a": -145,
+    "r": 19.9,
+    "w": 2.6,
+    "h": 3.4,
+    "d": 2.4,
+    "style": "station",
+    "prop": "lamps9"
+   },
+   {
+    "label": "Injection firewall",
+    "sub": "nine rules · canary tokens",
+    "a": -152,
+    "r": 16.2,
+    "w": 2.8,
+    "h": 3.2,
+    "d": 2.4,
+    "style": "works",
+    "prop": "canary"
+   }
+  ],
+  "evidence": [
+   {
+    "label": "Control registry",
+    "sub": "controls to requirements",
+    "a": -110,
+    "r": 8.3,
+    "w": 2.6,
+    "h": 3.2,
+    "d": 2.4,
+    "style": "civic"
+   },
+   {
+    "label": "Requirements office",
+    "sub": "control coverage",
+    "a": 160,
+    "r": 8.3,
+    "w": 2.6,
+    "h": 3.2,
+    "d": 2.4,
+    "style": "civic"
+   },
+   {
+    "label": "Runbook library",
+    "sub": "standards · recovery",
+    "a": 166,
+    "r": 16.2,
+    "w": 2.8,
+    "h": 3.4,
+    "d": 2.4,
+    "style": "civic"
+   },
+   {
+    "label": "Review bureau",
+    "sub": "fewer review delays",
+    "a": -165,
+    "r": 16.2,
+    "w": 2.6,
+    "h": 3.2,
+    "d": 2.4,
+    "style": "shop"
+   },
+   {
+    "label": "Backup bunker",
+    "sub": "backup · disaster recovery",
+    "a": 172,
+    "r": 19.9,
+    "w": 2.8,
+    "h": 2.4,
+    "d": 2.4,
+    "style": "bunker"
+   },
+   {
+    "label": "Control trace",
+    "sub": "31 controls, each tested",
+    "a": -172,
+    "r": 19.9,
+    "w": 3.0,
+    "h": 3.4,
+    "d": 2.4,
+    "style": "civic",
+    "prop": "drawers31"
+   },
+   {
+    "label": "Receipts office",
+    "sub": "nine checks that can fail",
+    "a": -159,
+    "r": 19.9,
+    "w": 2.6,
+    "h": 3.2,
+    "d": 2.4,
+    "style": "shop",
+    "prop": "receipts9"
+   }
+  ]
+ },
+ "civic": [
+  {
+   "id": "townhall",
+   "label": "Town hall",
+   "sub": "leadership",
+   "a": -36,
+   "r": 8.3,
+   "w": 3.4,
+   "h": 3.6,
+   "d": 2.8,
+   "style": "civic",
+   "shows": [
+    "leadership"
+   ]
+  },
+  {
+   "id": "history",
+   "label": "History hall",
+   "sub": "four eras · 5+ years",
+   "a": -56,
+   "r": 16.2,
+   "w": 3.2,
+   "h": 3.4,
+   "d": 2.6,
+   "style": "civic",
+   "shows": [
+    "timeline",
+    "stat:0"
+   ],
+   "count": {
+    "stat": 0,
+    "n": 5
+   }
+  },
+  {
+   "id": "school",
+   "label": "The school",
+   "sub": "education",
+   "a": -44,
+   "r": 19.8,
+   "w": 3.2,
+   "h": 3.4,
+   "d": 2.6,
+   "style": "school",
+   "shows": [
+    "education"
+   ]
+  },
+  {
+   "id": "post",
+   "label": "Post office",
+   "sub": "contact · location",
+   "a": 30,
+   "r": 8.3,
+   "w": 2.6,
+   "h": 3.0,
+   "d": 2.4,
+   "style": "shop",
+   "shows": [
+    "contact",
+    "location"
+   ]
+  },
+  {
+   "id": "news",
+   "label": "News stand",
+   "sub": "field notes",
+   "x": -2.9,
+   "z": 3.8,
+   "ry": 2.6,
+   "style": "kiosk",
+   "shows": [
+    "journal"
+   ]
+  },
+  {
+   "id": "clouds",
+   "label": "Three clouds",
+   "sub": "AWS · Azure · GCP · on the north tower",
+   "x": 0,
+   "z": 0,
+   "style": "flags",
+   "shows": [
+    "stat:1"
+   ],
+   "count": {
+    "stat": 1,
+    "n": 3
+   }
+  }
+ ],
+ "open": [
+  {
+   "poam": 0,
+   "x": 19.17,
+   "z": 19.85,
+   "ry": 0.768
+  },
+  {
+   "poam": 1,
+   "x": 22.33,
+   "z": 16.22,
+   "ry": 0.943
+  },
+  {
+   "poam": 2,
+   "x": 24.81,
+   "z": 12.1,
+   "ry": 1.117
+  },
+  {
+   "poam": 3,
+   "x": 26.53,
+   "z": 7.61,
+   "ry": 1.291
+  },
+  {
+   "poam": 4,
+   "x": 27.45,
+   "z": 2.88,
+   "ry": 1.466
+  }
+ ]
+}
