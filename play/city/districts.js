@@ -22,7 +22,7 @@ export function keepOutOf(P) {
 }
 
 let WIN_M = null;   // one material for every window here, so they merge and the night still lights them together
-const win = () => { WIN_M ||= new MeshBasicMaterial({ color: 0xFFC870, toneMapped: false }); const m = new Mesh(new PlaneGeometry(0.5, 0.66), WIN_M); m.userData.window = true; return m; };
+const win = () => { WIN_M ||= new MeshBasicMaterial({ color: 0xFFC870, map: T.window, toneMapped: false }); const m = new Mesh(new PlaneGeometry(0.5, 0.66), WIN_M); m.userData.window = true; return m; };
 const plate = (label, sub, w, light = false) => sign(label, { w: Math.min(w * 0.92, 2.9), h: 0.46, bg: light ? "#E9E0CB" : "#1C1B19", fg: light ? "#2A2520" : "#F6EFDC", px: 72, sub, lit: true });
 // light without lights: a bulb over the door, a warm wash on the wall and a pool on the ground (additive quads, no shader cost)
 let GLOW = null;
@@ -306,7 +306,7 @@ export function buildDistricts(root, P, data, town) {
   return { out, counts, update: (t) => { for (const f of live) f(t); } };
 }
 
-function joinWorld(list, material) {
+export function joinWorld(list, material) {
   const parts = list.map((c) => { const q = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone(); q.applyMatrix4(c.matrixWorld); return q; });
   const cat = (name, n) => { const arr = new Float32Array(parts.reduce((t, q) => t + q.attributes[name].count * n, 0)); let o = 0; for (const q of parts) { arr.set(q.attributes[name].array, o); o += q.attributes[name].array.length; } return new Float32BufferAttribute(arr, n); };
   const geo = new BufferGeometry(); geo.setAttribute("position", cat("position", 3)); geo.setAttribute("normal", cat("normal", 3)); geo.setAttribute("uv", cat("uv", 2));
@@ -314,7 +314,7 @@ function joinWorld(list, material) {
 }
 // merge every still, plain mesh in a building by material, wherever it sits; moving parts are marked live and kept.
 // Small pieces stop casting shadows: they cost a draw each in the shadow pass and the eye never misses them.
-function mergeStatic(g) {
+export function mergeStatic(g) {
   g.updateMatrixWorld(true);
   const inv = g.matrixWorld.clone().invert(), by = new Map();
   const walk = (o) => { for (const c of o.children) {

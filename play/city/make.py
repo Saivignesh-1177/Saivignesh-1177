@@ -61,10 +61,12 @@ def place_name(P, ref):
     return P["items"][lid][int(i)]["label"]
 
 
-def raid_row(d, P, L, r, i, s):
+def raid_row(d, P, L, r, i, s, F=None):
+    dfn = {x["id"]: x for x in (F or {}).get("defences", [])}.get(s.get("def"))
+    at_ = f'<br><span data-stepdef="{e(dfn["id"])}">Defence here: {e(dfn["name"])} (model)</span>' if dfn else ""
     ev = f'<br><a href="{e(s["evidence"]["url"])}">{e(s["evidence"]["text"])}</a>' if s.get("evidence") else ""
     finding = f' · {e(s["finding"])}' if s.get("finding") else ""
-    return (f'<tr data-step="{e(r["id"])}:{i}"><th scope="row">{i + 1} · {e(L[s["layer"]]["title"])}</th><td data-l="Where">{e(place_name(P, s["ref"]))}</td>'
+    return (f'<tr data-step="{e(r["id"])}:{i}"><th scope="row">{i + 1} · {e(L[s["layer"]]["title"])}</th><td data-l="Where">{e(place_name(P, s["ref"]))}{at_}</td>'
             f'<td data-l="Switched on">{e(s["on"])}</td><td data-l="Switched off">{e(s["off"])}</td><td data-l="Mark">{e(s["mark"])}{finding}{ev}</td><td data-l="Statement">{src(d, work_of(d, s["ref"])["src"])}</td></tr>')
 
 
@@ -86,7 +88,7 @@ def raids_doc(d, P, S, Rd):
            'With every switch on, each attack is stopped early. Detection and Evidence do not block: they raise the alarm and keep the proof. Switch a layer off and the intruder gets further; if nothing on the route stops him, the city shows what would have been lost.</p>'
            "<p>Marks: " + " · ".join(f"<b>{e(k)}</b>, {e(v)}" for k, v in MARKS.items()) + ". A mark describes the step with its layer switched on; with the layer switched off, the outcome is always modelled.</p>"]
     for r in Rd["raids"]:
-        rows = "".join(raid_row(d, P, L, r, i, s) for i, s in enumerate(r["steps"]))
+        rows = "".join(raid_row(d, P, L, r, i, s, Rd.get("fort")) for i, s in enumerate(r["steps"]))
         losses = "".join(f'<li>Even when this step holds: {e(s["loss"])}</li>' for s in r["steps"] if s.get("loss"))
         out.append(f'<h3 id="raid-{e(r["id"])}">{e(r["title"])}</h3><p>{e(r["plain"])}</p>'
                    '<table class="d-raid"><thead><tr><th scope="col">Step and layer</th><th scope="col">Where</th><th scope="col">Switched on</th><th scope="col">Switched off</th>'
@@ -98,6 +100,25 @@ def raids_doc(d, P, S, Rd):
         out.append(f'<section id="d-quarter-{e(q["id"])}" aria-labelledby="h-quarter-{e(q["id"])}"><h2 id="h-quarter-{e(q["id"])}">{e(q["label"])} <small>· {e(q["sub"])}</small></h2>'
                    f'<p>{e(q["plain"])}</p><ul>{items}</ul></section>')
     return "\n".join(out)
+
+
+def proof_cell(d, P, ref):
+    w = work_of(d, ref)
+    return f'<span data-proof="{e(ref)}"><b>{e(place_name(P, ref))}</b>: {e(w["text"])} ({e(where(d, w["src"]))}) {src(d, w["src"])}</span>'
+
+
+def fort_doc(d, P, F):
+    """The fortified city as a table: each defence, what it did, where it comes from, its cloud equivalent, and my proof or 'not built by me yet'."""
+    built = [x for x in F["defences"] if x["state"] == "built"]
+    rows = "".join(
+        f'<tr data-def="{e(x["id"])}"><th scope="row">{e(x["name"])}</th><td data-l="What it did">{e(x["did"])}</td>'
+        f'<td data-l="Where it comes from">{e(x["origin"]["text"])} <a href="{e(x["origin"]["url"])}">source</a></td><td data-l="Cloud equivalent">{e(x["cloud"])}</td>'
+        f'<td data-l="My proof">{"<br>".join(proof_cell(d, P, r) for r in x["proof"]) if x["state"] == "built" else "not built by me yet"}</td></tr>' for x in F["defences"])
+    return (f'<section id="d-fort" aria-labelledby="h-fort"><h2 id="h-fort">The fortified city <small>· {len(built)} defences built and manned (my work), {len(F["defences"]) - len(built)} known, not built by me yet</small></h2>'
+            f'<p class="d-honest">{e(F["honesty"])}</p><p>Each structure in the city is a real historical defence, paired with its cloud equivalent. '
+            'Any structure shown stopping an attack is a model, marked as such in the break-ins.</p>'
+            '<table class="d-raid d-fort"><thead><tr><th scope="col">Defence</th><th scope="col">What it did</th><th scope="col">Where it comes from</th>'
+            f'<th scope="col">Cloud equivalent</th><th scope="col">My proof</th></tr></thead><tbody>{rows}</tbody></table></section>')
 
 
 def document(d, P, S, key, B, Rd=None):
@@ -157,9 +178,10 @@ def document(d, P, S, key, B, Rd=None):
     out.append(f'<section id="d-news" aria-labelledby="h-news"><h2 id="h-news">Field notes <small>· News stand</small></h2><p><a href="{B}journal/">Read the field notes</a></p>'
                f'<p><a href="{B}breach/">Try to breach the lab: play the attacker against recorded evidence</a></p>'
                f'<p><a href="{B}play/hall/">The factory hall: defend the line</a> · <a href="{B}play/">Try to beat my machines</a></p></section>')
+    if Rd and Rd.get("fort"): out.append(fort_doc(d, P, Rd["fort"]))
     if Rd: out.append(raids_doc(d, P, S, Rd))
     out.append(f'<p class="d-note">{e(d["package"]["note"])}</p>')
-    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in play/vendor/three-0.187.0/LICENSE). Type: IBM Plex, Instrument Serif and Source Serif 4, under the SIL Open Font License (assets/fonts/; FONTS.md there records the version and origin of every file). The 3D city is drawn from simple shapes made for this page; no logos are used. OWASP is a trademark of the OWASP Foundation, and MITRE ATT&amp;CK® is a registered trademark of The MITRE Corporation; both are named for reference only and do not endorse this site.</p>')
+    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in play/vendor/three-0.187.0/LICENSE). Type: IBM Plex, Instrument Serif and Source Serif 4, under the SIL Open Font License (assets/fonts/; FONTS.md there records the version and origin of every file). The 3D city is drawn from simple shapes made for this page; no logos are used. AWS is a trademark of Amazon.com, Inc.; Azure and Microsoft 365 are trademarks of Microsoft Corporation; GitHub is a trademark of GitHub, Inc.; OWASP is a trademark of the OWASP Foundation; and MITRE ATT&amp;CK® is a registered trademark of The MITRE Corporation. All are named as plain text, for reference only, and none endorses this site.</p>')
     return "\n".join(out)
 
 
@@ -198,8 +220,11 @@ def page(d, P, S, key, Rd):
 <link rel="modulepreload" href="{C}director.js">
 <link rel="modulepreload" href="{C}people.js">
 <link rel="modulepreload" href="{C}districts.js">
+<link rel="modulepreload" href="{C}fort.js">
+<link rel="modulepreload" href="{C}life.js">
 <link rel="preload" href="{C}places.json" as="fetch" crossorigin>
 <link rel="preload" href="{C}showme.json" as="fetch" crossorigin>
+<link rel="preload" href="{C}defences.json" as="fetch" crossorigin>
 <link rel="preload" href="{C}raids.json" as="fetch" crossorigin>
 <link rel="modulepreload" href="{C}raid.js">
 <script type="module" src="{C}city.js"></script>
@@ -216,7 +241,8 @@ def page(d, P, S, key, Rd):
   <div class="cap" id="cap" aria-live="polite"><p class="cap-k" id="capk">At night</p><p class="cap-t" id="capt">Someone is trying to break in.</p><p class="cap-s" id="caps">Watch each layer of the defence stop him.</p><p class="cap-m" id="capm" hidden></p><p class="cap-snd" id="capsnd"></p></div>
   <div class="bar">
     <button type="button" class="chip" id="places-b" aria-haspopup="dialog" aria-controls="places">Places</button>
-    <button type="button" class="chip raid" id="raid-b">Break in</button>
+    <button type="button" class="chip" id="tour-b">Tour · 60 s</button>
+    <button type="button" class="chip" id="raid-b">Break in</button>
     <button type="button" class="chip" id="contact-b">Contact</button>
     <button type="button" class="chip" id="sound-b" aria-pressed="false">Sound off</button>
     <button type="button" class="chip" id="replay-b" hidden>Replay the night</button>
@@ -324,6 +350,38 @@ def coverage(d, P, S, text, Rd):
                 if t and not indoc(t): err.append(f"{where_}: not in the document: {t[:40]}")
             if s.get("evidence") and s["evidence"]["url"] not in doc: err.append(f"{where_}: its evidence link is not in the document")
         if not any(s["effect"] == "stop" for s in r["steps"]): err.append(f"break-in {r['id']}: nothing on the route can stop it")
+    # a defence shown acting in a break-in must be built and proven by the very statement the step stands on
+    FD = {x["id"]: x for x in (Rd.get("fort") or {}).get("defences", [])}
+    for r in Rd["raids"]:
+        for i, s in enumerate(r["steps"]):
+            if not s.get("def"): continue
+            n += 1; x = FD.get(s["def"]); w_ = f"break-in {r['id']} step {i + 1}"
+            if not x or x["state"] != "built": err.append(f"{w_}: defence {s['def']} is not built")
+            elif s["ref"] not in x["proof"]: err.append(f"{w_}: defence {s['def']} is not proven by {s['ref']}")
+            if f'data-stepdef="{s["def"]}"' not in doc: err.append(f"{w_}: its defence is not in the document")
+    # the fortified city: two states only; a built defence is proven by a published statement; the known are at most a third
+    F = Rd.get("fort") or {"defences": []}
+    if not F["defences"]: err.append("defences.json is missing")
+    known = [x for x in F["defences"] if x["state"] == "known"]
+    if len(known) * 3 > len(F["defences"]): err.append(f"{len(known)} of {len(F['defences'])} defences are not built: more than a third")
+    n += 1; err += [] if indoc(F.get("honesty", "")) else ["the fortified city's honesty line is not in the document"]
+    for x in F["defences"]:
+        n += 1; w_ = f"defence {x['id']}"
+        if x["state"] not in ("built", "known"): err.append(f"{w_}: state must be built or known")
+        if x["state"] == "built" and not x.get("proof"): err.append(f"{w_}: shown as built with no proof")
+        if x["state"] == "known" and x.get("proof"): err.append(f"{w_}: has proof, so it must be shown as built")
+        for ref in x.get("proof", []):
+            lid, k = ref.split(":")
+            if lid not in layers or int(k) >= len(layers[lid]["work"]): err.append(f"{w_}: no statement {ref}"); continue
+            s = d["sources"][layers[lid]["work"][int(k)]["src"]]
+            if s.get("released") is False: err.append(f"{w_}: {ref} cites an unpublished source, which cannot prove it")
+            if f'data-proof="{ref}"' not in doc: err.append(f"{w_}: its proof {ref} is not in the document")
+        if not (x["at"] in layers or x["at"].startswith("fort:")): err.append(f"{w_}: stands nowhere ({x['at']})")
+        o = x.get("origin") or {}
+        if not o.get("url", "").startswith("https://") or "PENDING" in o.get("text", "PENDING"): err.append(f"{w_}: its origin has no source")
+        for t in (x["name"], x["did"], x["cloud"], o.get("text", "")):
+            if not indoc(t): err.append(f"{w_}: not in the document: {t[:40]}")
+        if o.get("url") and html.escape(o["url"], quote=True) not in doc: err.append(f"{w_}: its origin link is not in the document")
     # the repairs: counts only, until a fix is merged
     rep = S["repairs"]; n += 1
     if f'So far {sum(x["gaps"] for x in rep["open"])} gaps' not in doc: err.append("the repair count is not in the document")
