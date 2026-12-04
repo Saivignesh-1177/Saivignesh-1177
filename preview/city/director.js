@@ -106,7 +106,7 @@ export function buildOpening(town, cast, layers, sources) {
   const L = Object.fromEntries(layers.map((l) => [l.id, l]));
   const cap = (id, n) => ({ k: `${n} · ${L[id].title} · ${L[id].question}`, t: L[id].scene, s: "source: " + sources[L[id].scene_src].label });
   const caps = [
-    { at: 0, k: "03:14", t: "Someone is trying to break in.", s: "Watch each layer of the defence stop him." },
+    { at: 0, k: "At night", t: "Someone is trying to break in.", s: "Watch each layer of the defence stop him." },
     { at: marks.identity - 0.3, ...cap("identity", 1) },
     { at: marks.network - 0.9, ...cap("network", 2) },
     { at: marks.workload - 1.2, ...cap("workload", 3) },
@@ -203,7 +203,7 @@ export function buildOpening(town, cast, layers, sources) {
     if (t > marks.seen - 0.35 && t < marks.end) tgt.lerp(I.g.position, E.out(span(t, marks.seen - 0.35, marks.seen + 0.1)));
     head.lookAt(tower.head.parent.localToWorld(V(0, 0, 0)).lerp(tgt, 1));
     head.userData.tgt = tgt;
-    tower.spot.intensity = 420; tower.beam.material.opacity = 0.085;
+    tower.spot.intensity = tower.spot.userData.dayOff ? 0 : 420; tower.beam.material.opacity = 0.085;
     tower.pool.position.set(tgt.x, 0.06, tgt.z); tower.pool.material.opacity = t > marks.seen - 0.2 && t < marks.end ? 0.55 : 0.28;
     tower.bell.rotation.z = t > marks.bell ? Math.sin((t - marks.bell) * 9) * 0.5 * Math.exp(-(t - marks.bell) * 0.9) : 0;
     // the archive: doors swing open onto warm light; the ledger fills in

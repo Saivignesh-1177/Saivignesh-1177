@@ -31,10 +31,11 @@ body:not(.city):not(.boot) .doc-link { display: none; }
 .hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
 .hud > * { pointer-events: auto; }
 .hud::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(96px + env(safe-area-inset-top)); background: linear-gradient(#0B1220C0, #0B122000); pointer-events: none; }
-.who { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 12px; margin: 0; display: grid; line-height: 1.2; text-shadow: 0 1px 8px #000c; pointer-events: none; }
+.who { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 12px; margin: 0; padding: 4px 8px 6px; margin-left: -8px; border-radius: 10px; background: #0B122099; display: grid; line-height: 1.2; text-shadow: 0 1px 8px #000c; pointer-events: none; }
 .who span:first-child { font-weight: 600; font-size: 19px; }
-.who span:last-child { font-size: 15px; color: var(--mist); }
-.clock { position: absolute; top: calc(64px + env(safe-area-inset-top)); left: 8px; margin: 0; padding: 2px 6px; border-radius: 6px; background: #0B1220B0; font: 400 15px var(--mono); color: var(--lamp); text-shadow: 0 1px 8px #000c; pointer-events: none; }
+.who span:nth-child(2) { font-size: 15px; color: var(--mist); }
+.who .what { margin-top: 4px; max-width: min(300px, 62vw); font: 400 15px/1.3 var(--serif); font-style: italic; color: var(--paper); }
+.clock { position: absolute; top: calc(112px + env(safe-area-inset-top)); left: 8px; margin: 0; padding: 2px 6px; border-radius: 6px; background: #0B1220B0; font: 400 15px var(--mono); color: var(--lamp); text-shadow: 0 1px 8px #000c; pointer-events: none; }
 
 .cap { position: absolute; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(680px, calc(100vw - 24px));
   text-align: center; pointer-events: none; text-shadow: 0 2px 14px #000, 0 0 2px #000; }
@@ -110,3 +111,22 @@ a.tag::after { content: " ↗"; }
 .go.wide { width: 100%; }
 .cap:has(.cap-t:empty)::before { display: none; }
 .d-back { margin: 8px 0; }
+/* ---------------------------------------------------------------- where it happened, the five parts of a Show me, numbers you can check */
+.where { display: inline-block; margin: 4px 6px 0 0; font: 600 11.5px/1.6 var(--sans); padding: 0 8px; border-radius: 999px; vertical-align: 1px; }
+.w-real-job { background: #F4B400; color: #16130F; }
+.w-lab { background: #7FE0FF; color: #0B1220; }
+.w-not-stated { background: #fff2; color: var(--paper); }
+.panel h3 { margin: 16px 0 4px; font: 600 12.5px/1.3 var(--sans); color: var(--lamp); }
+.panel .meta { margin: 0 0 4px; }
+.panel .stmt + .plain { margin-top: -6px; }
+.ev { margin: 0; padding-left: 18px; } .ev li { margin: 4px 0; } .ev a, .nums a { color: var(--paper); }
+.none { color: var(--mist); }
+.count { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: #ffffff0d; }
+.count b { font: 400 26px/1 var(--serif); font-style: italic; color: var(--lamp); margin-right: 4px; }
+.count span { display: block; margin-top: 4px; color: var(--mist); font-size: 13.5px; }
+.nums { width: 100%; border-collapse: collapse; font-size: 14px; }
+.nums th { text-align: left; font-weight: 400; color: var(--mist); padding: 6px 8px 6px 0; vertical-align: top; width: 44%; }
+.nums td { padding: 6px 0; border-top: 1px solid #fff1; } .nums th { border-top: 1px solid #fff1; }
+.nums small { color: var(--mist); font: 400 12px var(--mono); }
+.eras li { padding: 8px 0; }
+.places li.pl-g { margin: 8px 0 0; font: 600 12.5px var(--sans); color: var(--lamp); }

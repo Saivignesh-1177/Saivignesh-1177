@@ -3,7 +3,7 @@
 // anywhere and keeps one note on this device (that the opening was seen, so it is not forced on a second visit).
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, FogExp2, HemisphereLight, DirectionalLight, SpotLight, Vector2, Vector3, Raycaster,
-  ACESFilmicToneMapping, PCFShadowMap, SRGBColorSpace, MathUtils,
+  ACESFilmicToneMapping, PCFShadowMap, SRGBColorSpace, MathUtils, Box3, Ray,
 } from "../vendor/three-0.187.0/three.module.js";
 import { buildTown, R } from "./town.js";
 import { makeIntruder, makeGuard, makeClerk, makeWalker } from "./people.js";
@@ -41,7 +41,8 @@ async function boot() {
   const canvas = $("view");
   const probe = document.createElement("canvas").getContext("webgl2");
   if (!probe) throw new Error("no webgl2");
-  const data = await (await fetch("../profile.json")).json();
+  const HERE = (u) => new URL(u, import.meta.url).href;   // files sit beside this module, whatever page loads it
+  const [data, P, SHOW] = await Promise.all(["../profile.json", "places.json", "showme.json"].map((u) => fetch(new URL(u, import.meta.url)).then((r) => r.json())));
   const mobile = matchMedia("(pointer: coarse)").matches || innerWidth < 700;
   const renderer = new WebGLRenderer({ canvas, antialias: !mobile || devicePixelRatio < 2, powerPreference: "high-performance" });
   const Qual = { ratio: Math.min(devicePixelRatio, mobile ? 1.6 : 2), shadows: true };
@@ -56,7 +57,7 @@ async function boot() {
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 140 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
 
-  const town = buildTown(scene);
+  const town = buildTown(scene, P, data);
   scene.updateMatrixWorld(true);
   // ---------------------------------------------------------------- the people
   const intruder = makeIntruder(); scene.add(intruder.g);
@@ -96,7 +97,7 @@ async function boot() {
     col(9, town.sky.u.top.value); col(10, town.sky.u.mid.value); col(11, town.sky.u.bot.value);
     const night = num(12);
     town.sky.stars.material.opacity = 0.85 * night; town.sky.moon.material.opacity = 0.3 + 0.7 * night; town.sky.halo.material.opacity = 0.35 * night;
-    town.setNight(night); town.tower.beam.visible = night > 0.3; town.tower.spot.visible = night > 0.3;
+    town.setNight(night); town.tower.beam.visible = night > 0.3; town.tower.spot.visible = true; town.tower.spot.userData.dayOff = night <= 0.3;   // a light that comes and goes would recompile every shader: it only dims
     town.gate.lanternLight.intensity = 14 * night; guard.lamp.intensity = 2.2 * night;
     renderer.toneMappingExposure = 1.05 + 0.25 * night;
     return night;
@@ -131,16 +132,23 @@ async function boot() {
     out.set(c.target.x + r * Math.sin(c.phi) * Math.sin(c.theta), c.target.y + r * Math.cos(c.phi), c.target.z + r * Math.sin(c.phi) * Math.cos(c.theta)); outAt.copy(c.target);
   }
 
-  // ---------------------------------------------------------------- the places: districts, and the identity district's four buildings
+  // ---------------------------------------------------------------- the places: six districts and their work, the civic buildings, the unfinished items
   const L = Object.fromEntries(data.layers.map((l) => [l.id, l]));
   const NAMES = { identity: "The gates", network: "Roads and bridges", workload: "The factories", data: "The bank vault", detection: "The watchtowers", evidence: "The courthouse archive" };
   const PLAIN = {
     identity: "Only people and programs that prove who they are get in, they get only what they need, and no password is left lying around.",
+    network: "Nothing gets through unless it is allowed, and every setting is checked against a written standard.",
+    workload: "Servers and apps are built from written recipes, and the delivery line itself refuses unsafe changes.",
+    data: "Sensitive information is labelled and kept in, on computers that are up to date and follow the rules.",
+    detection: "Look for the weak spots before an attacker does, and notice when someone tries.",
+    evidence: "Each safeguard is matched to a rule and tested, systems can be restored, and the records let an auditor follow it all.",
     "identity:0": "Checking, on a schedule, who can reach what, and cutting it back to only what each person needs.",
     "identity:1": "The app proves who it is without any password that could be copied, and a fake secret shows the lock holds.",
     "identity:2": "Code is shipped without a stored password, and the pipeline can hand out only one kind of permission.",
     "identity:3": "When an AI agent asks to use a tool the answer is no unless a rule allows it, and every request goes into a log that shows tampering.",
   };
+  const ORDER = ["identity", "network", "workload", "data", "detection", "evidence"];
+  const OUT = town.dist.out;
   const centre = { identity: new Vector3(0, 1.5, 19.5), network: new Vector3(0, 0.5, 12.3), workload: town.factory.g.position.clone().setY(2), data: town.bank.g.position.clone().setY(2), detection: town.tower.g.position.clone().setY(8), evidence: town.court.g.position.clone().setY(2) };
   const VIEW = {
     identity: { target: new Vector3(0, 2.4, 19.6), theta: 0.25, phi: 1.12, radius: 16 },
@@ -151,52 +159,120 @@ async function boot() {
     evidence: { target: centre.evidence, theta: 0.3, phi: 1.12, radius: 13 },
     overview: { target: new Vector3(0, 1, 4), theta: 0.5, phi: 0.95, radius: 44 },
   };
-  town.identity.buildings.forEach((b, i) => {
-    const p = b.position.clone().setY(1.8), front = b.localToWorld(new Vector3(0, 0, 1)).sub(b.position);
-    VIEW["identity:" + i] = { target: p, theta: Math.atan2(front.x, front.z), phi: 1.18, radius: 7 };
-  });
-  const src = (id) => { const s = data.sources[id]; return s.url ? `<a class="tag" href="${s.url}" rel="noopener">${esc(s.label)}</a>` : `<span class="tag">${esc(s.label)}</span>`; };
+  // every other place is looked at from in front of it: its own +z, a little above
+  for (const [id, g] of Object.entries(OUT)) {
+    if (VIEW[id]) continue;
+    const bridge = id.startsWith("network:"), local = bridge ? new Vector3(0, 2.2, R.moatOut + 0.4) : new Vector3(0, 1.8, 0);
+    // a bridge is seen from the town side (outside it is the wall); everything else from its own front
+    const p = g.localToWorld(local.clone()), f = g.localToWorld(local.clone().add(new Vector3(0, 0, bridge ? -1 : 1))).sub(p);
+    VIEW[id] = { target: p, theta: Math.atan2(f.x, f.z), phi: bridge ? 0.95 : 1.12, radius: (bridge ? 9 : id.startsWith("civic:clouds") ? 10 : 8) * (innerWidth < innerHeight * 0.8 ? 1.6 : 1) };   // a narrow screen steps back to keep the whole front in view
+  }
+  for (const [d, g] of [["workload", town.factory.g], ["data", town.bank.g], ["evidence", town.court.g]]) {
+    const p = g.localToWorld(new Vector3(0, 2.2, 1.5)), f = g.localToWorld(new Vector3(0, 2.2, 2.5)).sub(p);
+    VIEW[d] = { target: p, theta: Math.atan2(f.x, f.z), phi: 1.05, radius: 15 };
+  }
+  { const tp = town.tower.g.position; VIEW.detection = { target: new Vector3(tp.x, 5, tp.z), theta: Math.atan2(-tp.x, -tp.z), phi: 1.08, radius: 22 }; }
+  if (innerWidth < innerHeight * 0.8) for (const d of ["workload", "data", "detection", "evidence"]) VIEW[d].radius *= 1.5;   // a narrow screen steps back
+  VIEW["civic:clouds"] = { target: new Vector3(0, 9.6, -20.5), theta: 0, phi: 1.32, radius: innerWidth < innerHeight * 0.8 ? 16 : 12 };   // the three banners on the north tower, seen from inside the town
+  VIEW["data:0"] = { target: town.bank.g.localToWorld(new Vector3(0, 2, 1.8)), theta: VIEW.data.theta, phi: 1.12, radius: 10 };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const ORDER = ["identity", "network", "workload", "data", "detection", "evidence"];
-  const LABEL = ["Access reviews", "Managed identities", "GitHub OIDC", "Agent checkpoint"];
+  const src = (id) => { const s = data.sources[id]; return s.url && s.released !== false ? `<a class="tag" href="${s.url}" rel="noopener">${esc(s.label)}</a>` : `<span class="tag">${esc(s.label)}</span>`; };
+  // where it happened, from the kind of its source: practice is a real job, a repository is a lab
+  const where = (id) => { const k = data.sources[id].kind, unrel = data.sources[id].released === false;
+    const w = k === "practice" ? "real job" : k === "repo" ? "lab" : "not stated";
+    return `<span class="where w-${w.replace(" ", "-")}">${w}${unrel ? " · not yet published" : ""}</span>`; };
+  const label = (d, i) => P.items[d][i].label;
+  const showBtn = (id) => `<button type="button" class="chip" data-go="${id}">Show me</button>`;
+  const backBtn = (d) => `<button type="button" class="go" data-go="${d}">Back to ${esc(NAMES[d].replace(/^The /, "the "))}</button>`;
+  const stat = (i) => data.subject.stats[i];
+  const COUNTED = { "workload:0": [2, "boxes in the yard, one for each microservice"], "data:3": [3, "lit screens on the shelves, one for each device"] };
+  const counted = (i, what) => { const s = stat(i), n = P.civic.concat(P.items.workload, P.items.data).find((x) => x.count && x.count.stat === i).count.n;
+    return `<p class="count"><b>${esc(s.figure)}</b> ${esc(s.label)}. <span>Count them: ${n} ${esc(what)}.${s.figure.endsWith("+") ? ` The figure is ${esc(s.figure)}, so the city shows ${n}, not more.` : ""}</span></p>`; };
 
   function panelFor(id) {
-    const [d, sub] = id.split(":"), lay = L[d], n = ORDER.indexOf(d) + 1;
+    const [d, sub] = id.split(":");
+    if (d === "civic") return civicPanel(sub);
+    if (d === "open") { const o = data.poam[P.open[+sub].poam];
+      return { k: "Under scaffolding · not finished", h: o.id, html: `<p class="stmt">${esc(o.item)}</p><p class="soon">This is an open item: it is listed in the profile as not finished, and is shown here as not finished.</p><p>${where(o.src)} ${src(o.src)}</p><p><button type="button" class="go" data-go="civic:open">All five open items</button></p>` }; }
+    const lay = L[d], n = ORDER.indexOf(d) + 1;
     if (sub != null) {
-      const w = lay.work[+sub];
-      return { k: `${NAMES[d]} · ${lay.title}`, h: LABEL[+sub], html: `<p class="stmt">${esc(w.text)}</p><p class="plain">${esc(PLAIN[id])}</p><p>${src(w.src)}</p><button type="button" class="go" data-go="${d}">Back to the gates</button>` };
+      const w = lay.work[+sub], sm = SHOW.show[id], c = COUNTED[id];
+      const ev = sm.evidence.length ? `<ul class="ev">${sm.evidence.map((e) => `<li><a href="${e.url}" rel="noopener">${esc(e.text)}</a></li>`).join("")}</ul>` : `<p class="none">No public artifact.</p>`;
+      return { k: `${NAMES[d]} · ${lay.title}`, h: label(d, +sub),
+        html: `<p class="meta">${where(w.src)} ${src(w.src)}</p>` +
+          (sm.problem ? `<h3>The problem</h3><p>${esc(sm.problem)}</p>` : "") +
+          `<h3>What I did</h3><p class="stmt">${esc(w.text)}</p>` + (PLAIN[id] ? `<p class="plain">${esc(PLAIN[id])}</p>` : "") +
+          `<h3>The result</h3><p>${esc(sm.result)}</p>` + (c ? counted(c[0], c[1]) : "") +
+          `<h3>The evidence</h3>${ev}<h3>The limits</h3><p>${esc(sm.limits)}</p>${backBtn(d)}` };
     }
-    if (d !== "identity") {
-      const extra = d === "workload" ? `<p><a class="go" href="../hall/">Go inside: the factory hall</a></p>` : "";
-      return { k: `District ${n} of 6 · ${lay.title} · ${lay.question}`, h: NAMES[d], html: `<p class="stmt">${esc(lay.statement)}</p><p class="soon">This district is still being built. Its work, each item with its source, is in the document for now.</p><p><a class="go" href="#d-${d}" data-doc="d-${d}">Read it in the document</a></p>${extra}` };
-    }
-    const items = lay.work.map((w, i) => `<li data-i="${i}"><b>${esc(LABEL[i])}.</b> ${esc(w.text)}<br>${src(w.src)} <button type="button" class="chip" data-go="identity:${i}">Show me</button></li>`).join("");
+    const items = lay.work.map((w, i) => `<li><b>${esc(label(d, i))}.</b> ${esc(w.text)}<br>${where(w.src)} ${src(w.src)} ${showBtn(d + ":" + i)}</li>`).join("");
+    const extra = d === "workload" ? counted(2, COUNTED["workload:0"][1]) + `<p><a class="go" href="${HERE("../hall/")}">Go inside: the factory hall</a></p>` : d === "data" ? counted(3, COUNTED["data:3"][1]) : d === "evidence" ? numbersHtml() : "";
     return { k: `District ${n} of 6 · ${lay.title} · ${lay.question}`, h: NAMES[d],
-      html: `<p class="stmt">${esc(lay.statement)}</p><p class="plain">${esc(PLAIN.identity)}</p><p>${esc(lay.scene)} ${src(lay.scene_src)}</p><ul class="items">${items}</ul><p class="tools">${esc(lay.tools.join(" · "))}</p>` };
+      html: `<p class="stmt">${esc(lay.statement)}</p><p class="plain">${esc(PLAIN[d])}</p><p>${esc(lay.scene)} ${where(lay.scene_src)} ${src(lay.scene_src)}</p><ul class="items">${items}</ul><p class="tools">${esc(lay.tools.join(" · "))}</p>${extra}` };
+  }
+  function numbersHtml() {
+    return `<h3>Numbers you can check</h3><table class="nums"><tbody>${SHOW.numbers.map((x) => `<tr><th>${esc(x.what)}</th><td><a href="${x.link}" rel="noopener">${esc(x.value)}</a><br><small>${esc(x.how)}</small></td></tr>`).join("")}</tbody></table>` +
+      `<h3>Tests, re-run on ${esc(SHOW.run_on)}</h3><table class="nums"><tbody>${SHOW.tests.map((t) => `<tr><th>${esc(data.sources[t.src].label)}</th><td>${esc(t.result)}<br><small><a href="${t.url}" rel="noopener">commit ${t.commit.slice(0, 7)}</a> · ${esc(t.command)}</small></td></tr>`).join("")}</tbody></table>`;
+  }
+  function civicPanel(id) {
+    const c = P.civic.find((x) => x.id === id);
+    if (id === "open") return { k: "Around town", h: "Unfinished work", html: `<p>Five buildings are under scaffolding. Each is an item the profile lists as not finished.</p><ul class="items">${data.poam.map((o, i) => `<li><b>${esc(o.id)}.</b> ${esc(o.item)}<br>${where(o.src)} ${src(o.src)} <button type="button" class="chip" data-go="open:${i}">Show me</button></li>`).join("")}</ul>` };
+    const k = "Around town";
+    if (id === "townhall") return { k, h: c.label, html: `<p>Leadership, as the profile records it.</p><ul class="items">${data.leadership.map((x) => `<li>${esc(x.text)}<br>${where(x.src)} ${src(x.src)}</li>`).join("")}</ul>` };
+    if (id === "history") return { k, h: c.label, html: `<p>Four eras, newest first.</p><ol class="items eras">${data.timeline.map((t) => `<li><b>${esc(t.from)} – ${esc(t.to)}</b><br>${esc(t.title)}. ${esc(t.scope)}</li>`).join("")}</ol>${counted(0, "lamps by the door, one for each year")}` };
+    if (id === "school") { const e = data.subject.education; return { k, h: c.label, html: `<p class="stmt">${esc(e.name)}</p><p>${esc(e.detail)}</p>` }; }
+    if (id === "post") { const x = data.subject.contact; return { k, h: c.label, html: `<p>${esc(data.subject.location)}</p><p><a class="go" href="mailto:${esc(x.email)}">${esc(x.email)}</a></p><p><a class="go" href="${esc(x.github)}" rel="noopener">${esc(x.github.replace("https://", ""))}</a></p>` }; }
+    if (id === "news") return { k, h: c.label, html: `<p>Field notes: what was built, what broke and what was fixed, written as it happened.</p><p><a class="go" href="${HERE("../../journal/")}">Read the field notes</a></p>` };
+    if (id === "clouds") return { k, h: c.label, html: counted(1, "banners on the north tower, one for each cloud, named in plain text") };
   }
   function openPanel(id) {
     const p = panelFor(id);
-    $("p-k").textContent = p.k; $("p-h").textContent = p.h; $("p-body").innerHTML = p.html;
+    $("p-k").textContent = p.k; $("p-h").textContent = p.h; $("p-body").innerHTML = p.html; $("panel").scrollTop = 0;
     $("panel").hidden = false; body.classList.add("panel-open"); $("cap").hidden = true; $("places").hidden = true; $("hint").hidden = true;
     $("panel").focus({ preventScroll: true }); h.panel = id;
   }
   function closePanel() { $("panel").hidden = true; body.classList.remove("panel-open"); h.panel = null; }
   $("panel-x").addEventListener("click", () => { closePanel(); flyTo("overview"); });
   $("p-body").addEventListener("click", (e) => {
-    const g = e.target.closest("[data-go]"); if (g) { flyTo(g.dataset.go, true); return; }
+    const g = e.target.closest("[data-go]"); if (g) { const id = g.dataset.go; if (id === "civic:open") openPanel(id); else flyTo(id, true); return; }
     const d = e.target.closest("[data-doc]"); if (d) { e.preventDefault(); toDocument(); history.replaceState(null, "", "#" + d.dataset.doc); document.getElementById(d.dataset.doc)?.scrollIntoView(); }
   });
-  // the places list: every district, one tap away, by touch or keyboard
+  // the places list: every district and every civic building, one tap away, by touch or keyboard
   const pl = $("pl-list");
-  const placesData = [...ORDER.map((d, i) => [d, NAMES[d], `${L[d].title} · ${L[d].question}${d === "identity" ? "" : " · being built"}`]), ["overview", "The whole city", "Back to where you started"]];
-  for (const [id, name, sub] of placesData) { const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.dataset.go = id; b.innerHTML = `${esc(name)}<span>${esc(sub)}</span>`; li.append(b); pl.append(li); }
-  const hall = document.createElement("li"); hall.innerHTML = `<a class="go wide" href="../hall/">The factory hall: defend the line</a>`; pl.append(hall);
-  pl.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (!b) return; $("places").hidden = true; flyTo(b.dataset.go, b.dataset.go !== "overview"); });
+  const group = (t) => { const li = document.createElement("li"); li.className = "pl-g"; li.textContent = t; pl.append(li); };
+  const entry = (id, name, sub) => { const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.dataset.go = id; b.innerHTML = `${esc(name)}<span>${esc(sub)}</span>`; li.append(b); pl.append(li); };
+  group("The six districts");
+  ORDER.forEach((d) => entry(d, NAMES[d], `${L[d].title} · ${L[d].question}`));
+  group("Around town");
+  for (const c of P.civic) entry("civic:" + c.id, c.label, c.sub);
+  entry("civic:open", "Unfinished work", "five open items, under scaffolding");
+  entry("overview", "The whole city", "Back to where you started");
+  const hall = document.createElement("li"); hall.innerHTML = `<a class="go wide" href="${HERE("../hall/")}">The factory hall: defend the line</a>`; pl.append(hall);
+  pl.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (!b) return; $("places").hidden = true; if (b.dataset.go === "civic:open") { openPanel("civic:open"); return; } flyTo(b.dataset.go, b.dataset.go !== "overview"); });
   $("places-b").addEventListener("click", () => { const p = $("places"); p.hidden = !p.hidden; if (!p.hidden) { closePanel(); p.querySelector("button").focus(); } poke(); });
+  $("contact-b").addEventListener("click", () => { wake(); flyTo("civic:post", true); });
   $("places-x").addEventListener("click", () => { $("places").hidden = true; $("places-b").focus(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("places").hidden) { $("places").hidden = true; $("places-b").focus(); } else if (!$("panel").hidden) closePanel(); } poke(); });
 
+  // a close view must see its building: try a few heights, distances and angles, and keep the first with a clear line
+  const clear = new Set(["overview", "identity", "network"]);
+  // blockers are boxes, not meshes: every building, landmark and house, so the search costs a few hundred box tests, not a frame
+  const blockers = [];
+  for (const [id, g] of Object.entries(OUT)) blockers.push({ id, g, box: new Box3().setFromObject(g) });
+  for (const g of [town.factory.g, town.bank.g, town.court.g, town.gate.g]) blockers.push({ g, box: new Box3().setFromObject(g) });
+  for (const l of town.houses.lots) { const r = Math.max(l.w, l.d) * 0.6; blockers.push({ box: new Box3(new Vector3(l.x - r, 0, l.z - r), new Vector3(l.x + r, l.h + l.w * 0.9, l.z + r)) }); }
+  const LAND = { workload: town.factory.g, data: town.bank.g, detection: town.tower.g, evidence: town.court.g };
+  function clearView(id) {
+    if (clear.has(id) || !(OUT[id] || LAND[id])) return; clear.add(id);
+    const v = VIEW[id], own = OUT[id] || LAND[id], cp = new Vector3(), dir = new Vector3(), hit = new Vector3(), rc = new Ray();
+    for (const phi of [v.phi, 1.0, 0.86, 0.72, 0.6]) for (const dr of [0, 1.5, 3.5]) for (const dt of [0, 0.3, -0.3, 0.6, -0.6]) {
+      const c = { target: v.target, theta: v.theta + dt, phi, radius: v.radius + dr }; orbitPose(cp, _a, c, false);
+      dir.copy(cp).sub(v.target); const dist = dir.length(); dir.normalize(); rc.set(v.target.clone().addScaledVector(dir, 0.8), dir);
+      if (!blockers.some((b) => b.g !== own && rc.intersectBox(b.box, hit) && hit.distanceTo(rc.origin) < dist - 0.8)) { Object.assign(v, { theta: c.theta, phi, radius: c.radius }); return; }
+    }
+  }
   function flyTo(id, open = false) {
+    clearView(id);
     const v = VIEW[id]; if (!v) return;
     if (mode === "opening") endOpening(true);
     const from = { target: cam.target.clone(), theta: cam.theta, phi: cam.phi, radius: cam.radius };
@@ -359,13 +435,15 @@ async function boot() {
   }
 
   // ---------------------------------------------------------------- start
+  // compile every shader now, behind the still, so no building stalls a frame the first time it comes into view
+  renderer.compile(scene, camera);
   body.classList.remove("boot"); $("skip-b").textContent = "Skip"; $("cap").hidden = false;
   if ((store.get(SEEN) && !Q.has("opening")) || window.__skipEarly) { mode = "opening"; endOpening(false); dawn = { t: 0, from: localHour(), to: Q.has("hour") ? +Q.get("hour") : localHour() }; }
   else startOpening();
   h.ready = true;
   Object.assign(h, {
     frame: (dt) => frame(dt), mode: () => mode, openT: () => openT, dur: opening.dur, marks: opening.marks, renderer, scene, camera, fps: () => fps,
-    api: { skip: () => endOpening(true), replay: startOpening, fly: (id, open = true) => flyTo(id, open), pick, panel: () => h.panel, places: () => $("places-b").click(), sound: (on) => setOn(on), info: () => ({ running, mode, cam: [cam.theta, cam.phi, cam.radius].map((v) => +v.toFixed(3)), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, ratio: Qual.ratio, shadows: Qual.shadows }) },
+    api: { skip: () => endOpening(true), replay: startOpening, fly: (id, open = true) => flyTo(id, open), pick, panel: () => h.panel, places: () => $("places-b").click(), sound: (on) => setOn(on), counts: () => town.dist.counts, views: () => Object.keys(VIEW), info: () => ({ running, mode, cam: [cam.theta, cam.phi, cam.radius].map((v) => +v.toFixed(3)), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, ratio: Qual.ratio, shadows: Qual.shadows }) },
   });
   if (!CAPTURE) poke();
 }
