@@ -17,6 +17,7 @@ export function keepOutOf(P) {
   for (const list of Object.values(P.items)) for (const s of list) if (s.a != null) add(s, s.w, s.d);
   for (const s of P.civic) if (s.a != null) add(s, s.w, s.d);
   for (const s of P.open) add(s, 2.8, 2.6);
+  for (const q of P.quarters || []) { const a = q.a * D; for (const r of [q.r - 1.0, q.r + 1.0]) out.push([Math.sin(a) * r, Math.cos(a) * r, 0.9]); }   // the arch's two posts
   return out;
 }
 
@@ -192,14 +193,25 @@ export function buildDistricts(root, P, data, town) {
     if (s.bridge === 2) { for (const leaf of b.leaves) leaf.rotation.x = -leaf.userData.dir * 1.25; b.warn.material = new MeshBasicMaterial({ color: 0xFF3B2F, toneMapped: false }); }   // sealed: this bridge never comes down
     out["network:" + i] = b.g;
   });
-  for (const d of ["workload", "data", "detection", "evidence"]) {
+  for (const d of ["identity", "workload", "data", "detection", "evidence"]) {
     P.items[d].forEach((s, i) => {
+      if (d === "identity" && s.a == null) { out[d + ":" + i] = town.identity.buildings[i]; return; }   // the gate's own shops are built with the gate
       if (s.landmark) { out[d + ":" + i] = { data: town.bank.g }[d]; return; }
       out[d + ":" + i] = place(root, d + ":" + i, s, i, live, s.label, s.sub);
     });
   }
-  // the identity district's four shops already exist
-  town.identity.buildings.forEach((b, i) => (out["identity:" + i] = b));
+  // the quarters: an arch over the ring road with the quarter's name, and a cool lit band under each of its buildings' eaves
+  const quarters = {};
+  for (const q of P.quarters || []) {
+    const a = q.a * D, g = new Group(); at(g, Math.sin(a) * q.r, 0, Math.cos(a) * q.r, a + Math.PI / 2); root.add(g);   // spans the road, crosswise
+    const steel = mat(0x3a4450, 0.4, 0.7), band = new MeshBasicMaterial({ color: 0x7FE0FF, toneMapped: false });
+    for (const sx of [-1, 1]) { g.add(at(box(0.22, 3.6, 0.22, steel), sx * 1.0, 1.8, 0)); g.add(at(box(0.3, 0.12, 0.3, steel), sx * 1.0, 0.06, 0)); }
+    g.add(at(box(2.5, 0.2, 0.22, steel), 0, 3.6, 0)); g.add(at(box(2.3, 0.05, 0.24, band), 0, 3.46, 0));
+    for (const side of [0, 1]) { const p = sign(q.label.toUpperCase(), { w: 2.1, h: 0.42, bg: "#0E1A24", fg: "#7FE0FF", px: 78, sub: q.sub, lit: true }); p.position.set(0, 3.05, side ? -0.14 : 0.14); p.rotation.y = side ? Math.PI : 0; g.add(p); }
+    g.userData.place = "quarter:" + q.id; shadow(g); out["quarter:" + q.id] = g; quarters[q.id] = g;
+    for (const id of q.places) { const b = out[id], s = P.items[id.split(":")[0]][+id.split(":")[1]];
+      b.add(at(box(s.w + 0.06, 0.07, s.d + 0.06, band), 0, s.h - 0.06, 0)); }   // the quarter's own colour, so its three buildings read as one place
+  }
 
   // the counted things
   const yard = out["workload:0"], ys = P.items.workload[0];

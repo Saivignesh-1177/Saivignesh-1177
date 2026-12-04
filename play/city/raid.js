@@ -1,0 +1,260 @@
+// The break-ins: the visitor picks an attack and sets one switch per layer; the intruder walks the attack's route and
+// each step answers by its switch. This is a model, not a recording, and says so. A step marked "real rule" runs the
+// tool's own rule (the ports in ../firewall, ../guardrail, ../scanner, ../auditor, ../detection) on an input taken
+// from that repository's own tests, and the run follows what the rule answers. Everything is a function of the run's
+// own clock, so a run can be stopped, replayed or filmed.
+import { Group, Mesh, BoxGeometry, SphereGeometry, MeshBasicMaterial, PointLight, Vector3, MathUtils, Raycaster } from "../vendor/three-0.187.0/three.module.js";
+import { E } from "./director.js";
+import { fx } from "./snd.js";
+import { mat, sign } from "./kit.js";
+import { R } from "./town.js";
+
+const V = (x, y, z) => new Vector3(x, y, z);
+const span = (t, a, b) => MathUtils.clamp((t - a) / (b - a), 0, 1);
+// the gate's own shops are built in town.js, with these sizes (w, h, d)
+const GATE_SHOPS = { "identity:0": [3.0, 3.6, 2.6], "identity:1": [3.0, 3.8, 2.6], "identity:2": [2.6, 3.0, 2.4] };
+
+// ---------------------------------------------------------------- the real rules, loaded only when a run needs them
+const RULES = {
+  async firewall(input, want) {
+    const { scan } = await import("../firewall/pifw.js");
+    const r = scan(input), ids = r.findings.map((f) => f.rule_id);
+    const ok = r.verdict === want.verdict && want.rules.every((x) => ids.includes(x));
+    return { ok, said: `${r.verdict} · ${r.findings.map((f) => `${f.rule_id} ${f.name}`).join(", ")} · score ${r.score}` };
+  },
+  async guardrail(input, want) {
+    const { Guard, ToolPolicy, Session } = await import("../guardrail/guardrails.js");
+    const g = new Guard({ http_get: ToolPolicy({ risk: "low", allowed_domains: ["example.com"] }) }, () => 0);   // the policy of the repo's own URL tests
+    const d = g.check(new Session(), "http_get", { url: input });
+    return { ok: d.action === want.action, said: `${d.action} · ${d.reason}` };
+  },
+  async scanner(input, want) {
+    const { scanPickleBytes } = await import("../scanner/modelscan.js");
+    const refs = Object.fromEntries(scanPickleBytes(Uint8Array.from(input, (c) => c.charCodeAt(0))).map((i) => [i.ref, i.severity]));
+    const ok = JSON.stringify(refs) === JSON.stringify(want.refs);
+    return { ok, said: Object.entries(refs).map(([k, v]) => `${k}: ${v}`).join(", ") || "nothing found" };
+  },
+  async auditor(input, want) {
+    const { auditText } = await import("../auditor/ghaudit.js");
+    const f = auditText(input).findings, hit = f.find((x) => x.rule === want.rule && x.severity === want.severity);
+    return { ok: !!hit, said: hit ? `${hit.rule} ${hit.severity}: ${hit.message}` : `no ${want.rule} finding` };
+  },
+  async detection(input, want) {
+    const [{ loadRules, loads, run }, proof] = await Promise.all([import("../detection/detlab.js"), fetch(new URL("../detection/proof.json", import.meta.url)).then((r) => r.json())]);
+    const ev = loads(JSON.stringify({ UtcTime: "2026-10-30T10:08:00Z", product: "linux", EventID: "execve", CommandLine: input }));
+    const hit = run(loadRules(proof.rules), [ev]).find((a) => a.rule_id === want.rule);
+    return { ok: !!hit, said: hit ? `${hit.rule_id} ${hit.title} · ${hit.level}` : `no ${want.rule} alert` };
+  },
+};
+export function runRule(rule) { return RULES[rule.tool](rule.input, rule.expect).catch((e) => ({ ok: false, said: "the rule could not run here: " + e.message })); }
+
+export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS }) {
+  // ---------------------------------------------------------------- the effects, made once (a light added later would recompile every shader)
+  const flash = new PointLight(0xFF3B2F, 0, 10, 1.6); scene.add(flash);
+  const steel = mat(0x7d868f, 0.35, 0.8);
+  const shutter = new Group(); scene.add(shutter); shutter.visible = false;
+  const slats = new Group(); shutter.add(slats);
+  for (let i = 0; i < 9; i++) slats.add(Object.assign(new Mesh(new BoxGeometry(1.5, 0.22, 0.06), steel), { castShadow: true })).children.at(-1).position.set(0, -0.12 - i * 0.23, 0);
+  const lintel = new Mesh(new BoxGeometry(1.7, 0.2, 0.18), mat(0x2a2c30, 0.45, 0.75)); lintel.position.y = 0.05; shutter.add(lintel);
+  const prize = new Mesh(new BoxGeometry(0.26, 0.2, 0.2), new MeshBasicMaterial({ color: 0xFFC46B, toneMapped: false })); prize.visible = false; scene.add(prize);
+  const orb = new Mesh(new SphereGeometry(0.11, 12, 8), new MeshBasicMaterial({ color: 0xFFE08A, toneMapped: false })); orb.visible = false; scene.add(orb);
+  const stamp = sign("WRITTEN DOWN", { w: 1.6, h: 0.42, bg: "#F3EAD3", fg: "#9E2B2B", px: 80, sub: "sealed · sha-256", lit: true }); stamp.visible = false; scene.add(stamp);
+  for (const m of [prize, orb, stamp]) m.raycast = () => {};
+  shutter.traverse((c) => (c.raycast = () => {}));
+
+  // ---------------------------------------------------------------- where a step happens: the door of its place, and which way is out
+  function siteOf(id) {
+    const g = OUT[id], [d, i] = id.split(":"); g.updateMatrixWorld(true);
+    if (d === "network") {   // a bridge: he comes from outside the moat, the leaves rise in front of him
+      const b = town.bridges.find((x) => x.g === g);
+      return { kind: "bridge", b, door: g.localToWorld(V(0, 0, R.moatOut + 0.2)), out: g.localToWorld(V(0, 0, R.moatOut + 1.2)).sub(g.localToWorld(V(0, 0, R.moatOut + 0.2))).normalize(), side: g.localToWorld(V(1, 0, 0)).sub(g.localToWorld(V(0, 0, 0))).normalize(), w: 2.8, h: 2.5 };
+    }
+    if (id === "data:0") { const bg = town.bank.g; return { kind: "vault", door: bg.localToWorld(V(0, 0.45, 2.25)), out: bg.localToWorld(V(0, 0, 1)).sub(bg.localToWorld(V(0, 0, 0))).normalize(), side: bg.localToWorld(V(1, 0, 0)).sub(bg.localToWorld(V(0, 0, 0))).normalize(), w: 3, h: 3.2 }; }
+    const s = P.items[d][+i], [w, h, dd] = s.w ? [s.w, s.h, s.d] : GATE_SHOPS[id];
+    return { kind: "door", door: g.localToWorld(V(0, 0, dd / 2 + 0.04)), out: g.localToWorld(V(0, 0, 1)).sub(g.localToWorld(V(0, 0, 0))).normalize(), side: g.localToWorld(V(1, 0, 0)).sub(g.localToWorld(V(0, 0, 0))).normalize(), w, h, g };
+  }
+  // the camera for a step: it must see him and the door together, so it tries a ring of positions round the spot and
+  // keeps the one with a clear line of sight to both, preferring a view from out in front, a little to one side
+  const narrow = () => innerWidth < innerHeight * 0.8;
+  const ray = new Raycaster(), _c = V(0, 0, 0), _d = V(0, 0, 0);
+  const blocked = (from, to) => { _d.subVectors(to, from); const len = _d.length(); ray.set(from, _d.divideScalar(len)); ray.far = len - 0.2; ray.near = 0.25;
+    return ray.intersectObjects(scene.children, true).some((h) => h.object.visible && !h.object.isPoints && !h.object.isSprite && !isHim(h.object)); };
+  const isHim = (o) => { for (; o; o = o.parent) if (o === I.g) return true; return false; };
+  function shotOf(site, stand, far = 1) {
+    const at = stand.clone().lerp(site.door, 0.4); at.y = Math.max(stand.y, 0) + 1.2;
+    const head = stand.clone().setY(Math.max(stand.y, 0) + 1.3), doorTop = site.door.clone().setY(site.door.y + Math.min(site.h, 3) * 0.6);
+    const pref = Math.atan2(site.out.x + site.side.x * 0.55, site.out.z + site.side.z * 0.55);
+    const base = (site.kind === "bridge" ? 8.5 : 7.2) * (narrow() ? 1.4 : 1) * far;
+    let best = null;
+    for (const rk of [1, 0.78, 0.6]) for (const phi of [1.12, 0.92, 0.72]) for (let k = 0; k < 24; k++) {
+      const theta = pref + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12), r = base * rk;
+      _c.set(at.x + r * Math.sin(phi) * Math.sin(theta), at.y + r * Math.cos(phi), at.z + r * Math.sin(phi) * Math.cos(theta));
+      const turn = Math.abs(Math.atan2(Math.sin(theta - pref), Math.cos(theta - pref)));
+      const score = (blocked(_c, head) ? 100 : 0) + (blocked(_c, doorTop) ? 40 : 0) + turn * 6 + (1 - rk) * 8 + Math.abs(phi - 1.0) * 4;
+      if (!best || score < best.score) best = { score, theta, phi, radius: r };
+      if (score < 1.5) break;
+    }
+    return { target: at, theta: best.theta, phi: best.phi, radius: best.radius };
+  }
+
+  // ---------------------------------------------------------------- a run
+  let run = null;
+  const L = Object.fromEntries(data.layers.map((l) => [l.id, l]));
+  function start(id, sw) {
+    const raid = RAIDS.raids.find((r) => r.id === id);
+    run = { raid, sw: { ...sw }, i: -1, t: 0, beat: null, log: [], lost: [], seen: null, recorded: null, stopped: null, done: false };
+    I.g.visible = false; I.P.last = null; I.yawHold = null; for (const k in I.P.target) { I.P.target[k] = 0; I.P.cur[k] = 0; }
+    next();
+    return run;
+  }
+  const logBeat = () => { const b = run.beat; if (b && !b.prize && !b.logged) { b.logged = true; run.log.push({ st: b.st, outcome: b.outcome, rule: b.rule }); } };
+  function next() {
+    logBeat(); run.i++; run.t = 0;
+    const st = run.raid.steps[run.i];
+    if (!st) { run.beat = prizeBeat(); return; }
+    run.beat = stepBeat(st);
+  }
+  function stop() { if (!run) return; reset(); run = null; }
+  function reset() {
+    shutter.visible = false; flash.intensity = 0; prize.visible = false; orb.visible = false; stamp.visible = false; I.g.visible = false;
+    for (const b of town.bridges) for (const leaf of b.leaves) leaf.rotation.x = b === town.bridges[2] ? -leaf.userData.dir * 1.25 : 0;   // the sealed range's bridge stays up
+  }
+
+  // one step: he creeps up, tries, and the layer answers by its switch
+  function stepBeat(st) {
+    const site = siteOf(st.ref), on = run.sw[st.layer];   // a step happens at the building of the statement that covers it
+    const from = site.door.clone().addScaledVector(site.out, 4.6).addScaledVector(site.side, 1.6); from.y = Math.max(0, site.door.y);
+    const stand = site.door.clone().addScaledVector(site.out, site.kind === "bridge" ? 1.1 : 1.25); stand.y = Math.max(0, site.door.y);
+    const b = { st, site, on, from, stand, shot: shotOf(site, stand), rule: null, ruleSaid: null, outcome: null, T: { arrive: 2.6, act: 3.2, hit: 3.7, end: on && st.effect === "stop" ? 7.4 : 6.4 } };
+    if (st.loss && on) { b.T.loss = 3.8; b.T.hit = 5.0; b.T.end = 8.6; }
+    if (st.rule) runRule(st.rule).then((r) => { b.rule = r; });
+    b.cues = new Set();
+    I.P.last = null; I.place(from.x, from.z, Math.atan2(stand.x - from.x, stand.z - from.z), 0); I.g.position.y = from.y; I.g.visible = true;
+    I.set("crouch", 0.35); I.set("look", 0); I.set("recoil", 0); I.set("armsUp", 0); I.set("shield", 0); I.set("reachR", 0);
+    return b;
+  }
+
+  function prizeBeat() {
+    const last = run.beat?.site || siteOf("data:0");
+    const from = last.door.clone(), to = last.door.clone().addScaledVector(last.out, 4).addScaledVector(last.side, -2.4); to.y = 0;
+    const mid = from.clone().lerp(to, 0.5);   // the camera holds the whole walk out: framed on its middle, stood further back
+    return { prize: true, site: last, shot: shotOf({ ...last, door: from }, mid, 1.35), T: { end: 6.2 }, cues: new Set(), from, to };
+  }
+
+  // ---------------------------------------------------------------- the clock
+  function update(dt) {
+    if (!run || run.done) return null;
+    run.t += dt; const t = run.t, b = run.beat;
+    const cue = (k, at, fn) => { if (t >= at && !b.cues.has(k)) { b.cues.add(k); fn(); } };
+    let shake = 0;
+    if (b.prize) {
+      // he walks out with it: the thing that would have been lost glows in his hands
+      const k = E.inOut(span(t, 0.4, 3.6)); const p = V(0, 0, 0).lerpVectors(b.from, b.to, k); p.y = Math.max(0, b.from.y * (1 - k));
+      I.g.visible = true; I.place(p.x, p.z, Math.atan2(b.to.x - b.from.x, b.to.z - b.from.z), dt, k > 0.1 && k < 0.9); I.g.position.y = p.y;
+      I.set("reachR", 0.7); I.set("reachL", 0.7); I.set("crouch", 0.1);
+      prize.visible = true; prize.position.copy(I.g.position).add(V(0, 1.02, 0)).addScaledVector(V(Math.sin(I.g.rotation.y), 0, Math.cos(I.g.rotation.y)), 0.34);
+      flash.color.setHex(0xFF3B2F); flash.position.copy(I.g.position).add(V(0, 2, 0)); flash.intensity = 6 + 3 * Math.sin(t * 6);
+      cue("lost", 0.3, () => { run.lost.push(run.raid.prize); fx.lost(); });
+      if (t >= b.T.end) finish();
+      return { shot: b.shot, phase: "prize", shake: 0, t };
+    }
+    const { st, site, on, from, stand, T } = b;
+    // the approach: a careful creep, eased, with a look round before he tries
+    const k = E.inOut(span(t, 0.5, T.arrive));
+    const p = V(0, 0, 0).lerpVectors(from, stand, k);
+    const yawTo = Math.atan2(site.door.x - p.x, site.door.z - p.z);
+    if (t < T.arrive + 0.05) I.place(p.x, p.z, k < 0.98 ? Math.atan2(stand.x - from.x, stand.z - from.z) : yawTo, dt);
+    cue("look", T.arrive - 0.7, () => { I.set("look", 0.6, 5); });
+    cue("look2", T.arrive - 0.25, () => { I.set("look", -0.3, 6); });
+    cue("try", T.act, () => { I.set("look", 0, 6); I.set("crouch", 0.12, 6); I.set("reachR", 0.9, 7); });
+    // the real rule must have answered before the moment it decides; until then he waits at the door
+    if (st.rule && !b.rule && t > T.hit - 0.05) { run.t = T.hit - 0.05; return { shot: b.shot, phase: "rule", shake: 0, t }; }
+    const holds = on && (!st.rule || (b.rule ? b.rule.ok : true));   // before it answers (a few milliseconds) the rule is assumed to hold; nothing is decided until it has   // a switched-on layer holds; a real rule holds only if the rule itself says so
+    if (st.loss && on) {   // the one thing this identity may read leaves in his hand before the rest is refused
+      cue("loss", T.loss, () => { orb.visible = true; run.lost.push(st.loss); fx.lost(); });
+      if (orb.visible) { const q = E.out(span(t, T.loss, T.loss + 0.9)); orb.position.lerpVectors(site.door.clone().add(V(0, 1.4, 0)), I.g.position.clone().add(V(0, 1.05, 0)).addScaledVector(site.out, -0.25), q); }
+    }
+    if (st.effect === "stop" && holds) {
+      cue("hit", T.hit, () => {
+        b.outcome = "stopped"; run.stopped = st; I.set("recoil", 1, 16); I.set("armsUp", 0.55, 14); I.set("reachR", 0, 10);
+        if (site.kind === "bridge") fx.chains(); else if (site.kind === "vault") fx.clunk(); else fx.shut();
+        setTimeout(() => fx.refused(), 120);
+      });
+      cue("settle", T.hit + 0.7, () => { I.set("recoil", 0.25, 3); I.set("armsUp", 0, 3); I.set("crouch", 0.3, 4); });
+      if (t >= T.hit) {
+        const u = t - T.hit;
+        shake = Math.exp(-u * 7) * 0.09;
+        flash.color.setHex(0xFF3B2F); flash.position.copy(site.door).add(V(0, 2.2, 0)).addScaledVector(site.out, 1.2); flash.intensity = 22 * Math.exp(-u * 1.6) * (0.75 + 0.25 * Math.sin(u * 18));
+        // he is pushed back a step, with weight
+        const back = E.out(span(t, T.hit, T.hit + 0.5)); const q = stand.clone().addScaledVector(site.out, 0.7 * back); I.place(q.x, q.z, yawTo, dt);
+        if (site.kind === "bridge") { const lift = 1.25 * E.back(span(t, T.hit, T.hit + 1.2)); for (const leaf of site.b.leaves) leaf.rotation.x = -leaf.userData.dir * lift; }
+        else if (site.kind === "vault") { const bolt = E.back(span(t, T.hit, T.hit + 0.25)); town.bank.bolts.children.forEach((bb, j) => { const a = j / 10 * Math.PI * 2, r = 1.0 + 0.22 * bolt; bb.position.set(Math.cos(a) * r, Math.sin(a) * r, 0.18); }); }
+        else {   // a steel shutter crashes down over the door, bounces once on the sill
+          shutter.visible = true; const top = Math.min(site.h - 0.35, 2.3);
+          shutter.position.copy(site.door).add(V(0, top, 0)).addScaledVector(site.out, 0.12); shutter.rotation.set(0, Math.atan2(site.out.x, site.out.z), 0);
+          slats.scale.y = 0.05 + 0.95 * Math.min(1, top / 2.1) * E.slam(span(t, T.hit, T.hit + 0.42));
+        }
+      } else if (t >= T.hit - 0.2 && site.kind === "door") {   // anticipation: the shutter shows its edge just before it falls
+        shutter.visible = true; const top = Math.min(site.h - 0.35, 2.3);
+        shutter.position.copy(site.door).add(V(0, top + 0.04 * E.out(span(t, T.hit - 0.2, T.hit)), 0)).addScaledVector(site.out, 0.12); shutter.rotation.set(0, Math.atan2(site.out.x, site.out.z), 0); slats.scale.y = 0.05;
+      }
+      if (t >= T.end) finish();
+    } else if (st.effect === "see" && holds) {
+      // the watchtower's light swings onto him and holds; the bell rings
+      cue("hit", T.hit, () => { b.outcome = "seen"; run.seen = st; fx.hum(); I.set("shield", 1, 10); I.set("recoil", 0.5, 10); I.set("crouch", 0.05, 10); });
+      cue("bell", T.hit + 0.4, () => fx.alarm());
+      cue("off", T.hit + 1.6, () => { I.set("shield", 0.3, 4); I.set("recoil", 0, 4); });
+      if (t >= T.hit - 0.35) {
+        const tw = town.tower, tgt = I.g.position.clone();
+        const sweep = V(Math.sin(t * 0.55) * 10 - 6, 0, Math.cos(t * 0.55) * 10 - 2).lerp(tgt, E.out(span(t, T.hit - 0.35, T.hit + 0.1)));
+        tw.head.lookAt(sweep); tw.pool.position.set(sweep.x, 0.06, sweep.z); tw.pool.material.opacity = 0.6; tw.spot.intensity = 420;
+        tw.bell.rotation.z = t > T.hit + 0.4 ? Math.sin((t - T.hit - 0.4) * 9) * 0.5 * Math.exp(-(t - T.hit - 0.4) * 0.9) : 0;
+        flash.color.setHex(0xFFF0C8); flash.position.copy(I.g.position).add(V(0, 3, 0)); flash.intensity = 10 * E.out(span(t, T.hit - 0.2, T.hit + 0.2));
+      }
+      if (t >= T.end) { flash.intensity = 0; next(); }
+    } else if (st.effect === "record" && holds) {
+      cue("hit", T.hit, () => { b.outcome = "recorded"; run.recorded = st; stamp.visible = true; });
+      [0, 0.25, 0.5].forEach((d, j) => cue("q" + j, T.hit + d, () => fx.quill()));
+      cue("stamp", T.hit + 0.9, () => fx.stamp());
+      if (stamp.visible) { const s = E.back(span(t, T.hit + 0.85, T.hit + 1.2)) * 0.9 + 0.1 * span(t, T.hit, T.hit + 0.85); stamp.scale.setScalar(Math.max(0.01, s)); stamp.position.copy(site.door).add(V(0, Math.min(site.h, 3) + 0.9, 0)).addScaledVector(site.out, 0.6); stamp.rotation.set(0, Math.atan2(site.out.x, site.out.z), -0.08); }
+      flash.color.setHex(0xFFB863); flash.position.copy(site.door).add(V(0, 2, 0)).addScaledVector(site.out, 1); flash.intensity = t > T.hit ? 8 * Math.exp(-(t - T.hit) * 0.8) : 0;
+      if (t >= T.end) { stamp.visible = false; flash.intensity = 0; next(); }
+    } else {
+      // switched off, or the rule let it pass: he slips through the door and is gone
+      cue("hit", T.hit, () => { b.outcome = st.effect === "stop" ? "through" : st.effect === "see" ? "unseen" : "unrecorded"; if (st.effect === "see") run.seen ??= false; if (st.effect === "record") run.recorded ??= false; fx.slip(); });
+      if (st.effect === "stop" && t >= T.hit) {
+        const q = E.inOut(span(t, T.hit + 0.2, T.hit + 1.6)); const pp = stand.clone().lerp(site.door.clone().addScaledVector(site.out, -0.6), q);
+        I.place(pp.x, pp.z, yawTo, dt); I.set("reachR", 0, 6); I.set("crouch", 0.3, 6);
+        if (site.kind === "bridge") { const lift = 0; for (const leaf of site.b.leaves) leaf.rotation.x = lift; }
+        if (q >= 1) I.g.visible = false;
+      }
+      if (t >= T.end - 1.2) next();
+    }
+    return { shot: b.shot, phase: "step", shake, t };
+  }
+  function finish() {
+    if (run.done) return;
+    logBeat(); run.done = true;
+    // the log of the run: every step reached, what it did, and what the visitor's switches were
+    run.result = {
+      raid: run.raid, sw: run.sw, stopped: run.stopped, lost: run.lost, seen: run.seen, recorded: run.recorded, log: run.log,
+      steps: run.raid.steps.slice(0, run.stopped ? run.raid.steps.indexOf(run.stopped) + 1 : run.raid.steps.length),
+    };
+  }
+  // what the caption says now
+  function caption() {
+    if (!run) return null;
+    const b = run.beat, n = run.raid.steps.length, head = `Break-in · ${run.raid.title}`;
+    if (!b) return null;
+    if (b.prize) return { k: `${head} · it got through`, t: "What would have been lost: " + run.raid.prize, s: "model · nothing stopped him on this route with these switches" };
+    const st = b.st, lay = L[st.layer], sw = run.sw[st.layer] ? "on" : "off";
+    const ruleLine = st.rule ? (b.rule ? `real rule, run just now in your browser: ${b.rule.said}${run.sw[st.layer] ? "" : " · switched off, so not used"}` : "real rule: running it in your browser…") : "";
+    const mark = st.mark === "recorded" ? `recorded · ${st.evidence.text}` : st.mark === "real rule" ? ruleLine : "model · this outcome is not measured";
+    const where = (() => { const [d, i] = st.ref.split(":"); return P.items[d][+i].label; })();
+    const said = b.outcome == null ? (run.t < b.T.act ? (run.i === 0 ? run.raid.plain : `He moves on: ${where}.`) : "") : null;
+    let text = said ?? (b.outcome === "stopped" || b.outcome === "seen" || b.outcome === "recorded" ? st.on : st.rule && run.sw[st.layer] && b.rule && !b.rule.ok ? "The rule did not answer as recorded, so he gets through." : st.off);
+    if (st.loss && run.sw[st.layer] && b.outcome == null && run.t >= b.T.loss) text = "Lost: " + st.loss;
+    return { k: `${head} · step ${run.i + 1} of ${n} · ${lay.title} is ${sw}`, t: text, s: b.outcome == null && run.t < b.T.act ? "" : mark };
+  }
+  return { start, stop, update, caption, reset, get run() { return run; }, siteOf };
+}

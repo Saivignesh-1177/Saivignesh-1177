@@ -49,21 +49,22 @@ def outputs():
     d = json.loads(raw.decode("utf-8"))
     P = json.loads((ROOT / "play/city/places.json").read_text(encoding="utf-8"))
     S = json.loads((ROOT / "play/city/showme.json").read_text(encoding="utf-8"))
+    Rd = json.loads((ROOT / "play/city/raids.json").read_text(encoding="utf-8"))
     files = {ROOT / "assets/favicon.svg": seal(len(d["layers"]), "#9E2B2B"),
              # the pages under play/ read their own copy; it is generated from this one and never edited by hand
              ROOT / "play/profile.json": raw.decode("utf-8")}
     for key, f in d["focus"].items():
-        files[ROOT / f["path"] / "index.html" if f["path"] else ROOT / "index.html"] = city.page(d, P, S, key)
-    return d, P, S, files
+        files[ROOT / f["path"] / "index.html" if f["path"] else ROOT / "index.html"] = city.page(d, P, S, key, Rd)
+    return d, P, S, Rd, files
 
 
 def main():
-    d, P, S, files = outputs()
+    d, P, S, Rd, files = outputs()
     if "--check" in sys.argv:
         bad = [f"{l['id']}: {len(l['work'])} statements but {len(P['items'][l['id']])} buildings" for l in d["layers"] if len(P["items"][l["id"]]) != len(l["work"])]
         for path, text in files.items():
             if path.suffix == ".html":
-                n, err = city.coverage(d, P, S, text)
+                n, err = city.coverage(d, P, S, text, Rd)
                 bad += [f"{path.relative_to(ROOT)}: {x}" for x in err]
         if bad:
             sys.exit("coverage:\n  " + "\n  ".join(bad))

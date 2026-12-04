@@ -1,5 +1,5 @@
 {
- "_": "Where everything in profile.json lives in the city. Read by city.js (to build and label each place), by make.py (to write the document) and by the coverage check. Positions are polar unless x and z are given: a = degrees from south (the gate), r = distance from the fountain. 'shows' names what each place carries from profile.json; 'count' is how many of a thing the place draws, checked against the figure it stands for.",
+ "_": "Where everything in profile.json lives in the city. Read by city.js (to build and label each place), by make.py (to write the document) and by the coverage check. Positions are polar unless x and z are given: a = degrees from south (the gate), r = distance from the fountain. 'shows' names what each place carries from profile.json; 'count' is how many of a thing the place draws, checked against the figure it stands for. 'quarters' groups places that also belong to their own layer: the AI quarter stands where its three tools are built, and its arch spans the ring road.",
  "items": {
   "identity": [
    {
@@ -16,7 +16,15 @@
    },
    {
     "label": "Agent checkpoint",
-    "sub": "default deny"
+    "sub": "default deny",
+    "a": 156,
+    "r": 19.9,
+    "w": 2.8,
+    "h": 3.0,
+    "d": 2.4,
+    "style": "works",
+    "prop": "barrier",
+    "quarter": "ai"
    }
   ],
   "network": [
@@ -113,13 +121,14 @@
    {
     "label": "Model scanner",
     "sub": "reads models without loading them",
-    "a": 121,
+    "a": 123.5,
     "r": 16.2,
     "w": 2.8,
     "h": 3.0,
     "d": 2.4,
     "style": "works",
-    "prop": "arch"
+    "prop": "arch",
+    "quarter": "ai"
    }
   ],
   "data": [
@@ -230,13 +239,14 @@
    {
     "label": "Injection firewall",
     "sub": "nine rules · canary tokens",
-    "a": -152,
+    "a": 150.5,
     "r": 16.2,
     "w": 2.8,
     "h": 3.2,
     "d": 2.4,
     "style": "works",
-    "prop": "canary"
+    "prop": "canary",
+    "quarter": "ai"
    }
   ],
   "evidence": [
@@ -417,6 +427,21 @@
    "x": 22.33,
    "z": 16.22,
    "ry": 0.943
+  }
+ ],
+ "quarters": [
+  {
+   "id": "ai",
+   "label": "The AI quarter",
+   "sub": "three tools that guard AI systems",
+   "plain": "Three of my tools guard systems that use AI. Each belongs to a layer of the city, so each also appears in its own district's list; here they stand together.",
+   "a": 140,
+   "r": 14.9,
+   "places": [
+    "detection:6",
+    "identity:3",
+    "workload:6"
+   ]
   }
  ]
 }
