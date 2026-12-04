@@ -1,0 +1,198 @@
+/* Machine 3: the X-ray baggage line. Every rule is scoped to .machine-xr; drawing classes are xr-. */
+
+/* ---------------------------------------------------------------- the desk */
+.machine-xr .rack { margin: 0 auto 14px; }
+.machine-xr .docket[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 1px; background: linear-gradient(180deg, #FFF6C8, #F4E3A1); }
+.machine-xr .docket .d-no { font-size: 11px; }
+.machine-xr .xr-paper textarea { min-height: 200px; font-size: 16px; line-height: 1.45; }
+.machine-xr .xr-paper textarea:disabled { color: #6B6455; }
+.machine-xr .xr-note { margin: 8px auto 0; max-width: 460px; text-align: center; font: 400 13px/1.4 var(--sans); color: #F4ECDD; }
+.machine-xr .xr-hint { padding: 10px 12px; border-radius: 6px; background: rgba(0, 0, 0, .25); text-align: left; }
+.machine-xr .xr-tagrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 14px auto 0; max-width: 460px; }
+.machine-xr .xr-tag { position: relative; flex: 1 1 210px; display: grid; gap: 2px; padding: 8px 12px 8px 30px; border-radius: 4px 14px 14px 4px; color: var(--ink);
+  background: linear-gradient(180deg, #F3E2B8, #E2CB91); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+.machine-xr .xr-tag::before { content: ""; position: absolute; left: 10px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #6E5133; box-shadow: 0 0 0 2px #C9A96A; }
+.machine-xr .xr-tag-l { font: 600 12px/1.2 var(--sans); color: #6B5A33; }
+.machine-xr .xr-tag input { width: 100%; min-height: 30px; border: 0; border-bottom: 1px dashed #8A7E62; outline: none; background: transparent; font: 400 16px/1.3 var(--mono); color: var(--ink); }
+.machine-xr .xr-tag:focus-within { box-shadow: 0 0 0 3px #6FB7FF, 0 2px 0 rgba(0, 0, 0, .35); }
+.machine-xr .xr-file { position: relative; flex: 1 1 180px; overflow: hidden; text-align: center; }
+.machine-xr .xr-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.machine-xr .xr-file:focus-within { outline: 3px solid #6FB7FF; outline-offset: 3px; }
+.machine-xr .desk-row { align-items: center; }
+
+/* ---------------------------------------------------------------- the drawing */
+.machine-xr .xr-svg { display: block; width: 100%; height: auto; overflow: hidden; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .5)); }
+.machine-xr .xr-svg text { pointer-events: none; }
+.machine-xr .xr-floor { fill: url(#xr-deck); }
+.machine-xr .xr-casing { fill: url(#xr-enamel); stroke: #6E5000; stroke-width: 1.5; }
+.machine-xr .xr-rivet { fill: #E9C24A; stroke: #7A5A00; stroke-width: .8; }
+.machine-xr .xr-nameplate { fill: #1D1C1A; stroke: #C99A45; stroke-width: 1.5; }
+.machine-xr .xr-np-name { fill: #F4EFE3; font: 600 12px var(--sans); text-anchor: middle; }
+.machine-xr .xr-np-model { fill: #C99A45; font: 500 8px var(--mono); text-anchor: middle; letter-spacing: .06em; }
+.machine-xr .xr-hatch { fill: #0B0D0E; }
+.machine-xr .xr-foot { fill: #1E2327; }
+.machine-xr .xr-frame { fill: #4A535A; stroke: #1E2327; stroke-width: .8; }
+.machine-xr .xr-belt { stroke: #111; stroke-width: 1; }
+.machine-xr .xr-drum { stroke: #4A535A; stroke-width: 1; }
+.machine-xr .xr-drum-l { stroke: rgba(40, 46, 52, .5); stroke-width: 1.2; }
+.machine-xr .xr-floor-l { fill: #6C767D; font: 600 9px var(--mono); letter-spacing: .3em; text-anchor: middle; }
+.machine-xr .xr-slide { fill: #59636A; stroke: #2A3035; stroke-width: 1; }
+
+/* the console lamps */
+.machine-xr .xr-console-body { fill: #22272B; stroke: #11151A; stroke-width: 1.5; }
+.machine-xr .xr-lamp-rim { fill: #3A4148; stroke: #111; }
+.machine-xr .xr-lamp-glass { fill: #2A2F33; }
+.machine-xr .xr-lamp-l { fill: #C7CED3; font: 600 9.5px var(--sans); text-anchor: middle; }
+.machine-xr .xr-lamp.go .xr-lamp-glass { fill: #14402A; } .machine-xr .xr-lamp.hold .xr-lamp-glass { fill: #4A3610; }
+.machine-xr .xr-lamp.stop .xr-lamp-glass { fill: #4A1714; } .machine-xr .xr-lamp.err .xr-lamp-glass { fill: #3A2340; }
+.machine-xr .xr-lamp.lit.go .xr-lamp-glass { fill: var(--go); filter: drop-shadow(0 0 5px var(--go)); }
+.machine-xr .xr-lamp.lit.hold .xr-lamp-glass { fill: var(--hold); filter: drop-shadow(0 0 5px var(--hold)); }
+.machine-xr .xr-lamp.lit.stop .xr-lamp-glass { fill: var(--stop); filter: drop-shadow(0 0 5px var(--stop)); }
+.machine-xr .xr-lamp.lit.err .xr-lamp-glass { fill: #D86BFF; filter: drop-shadow(0 0 5px #D86BFF); }
+.machine-xr .xr-lamp.lit .xr-lamp-l { fill: #fff; }
+
+/* the generator and the beam */
+.machine-xr .xr-gen-body { fill: #3A4148; stroke: #151A1D; stroke-width: 1.5; }
+.machine-xr .xr-trefoil-bg { fill: #F4B400; }
+.machine-xr .xr-trefoil { fill: #1C1B19; }
+.machine-xr .xr-gen-l { fill: #F4EFE3; font: 600 9px var(--mono); text-anchor: middle; }
+.machine-xr .xr-onlamp { fill: #4A2420; stroke: #111; }
+.machine-xr .xr-onlamp.lit { fill: #FF4A38; filter: drop-shadow(0 0 4px #FF4A38); }
+.machine-xr .xr-hv { fill: none; stroke: #111; stroke-width: 3.2; stroke-linecap: round; }
+.machine-xr .xr-detector { fill: #5B656D; stroke: #1E2327; }
+.machine-xr .xr-beam { opacity: 0; }
+.machine-xr .xr-beam.on { opacity: 1; }
+.machine-xr .xr-beam-band { fill: #7FE3FF; opacity: .16; }
+.machine-xr .xr-beam-line { stroke: #BFF3FF; stroke-width: 1.6; filter: drop-shadow(0 0 3px #4FD4FF); }
+
+/* the tunnel */
+.machine-xr .xr-tunnel-shade { fill: #000; opacity: .32; }
+.machine-xr .xr-roof { fill: url(#xr-enamel); stroke: #6E5000; stroke-width: 1.2; }
+.machine-xr .xr-wall { fill: #C99A2E; stroke: #6E5000; stroke-width: 1; }
+.machine-xr .xr-cutline { fill: none; stroke: #2B241A; stroke-width: 1.5; }
+.machine-xr .xr-roof-t { fill: #3B2A06; font: 600 9px var(--mono); text-anchor: middle; letter-spacing: .06em; }
+.machine-xr .xr-rail { fill: #5B656D; stroke: #1E2327; stroke-width: .6; }
+.machine-xr .xr-strip { fill: #6A6F68; stroke: #2E302D; stroke-width: .6; }
+.machine-xr .xr-strip.up { fill: #8C918A; }
+
+/* the bag */
+.machine-xr .xr-bag-shadow { fill: #000; opacity: .35; }
+.machine-xr .xr-bag-shell { fill: url(#xr-shell); stroke: #0D3A40; stroke-width: 1.5; }
+.machine-xr .xr-bag-rib { stroke: #145059; stroke-width: 2; opacity: .7; }
+.machine-xr .xr-bag-zip { fill: none; stroke: #0D3A40; stroke-width: 1; stroke-dasharray: 2 1.6; }
+.machine-xr .xr-bag-corner { fill: #1C1B19; }
+.machine-xr .xr-bag-strap { fill: #2B2A27; }
+.machine-xr .xr-bag-buckle { fill: none; stroke: #C99A45; stroke-width: 2; }
+.machine-xr .xr-bag-handle { fill: #1C1B19; } .machine-xr .xr-bag-handle-in { fill: #4A4740; }
+.machine-xr .xr-bag-string { fill: none; stroke: #C9B98E; stroke-width: 1; }
+.machine-xr .xr-bagtag { fill: #F3E2B8; stroke: #8A7E62; stroke-width: .8; }
+.machine-xr .xr-bagtag-hole { fill: #1F7A84; stroke: #8A7E62; stroke-width: .6; }
+.machine-xr .xr-bagtag-t { fill: #24211C; font: 500 9.5px var(--mono); text-anchor: middle; }
+.machine-xr .xr-qtape { fill: #FF3B2F; opacity: 0; }
+.machine-xr .quarantined .xr-qtape { opacity: .9; }
+
+/* the pushers, the cage, the table */
+.machine-xr .xr-cyl { stroke: #4A535A; stroke-width: 1; }
+.machine-xr .xr-cyl-cap { fill: #3A4148; stroke: #1E2327; stroke-width: .8; }
+.machine-xr .xr-rod, .machine-xr .xr-guide { stroke: #4A535A; stroke-width: .5; }
+.machine-xr .xr-guide { fill: #8C979F; }
+.machine-xr .xr-paddle { fill: #3A4148; stroke: #1E2327; stroke-width: 1; }
+.machine-xr .xr-paddle-face { fill: #1C1B19; }
+.machine-xr .xr-hose { fill: none; stroke: #1C3E8A; stroke-width: 3; stroke-linecap: round; }
+.machine-xr .xr-valve { fill: #5B656D; stroke: #1E2327; stroke-width: .8; }
+.machine-xr .xr-solenoid { fill: #1C1B19; }
+.machine-xr .xr-puff { fill: #E9EEF1; }
+.machine-xr .xr-cage-floor { fill: #1E2226; }
+.machine-xr .xr-cage-frame { fill: none; stroke: #8C979F; stroke-width: 3; }
+.machine-xr .xr-post { fill: #5B656D; stroke: #1E2327; }
+.machine-xr .xr-door { fill: #2A3035; stroke: #C5CDD2; stroke-width: 1.2; }
+.machine-xr .xr-hinge { fill: #C5CDD2; stroke: #1E2327; }
+.machine-xr .xr-shackle { fill: none; stroke: #C5CDD2; stroke-width: 2.4; }
+.machine-xr .xr-lock-body { fill: url(#xr-brass-v); stroke: #6B4C16; }
+.machine-xr .xr-keyhole { fill: #3B2A06; }
+.machine-xr .xr-cage-plate, .machine-xr .xr-table-plate { fill: #1D1C1A; stroke: #C99A45; stroke-width: 1; }
+.machine-xr .xr-plate-t { fill: #F4EFE3; font: 600 9.5px var(--sans); text-anchor: middle; }
+.machine-xr .xr-plate-t tspan { fill: var(--lane); font-family: var(--mono); }
+.machine-xr .xr-plate-t.big { font-size: 11px; }
+.machine-xr .xr-table-edge { fill: url(#xr-hazard); stroke: #1C1B19; }
+.machine-xr .xr-table-top { fill: #8C979F; stroke: #4A535A; }
+
+/* beacons */
+.machine-xr .xr-bc-base { fill: #1E2327; stroke: #0B0D0E; }
+.machine-xr .xr-bc-dome { stroke: #0B0D0E; stroke-width: 1; }
+.machine-xr .xr-beacon.red .xr-bc-dome { fill: #5A1A16; } .machine-xr .xr-beacon.amber .xr-bc-dome { fill: #5A4012; } .machine-xr .xr-beacon.green .xr-bc-dome { fill: #164A2E; }
+.machine-xr .xr-bc-beam { opacity: 0; }
+.machine-xr .xr-beacon.on .xr-bc-beam { opacity: .4; }
+.machine-xr .xr-beacon.red.on .xr-bc-dome, .machine-xr .xr-beacon.red .xr-bc-beam { fill: var(--stop); }
+.machine-xr .xr-beacon.amber.on .xr-bc-dome, .machine-xr .xr-beacon.amber .xr-bc-beam { fill: var(--hold); }
+.machine-xr .xr-beacon.green.on .xr-bc-dome, .machine-xr .xr-beacon.green .xr-bc-beam { fill: var(--go); }
+
+/* the carousel */
+.machine-xr .xr-car-rim { fill: #8C979F; stroke: #2A3035; stroke-width: 2; }
+.machine-xr .xr-car-track { fill: #1E2226; }
+.machine-xr .xr-slat rect { fill: #3D454B; stroke: #1A1E21; stroke-width: 1; }
+.machine-xr .xr-slat line { stroke: #59636A; stroke-width: 1.2; }
+.machine-xr .xr-car-island { fill: #2C3237; stroke: #8C979F; stroke-width: 2; }
+
+/* the monitor */
+.machine-xr .xr-mon-case { fill: url(#xr-housing); stroke: #5C574F; stroke-width: 1.5; }
+.machine-xr .xr-mon-bezel { fill: #1C1B19; }
+.machine-xr .xr-arm { stroke: #3A4148; stroke-width: 6; }
+.machine-xr .xr-arm-plate { fill: #5B656D; }
+.machine-xr .xr-knob { fill: #3A3631; stroke: #1C1B19; }
+.machine-xr .xr-power { fill: var(--go); filter: drop-shadow(0 0 3px var(--go)); }
+.machine-xr .xr-mon-l { fill: #4B4740; font: 600 9.5px var(--sans); text-anchor: middle; }
+.machine-xr .xr-glare { fill: none; stroke: #fff; stroke-opacity: .12; stroke-width: 6; stroke-linecap: round; }
+.machine-xr .xr-scr-frame { fill: none; stroke: transparent; stroke-width: 2.5; }
+.machine-xr .xr-scr-frame.dangerous { stroke: var(--stop); filter: drop-shadow(0 0 4px var(--stop)); }
+.machine-xr .xr-scr-frame.unknown { stroke: var(--hold); } .machine-xr .xr-scr-frame.safe { stroke: var(--go); }
+.machine-xr .xr-crt-status { fill: #9FE8F5; font: 500 9.5px var(--mono); }
+.machine-xr .xr-crt-status.dangerous { fill: var(--stop); } .machine-xr .xr-crt-status.unknown { fill: var(--hold); } .machine-xr .xr-crt-status.safe { fill: var(--go); }
+.machine-xr .xr-crt-rule { stroke: #2C6B78; stroke-width: 1; }
+.machine-xr .xr-x-shell { fill: #0E3440; fill-opacity: .55; stroke: #6FD3E8; stroke-width: 2; }
+.machine-xr .xr-x-frame { fill: none; stroke: #4C8DF0; stroke-width: 2.4; stroke-opacity: .8; }
+.machine-xr .xr-x-handle { fill: #4C8DF0; }
+.machine-xr .xr-x-strap { fill: #4C8DF0; opacity: .35; }
+.machine-xr .xr-x-org { fill: #F29A38; opacity: .9; }
+.machine-xr .xr-x-metal { fill: #5AA0FF; }
+.machine-xr .xr-x-coil { fill: none; stroke: #7FB8FF; stroke-width: 1.4; }
+.machine-xr .xr-x-wire { fill: none; stroke: #8FB3BF; stroke-width: 1.2; }
+.machine-xr .xr-x-divider { stroke: #6FD3E8; stroke-width: 1; stroke-dasharray: 3 3; }
+.machine-xr .xr-x-imp { stroke: #fff; stroke-width: 1; }
+.machine-xr .xr-x-imp.dangerous { fill: var(--stop); } .machine-xr .xr-x-imp.unknown { fill: var(--hold); } .machine-xr .xr-x-imp.safe { fill: var(--go); }
+.machine-xr .xr-x-imp.lit { filter: url(#xr-glow); }
+.machine-xr .xr-scanline { fill: #CFFAFF; filter: drop-shadow(0 0 3px #6FE3FF); }
+.machine-xr .xr-ro { fill: #9FE8F5; font: 400 9.5px var(--mono); white-space: pre; }
+.machine-xr .xr-ro.dangerous { fill: #FF6A5E; font-weight: 500; } .machine-xr .xr-ro.unknown { fill: var(--hold); } .machine-xr .xr-ro.safe { fill: var(--go); }
+.machine-xr .xr-ro.dim { fill: #6FA8B5; }
+.machine-xr .xr-static { fill: url(#xr-scanlines); }
+
+/* the chimes */
+.machine-xr .xr-ch-board { fill: #3B2A1A; stroke: #1C140C; stroke-width: 1.5; }
+.machine-xr .xr-cord { stroke: #C9B98E; stroke-width: 1; }
+.machine-xr .xr-tube-ring { fill: #6B4C16; }
+.machine-xr .xr-tube-end { fill: #6B4C16; }
+.machine-xr .xr-ch-rail { fill: #8C979F; }
+.machine-xr .xr-carriage { fill: #3A4148; stroke: #111; }
+.machine-xr .xr-mallet-arm { fill: #C5CDD2; }
+.machine-xr .xr-mallet-head { fill: #B3261E; stroke: #4A0E0A; }
+.machine-xr .xr-ch-l { fill: #C9A96A; font: 600 9px var(--mono); letter-spacing: .2em; }
+
+/* ---------------------------------------------------------------- the ticket and the seal */
+.machine-xr .xr-cli { margin: 0 0 10px; padding: 10px; border-radius: 3px; background: #1D1C1A; color: #E9E3D4; font: 400 11.5px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.machine-xr .xr-cli .cmd { color: #9FE8F5; } .machine-xr .xr-cli .dng { color: #FF6A5E; } .machine-xr .xr-cli .unk { color: var(--hold); } .machine-xr .xr-cli .exit { color: var(--lane); }
+.machine-xr #xr-say small { display: inline-block; margin-top: 4px; font: 400 14px/1.4 var(--sans); }
+.machine-xr .xr-second { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed #B8AD8E; font: 400 13px/1.45 var(--sans); }
+.machine-xr .xr-seal { position: relative; margin: 26px auto 0; max-width: 480px; padding: 16px 18px 16px 42px; border-radius: 6px 22px 22px 6px; color: var(--ink);
+  background: linear-gradient(180deg, #F3E2B8, #E2CB91); box-shadow: 0 0 0 2px #8A7E62 inset, 0 10px 20px rgba(0, 0, 0, .35); }
+.machine-xr .xr-seal-hole { position: absolute; left: 14px; top: 22px; width: 14px; height: 14px; border-radius: 50%; background: var(--concrete-2); box-shadow: 0 0 0 3px #C9A96A; }
+.machine-xr .xr-seal h3 { margin: 0 0 6px; font: 600 20px/1.15 var(--sans); }
+.machine-xr .xr-seal p { margin: 0 0 10px; font-size: 14px; }
+.machine-xr .xr-seal .push:disabled { opacity: .45; cursor: default; }
+.machine-xr .xr-manifest { margin: 12px 0 0; padding: 10px; border-radius: 3px; background: #1D1C1A; color: #E9E3D4; font: 400 11.5px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.machine-xr .xr-manifest.good { box-shadow: 0 0 0 2px var(--go) inset; } .machine-xr .xr-manifest.bad { box-shadow: 0 0 0 2px var(--stop) inset; }
+.machine-xr .xr-hex { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; font: 500 13px/1 var(--mono); }
+.machine-xr .xr-hex:empty { display: none; }
+.machine-xr .xr-hex span { padding: 5px 4px; border-radius: 2px; background: rgba(0, 0, 0, .08); }
+.machine-xr .xr-hex .hit { background: var(--inkred); color: #fff; }
+.machine-xr .xr-hex .hit[data-was]::before { content: attr(data-was) "→"; opacity: .7; }

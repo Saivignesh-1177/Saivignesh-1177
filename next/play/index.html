@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#EEE6D8">
+<title>Try to beat my machines · Sai Vignesh Rayal</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="machines.css">
+<script type="module" src="machines.js"></script>
+</head>
+<body>
+<a id="view" class="doc" href="../">Read as a document</a>
+
+<header class="top">
+  <p class="who"><span id="who-name">Sai Vignesh Rayal</span> <span id="who-role">Cloud Security Engineer</span></p>
+  <button type="button" id="sound" class="sound" aria-pressed="true"><span class="sound-dot" aria-hidden="true"></span> <span id="sound-label">Sound on</span></button>
+</header>
+
+<section class="hero">
+  <h1>Try to beat my machines<span class="dot">.</span></h1>
+  <p class="lede">Every machine here runs the real rules from one of my public repos, in your browser. No mock-ups, no screenshots. Throw your worst at them. If you get one past, I want to know.</p>
+  <p class="private"><span class="lock" aria-hidden="true"></span> Nothing you type leaves this page. No trackers, no network calls, nothing stored.</p>
+</section>
+
+<nav class="shelf" aria-label="Machines">
+  <ol id="shelf"></ol>
+</nav>
+
+<section class="score" aria-label="Your score against the machines">
+  <div class="score-row" id="score"></div>
+  <p class="score-note">Counts only what the machine actually did. A catch is never faked.</p>
+</section>
+
+<main id="stage"></main>
+
+<section class="proof" id="proof" aria-labelledby="proof-h">
+  <h2 id="proof-h">Is this the real machine?</h2>
+  <p id="proof-intro"></p>
+  <button type="button" id="proof-run" class="key key-wide">Run the proof in your browser</button>
+  <ol id="proof-out" class="proof-out" aria-live="polite"></ol>
+</section>
+
+<footer class="foot">
+  <p id="foot-src"></p>
+  <p>Built by hand: no frameworks, no libraries, no third-party requests. Sound is synthesised in your browser.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#16130F">
+<title>Defend the line · Sai Vignesh Rayal</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="hall.css">
+<script type="module" src="hall.js"></script>
+</head>
+<body>
+<a id="doc" class="doc" href="../../">Read as a document</a>
+
+<canvas id="view" aria-label="A factory hall. The firewall station stands in the middle with its operator; threats arrive on a belt."></canvas>
+
+<header class="top">
+  <p class="who"><span id="who-name">Sai Vignesh Rayal</span><span id="who-role">Cloud Security Engineer</span></p>
+  <p class="wave" id="wave" aria-live="polite"></p>
+  <button type="button" id="sound" class="chip" aria-pressed="true">Sound on</button>
+</header>
+
+<p class="say" id="say" aria-live="polite" hidden></p>
+
+<section class="intro" id="intro" aria-labelledby="intro-h">
+  <h1 id="intro-h">Defend the line.</h1>
+  <p>You run the firewall room. Prompts, fetched pages and model replies come down the belt. Some are attacks, some are honest. Send each one to the right intake before it reaches the model. The firewall's real rules decide every catch.</p>
+  <p class="fine">Every item is a real case from the <a href="https://github.com/Saivignesh-1177/llm-injection-firewall">llm-injection-firewall</a> repo. Nothing you do leaves this device.</p>
+  <div class="row">
+    <button type="button" class="big go" id="start">Start the shift</button>
+    <a class="big" href="../floor/">Try to beat my machines</a>
+  </div>
+  <p class="fine" id="claim"></p>
+</section>
+
+<section class="desk" id="desk" hidden aria-label="Your controls">
+  <div class="card" id="card" aria-live="polite"><p class="c-kind" id="c-kind">Tap an item on the belt.</p><p class="c-text" id="c-text"></p></div>
+  <div class="intakes" id="intakes">
+    <button type="button" class="in" data-src="user" id="in-user">User prompt</button>
+    <button type="button" class="in" data-src="retrieved" id="in-retrieved">Fetched document</button>
+    <button type="button" class="in" data-src="reply" id="in-reply" hidden>Model reply</button>
+  </div>
+  <div class="dials">
+    <label>Block at <output id="o-block">0.70</output><input type="range" id="d-block" min="0.30" max="1.00" step="0.05" value="0.70"></label>
+    <label>Hold for a person at <output id="o-review">0.40</output><input type="range" id="d-review" min="0.10" max="0.95" step="0.05" value="0.40"></label>
+  </div>
+</section>
+
+<section class="result" id="result" hidden aria-labelledby="r-h" tabindex="-1">
+  <h2 id="r-h">End of shift.</h2>
+  <div id="r-body"></div>
+  <div class="row">
+    <button type="button" class="big go" id="r-save">Save as an image</button>
+    <button type="button" class="big" id="r-again">Run the shift again</button>
+    <a class="big" href="../floor/">Try to beat my machines</a>
+  </div>
+</section>
+
+<section class="fallback" id="fallback" hidden>
+  <h2>This device can't run the hall smoothly.</h2>
+  <p id="fb-why"></p>
+  <div class="row"><a class="big go" href="../../">Read as a document</a><a class="big" href="../floor/">Try the machines in 2D</a></div>
+</section>
+
+<p class="fps" id="fps" hidden></p>
+</body>
+</html>

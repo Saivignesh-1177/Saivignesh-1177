@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#3A3631">
+<title>Try to beat my machines · Sai Vignesh Rayal</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="floor.css">
+<link rel="stylesheet" href="vault.css">
+<link rel="stylesheet" href="xray.css">
+<link rel="stylesheet" href="valves.css">
+<link rel="stylesheet" href="tower.css">
+<link rel="stylesheet" href="tubes.css">
+<link rel="stylesheet" href="till.css">
+<script type="module" src="floor.js"></script>
+</head>
+<body>
+<a id="view" class="doc" href="../../">Read as a document</a>
+
+<header class="gantry">
+  <p class="who"><span id="who-name">Sai Vignesh Rayal</span><span id="who-role">Cloud Security Engineer</span></p>
+  <button type="button" id="sound" class="toggle" aria-pressed="true"><i aria-hidden="true"></i><span id="sound-label">Sound on</span></button>
+</header>
+
+<section class="painted" aria-labelledby="title">
+  <h1 id="title">Try to beat my machines.</h1>
+  <p>Each machine on this floor runs the real rules from one of my public repos, here in your browser. Feed it your worst. If something gets past, the bell rings and I want to hear about it.</p>
+  <p class="private">Nothing you type leaves this page. No trackers, no network calls, nothing stored.</p>
+</section>
+
+<section class="board" aria-label="Scoreboard: what the machines actually did">
+  <div class="board-face" id="board"></div>
+  <p class="board-note">Counts only what a machine really did. A catch is never faked.</p>
+</section>
+
+<main class="floor" id="floor">
+</main>
+
+<footer class="foot">
+  <p id="foot-src"></p>
+  <p>Built by hand: no frameworks, no libraries, no third-party requests. The machines are drawn in code and every sound is synthesised in your browser.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,5 @@
+/* without scripts the city cannot run: show the document instead */
+body.city { height: auto; overflow: auto; }
+body.city .doc { display: block; }
+body.city #view, body.city .hud, body.city .still, body.city .panel, body.city .places { display: none !important; }
+body.city .doc-link { display: none; }

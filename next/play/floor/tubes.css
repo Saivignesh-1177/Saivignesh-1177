@@ -1,0 +1,184 @@
+/* Machine 6, the zero-trust lab: a pneumatic tube system with an airlock. Teal enamel, brass, glass. Every rule is scoped to .machine-tb. */
+.machine-tb .plaque { background: linear-gradient(160deg, #5FB3AE, #3E8C8A 55%, #2A6E6C); box-shadow: 0 0 0 2px var(--ink) inset, 0 5px 0 #143B3A, 0 14px 30px rgba(0, 0, 0, .45); }
+.machine-tb .plaque .claim a { color: var(--ink); }
+.machine-tb .tb-works { position: relative; transform: translateX(var(--jx, 0px)); }
+.machine-tb .tb-svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .5)); }
+.machine-tb .tb-svg text { pointer-events: none; }
+.machine-tb #tb-get { overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; }
+
+/* the cabinet */
+.machine-tb .tb-cavity { fill: url(#tb-cav); }
+.machine-tb .tb-seams line { stroke: #2A3236; stroke-width: 1; }
+.machine-tb .tb-casing { fill: url(#tb-teal); stroke: #143B3A; stroke-width: 1.5; }
+.machine-tb .tb-rivet { fill: #E3C066; stroke: #7A5A12; stroke-width: .8; }
+.machine-tb .tb-nameplate { fill: #1D1C1A; stroke: #C99A45; stroke-width: 1.5; }
+.machine-tb .tb-np { fill: #F4EFE3; font: 600 12.5px var(--sans); text-anchor: middle; }
+.machine-tb .tb-np2 { fill: #D9B160; font: 500 9px var(--mono); text-anchor: middle; }
+.machine-tb .tb-lbl { fill: #F4EFE3; font: 600 10.5px var(--sans); text-anchor: middle; }
+.machine-tb .tb-start { text-anchor: start; } .machine-tb .tb-end { text-anchor: end; } .machine-tb .tb-mid { text-anchor: middle; }
+.machine-tb .tb-pt { fill: #B7C3C8; font: 400 9.5px var(--sans); }
+.machine-tb .tb-pr { fill: #FFD27A; font: 500 9px var(--mono); white-space: pre; }
+.machine-tb .tb-vlab { fill: #8FA3AA; font: 600 9.5px var(--sans); letter-spacing: .06em; text-anchor: middle; }
+.machine-tb .tb-dim { opacity: 0; }
+
+/* tubes: glass over a dark edge, shine on top */
+.machine-tb .tb-tube-edge { fill: none; stroke: #48626A; stroke-width: 34; stroke-linejoin: round; }
+.machine-tb .tb-tube-glass { fill: none; stroke: rgba(150, 214, 226, .2); stroke-width: 30; stroke-linejoin: round; }
+.machine-tb .tb-tube-edge.tb-chute { stroke: #5A4A3A; stroke-width: 32; } .machine-tb .tb-tube-glass.tb-chute { stroke: #2A221B; stroke-width: 28; }
+.machine-tb .tb-tube-edge.tb-replay { stroke-width: 30; } .machine-tb .tb-tube-glass.tb-replay { stroke-width: 26; }
+.machine-tb .tb-tube-shine { fill: none; stroke: rgba(235, 250, 255, .45); stroke-width: 2.5; stroke-linecap: round; }
+.machine-tb .tb-coupling { fill: url(#tb-brass); stroke: #6B4C16; stroke-width: .8; }
+
+/* blower */
+.machine-tb .tb-mount { fill: #2E363A; }
+.machine-tb .tb-volute { fill: url(#tb-brass); stroke: #6B4C16; stroke-width: 1.4; }
+.machine-tb .tb-volute-in { fill: #1A2023; }
+.machine-tb .tb-blade { fill: #B9C3C8; stroke: #56636A; stroke-width: .7; }
+.machine-tb .tb-hubc { fill: url(#tb-brass); stroke: #6B4C16; }
+.machine-tb .tb-grille { fill: none; stroke: rgba(30, 36, 40, .55); stroke-width: 3; stroke-dasharray: 2 5; }
+.machine-tb .tb-bezel { fill: url(#tb-brass); stroke: #6B4C16; }
+.machine-tb .tb-zone { fill: none; stroke: #2FB37A; stroke-width: 3; }
+.machine-tb .tb-needle { fill: var(--inkred); }
+.machine-tb .tb-gl { fill: #5A5345; font: 400 9px var(--sans); text-anchor: middle; }
+.machine-tb .tb-breech { fill: url(#tb-brass); stroke: #6B4C16; stroke-width: 1.2; }
+.machine-tb .tb-breech-win { fill: rgba(20, 30, 34, .55); stroke: #6B4C16; }
+
+/* mode switch */
+.machine-tb .tb-switch-plate { fill: #22292C; stroke: #C99A45; stroke-width: 1.5; }
+.machine-tb .tb-sw-h { fill: #F4EFE3; font: 600 10.5px var(--sans); text-anchor: middle; }
+.machine-tb .tb-sw-v { fill: #D9B160; font: 500 9px var(--mono); text-anchor: middle; }
+.machine-tb .tb-knob-skirt { fill: #3A4448; stroke: #11171A; stroke-width: 1.5; }
+.machine-tb .tb-knurl { stroke: #C99A45; stroke-width: 2; }
+.machine-tb .tb-knob { stroke: #5B3C0E; stroke-width: 1.2; }
+.machine-tb .tb-pointer { fill: #1D1C1A; }
+.machine-tb .tb-knob-cap { fill: #6E4A12; stroke: #F3D88E; stroke-width: 1; }
+.machine-tb .tb-mode { cursor: pointer; outline: none; }
+.machine-tb .tb-mode-hit { fill: rgba(255, 255, 255, .03); stroke: #3E484C; stroke-width: 1; }
+.machine-tb .tb-mode.on .tb-mode-hit { fill: rgba(242, 183, 5, .12); stroke: #C99A45; }
+.machine-tb .tb-mode:focus-visible .tb-mode-hit { stroke: #6FB7FF; stroke-width: 3; }
+.machine-tb .tb-mh { fill: #F4EFE3; font: 600 11px var(--sans); }
+.machine-tb .tb-mt { fill: #B7C3C8; font: 400 9.5px var(--sans); }
+.machine-tb .tb-mode.on .tb-mlamp { fill: #FFC93A; filter: drop-shadow(0 0 4px #FFC93A); }
+
+/* router */
+.machine-tb .tb-tray { fill: #2B2F31; stroke: #11171A; stroke-width: 1.5; }
+.machine-tb .tb-code { fill: #8EE6B0; font: 500 15px var(--mono); text-anchor: middle; }
+.machine-tb .tb-code.bad { fill: #FF8A7E; }
+.machine-tb .tb-manifold { fill: url(#tb-brass); stroke: #6B4C16; stroke-width: 1.4; }
+.machine-tb .tb-div { stroke: #5B3C0E; }
+.machine-tb .tb-div-ch { fill: #1E2A2E; }
+.machine-tb .tb-blank { fill: #C8202A; stroke: #5A0D0F; }
+.machine-tb .tb-blank-t { fill: #fff; font: 600 9.5px var(--sans); text-anchor: middle; letter-spacing: .08em; }
+
+/* airlock */
+.machine-tb .tb-chamber { fill: rgba(120, 190, 205, .12); stroke: #48626A; stroke-width: 2; }
+.machine-tb .tb-chamber-shine { fill: rgba(235, 250, 255, .12); }
+.machine-tb .tb-plate { fill: #22292C; stroke: #4D5A5F; }
+.machine-tb .tb-ph { fill: #F4EFE3; font: 600 10.5px var(--sans); }
+.machine-tb .tb-rail { fill: #3D4B50; }
+.machine-tb .tb-bonnet { fill: url(#tb-steelg); stroke: #3C474D; }
+.machine-tb .tb-door { fill: #6E7C84; stroke: #2E383D; stroke-width: .8; }
+.machine-tb .tb-door-lip { fill: #D9B160; }
+.machine-tb .tb-wheel { fill: none; stroke: #C8202A; stroke-width: 2.6; }
+.machine-tb .tb-spoke { stroke: #C8202A; stroke-width: 1.6; }
+.machine-tb .tb-hub { fill: #E3C066; }
+.machine-tb .tb-vent-pipe { fill: #3A3128; stroke: #1E1912; }
+.machine-tb .tb-flap { fill: url(#tb-brass); stroke: #6B4C16; }
+.machine-tb .tb-lamp { fill: #3E2622; stroke: #160C0A; stroke-width: .8; }
+.machine-tb .tb-lamp.wait { fill: #FFB21E; filter: drop-shadow(0 0 4px #FFB21E); }
+.machine-tb .tb-lamp.ok { fill: #2FD47A; filter: drop-shadow(0 0 4px #2FD47A); }
+.machine-tb .tb-lamp.no { fill: #FF3B2F; filter: drop-shadow(0 0 5px #FF3B2F); }
+.machine-tb .tb-bin-body { fill: #6E2A20; stroke: #2A0E09; stroke-width: 1.4; }
+.machine-tb .tb-bin-l { fill: #F4EFE3; font: 600 9.5px var(--sans); text-anchor: middle; }
+.machine-tb .tb-bin-n { fill: var(--lane); font: 500 11px var(--mono); text-anchor: middle; }
+.machine-tb .tb-reason rect { fill: var(--paper); stroke: #B8AD8E; }
+.machine-tb .tb-reason text { fill: #8E1218; font: 500 9px var(--mono); white-space: pre; }
+.machine-tb .tb-disc { fill: #E9EEF1; stroke: #8A979E; }
+
+/* counter bell */
+.machine-tb .tb-bell { transform: translateX(var(--ring, 0px)); }
+.machine-tb .tb-bell-base { fill: #2B1E10; }
+.machine-tb .tb-bell-dome { stroke: #5B3C0E; stroke-width: 1; }
+.machine-tb .tb-plunger { fill: url(#tb-steelg); stroke: #3C474D; stroke-width: .6; }
+.machine-tb .tb-bell-hi { fill: rgba(255, 250, 225, .55); }
+.machine-tb .tb-plunger-top { fill: url(#tb-brass); stroke: #6B4C16; }
+.machine-tb .tb-spring { fill: none; stroke: #9AA5AD; stroke-width: 1.2; }
+
+/* capsule */
+.machine-tb .tb-capsule { opacity: var(--fade, 1); }
+.machine-tb .tb-capsule.tb-gone { display: none; }
+.machine-tb .tb-glass { fill: url(#tb-glassg); stroke: #5F8E99; stroke-width: 1; }
+.machine-tb .tb-roll { fill: var(--paper); stroke: #B8AD8E; stroke-width: .6; }
+.machine-tb .tb-roll-l { stroke: #8A7E62; stroke-width: .8; }
+.machine-tb .tb-cap-end { fill: url(#tb-brass-h); stroke: #6B4C16; stroke-width: .7; }
+.machine-tb .tb-tag { fill: var(--inkred); opacity: 0; }
+.machine-tb .tb-tag.on { opacity: 1; }
+.machine-tb .tb-crack { fill: none; stroke: #fff; stroke-width: 1.1; opacity: 0; }
+.machine-tb #tb-cracks.on .tb-crack { opacity: .95; }
+
+/* bulkhead */
+.machine-tb .tb-bulk { fill: url(#tb-steelg); stroke: #2E383D; }
+.machine-tb .tb-flange { fill: #4A555B; stroke: #1E2327; }
+.machine-tb .tb-bulk-h { fill: #1D1C1A; font: 600 12px var(--sans); text-anchor: middle; }
+.machine-tb .tb-bulk-t { fill: #2E383D; font: 400 9.5px var(--sans); text-anchor: middle; }
+.machine-tb .tb-far { fill: #C9D3D7; font: 500 9.5px var(--sans); text-anchor: middle; }
+
+/* drum chart recorder */
+.machine-tb .tb-housing { fill: #2C3438; stroke: #11171A; stroke-width: 2; }
+.machine-tb .tb-drum-end { fill: #8A7E62; stroke: #4E4535; }
+.machine-tb .tb-gridl { stroke: rgba(160, 120, 90, .25); stroke-width: .6; }
+.machine-tb .tb-gridv { stroke: rgba(160, 120, 90, .3); stroke-width: .6; }
+.machine-tb .tb-trace { fill: none; stroke: #1D4FBF; stroke-width: 1.6; stroke-linejoin: round; }
+.machine-tb .tb-mark circle { fill: #1D4FBF; }
+.machine-tb .tb-mark text { fill: #4B2A86; font: 500 9px var(--mono); }
+.machine-tb .tb-mark.find circle { fill: var(--inkred); } .machine-tb .tb-mark.find text { fill: var(--inkred); }
+.machine-tb .tb-mark.hist circle { fill: #8A8478; } .machine-tb .tb-mark.hist text { fill: #8A8478; }
+.machine-tb .tb-band { fill: #C9D3D7; font: 400 9.5px var(--sans); text-anchor: end; }
+.machine-tb .tb-band-tick { stroke: #C9D3D7; }
+.machine-tb .tb-penrail { fill: url(#tb-steelg); }
+.machine-tb .tb-carriage { fill: url(#tb-brass); stroke: #6B4C16; }
+.machine-tb .tb-stylus { fill: #1D1C1A; }
+.machine-tb .tb-stamper { fill: #3D2A6E; stroke: #1B1033; }
+.machine-tb .tb-stamper-rod { fill: #6E7C84; }
+.machine-tb .tb-mag { fill: url(#tb-brass); stroke: #6B4C16; }
+.machine-tb .tb-mag-win { fill: rgba(20, 30, 34, .65); }
+.machine-tb .tb-rec-plate { fill: #1D1C1A; stroke: #C99A45; }
+.machine-tb .tb-rec-t { fill: #F4E3A1; font: 500 9.5px var(--mono); text-anchor: middle; }
+
+/* canister rack */
+.machine-tb .tb-rack-frame { fill: #3A2C1E; stroke: #1E160E; stroke-width: 2; }
+.machine-tb .tb-can { cursor: pointer; outline: none; }
+.machine-tb .tb-can-hit { fill: rgba(255, 255, 255, .03); stroke: #5A4632; }
+.machine-tb .tb-can:focus-visible .tb-can-hit { stroke: #6FB7FF; stroke-width: 3; }
+.machine-tb .tb-can-body { opacity: var(--fade, 1); }
+.machine-tb .tb-cradle { fill: #1E160E; }
+.machine-tb .tb-can-label { fill: var(--paper); stroke: #B8AD8E; }
+.machine-tb .tb-can-id { fill: var(--inkred); font: 600 11px var(--mono); text-anchor: middle; }
+.machine-tb .tb-can-nm { fill: #F4EFE3; font: 500 9.5px var(--sans); text-anchor: middle; }
+
+/* the ticket's extra lines */
+.machine-tb .t-lines li, .machine-tb .t-head { overflow-wrap: anywhere; }
+.machine-tb .t-lines li.bad b, .machine-tb .t-lines li.bad { color: var(--inkred); }
+.machine-tb .t-lines li.tb-rl { color: var(--ink-2); font-style: italic; margin-top: 4px; }
+.machine-tb .t-lines li.tb-hist { color: #7A7468; }
+.machine-tb .tb-label { margin: 8px 0 0; font: 400 11.5px/1.4 var(--mono); color: var(--ink-2); }
+.machine-tb .tb-label:empty { display: none; }
+
+/* the control ledger: a drawer of index cards */
+.machine-tb .tb-ledger { margin-top: 26px; padding: 16px; border-radius: 8px; color: var(--ink); background: linear-gradient(180deg, #8C6A44, #6E5133); box-shadow: 0 2px 0 #A88458 inset, 0 10px 24px rgba(0, 0, 0, .4); }
+.machine-tb .tb-ledger h3 { margin: 0 0 6px; font: 600 22px/1.1 var(--sans); color: #FFF6E2; }
+.machine-tb .tb-ledger > p { margin: 0 0 12px; font-size: 14px; color: #FFF1D8; }
+.machine-tb .tb-ledger .tb-label { color: #FFF1D8; }
+.machine-tb .tb-cards { list-style: none; margin: 0 0 12px; padding: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; border-radius: 6px; background: rgba(0, 0, 0, .25); box-shadow: 0 2px 6px rgba(0, 0, 0, .4) inset; }
+.machine-tb .tb-card { width: 100%; min-height: 44px; display: grid; gap: 1px; text-align: left; padding: 5px 7px; border: 0; border-radius: 2px; cursor: pointer; color: var(--ink);
+  background: linear-gradient(180deg, #FFFBEF, #EFE5C9); border-top: 4px solid #2A6E6C; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); transition: transform .15s, opacity .15s; }
+.machine-tb .tb-card[aria-pressed="true"] { transform: translateY(-6px) rotate(-2deg); opacity: .45; border-top-color: var(--inkred); }
+.machine-tb .tb-card-id { font: 600 13px/1.1 var(--mono); }
+.machine-tb .tb-card-t { font: 400 10.5px/1.2 var(--mono); color: #6B6455; overflow-wrap: anywhere; }
+.machine-tb .tb-tests { list-style: none; margin: 0; padding: 10px 12px; display: grid; gap: 3px; background: var(--paper); border-radius: 2px; font: 400 12px/1.4 var(--mono); }
+.machine-tb .tb-tests li { display: flex; gap: 10px; align-items: baseline; overflow-wrap: anywhere; }
+.machine-tb .tb-tests i { font-style: normal; font-weight: 500; flex: none; color: #157A3F; }
+.machine-tb .tb-tests li.no i, .machine-tb .tb-tests li.no { color: var(--inkred); }
+.machine-tb #tb-led-reset { margin-top: 12px; }
+
+@media (prefers-reduced-motion: reduce) { .machine-tb .tb-card { transition: none; } }
