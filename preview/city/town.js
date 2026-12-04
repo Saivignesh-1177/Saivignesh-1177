@@ -8,7 +8,8 @@ import {
   Float32BufferAttribute, PointsMaterial, AdditiveBlending, DoubleSide, SpotLight, PointLight, CanvasTexture, SRGBColorSpace, RepeatWrapping,
   ShaderMaterial, BackSide, MathUtils, LatheGeometry, Vector2,
 } from "../vendor/three-0.187.0/three.module.js";
-import { mat, sign, canvasTex, FONT } from "../hall/kit.js";
+import { mat, sign, canvasTex, FONT } from "./kit.js";
+import { buildDistricts, keepOutOf } from "./districts.js";
 
 export const R = { wall: 22, moatIn: 11, moatOut: 13.4, island: 10.6 };
 const TAU = Math.PI * 2;
@@ -22,7 +23,7 @@ function noiseTex(base, speck, n, size = 256, rep = [1, 1], draw) {
     x.globalAlpha = 1; if (draw) draw(x, size);
   }, { repeat: rep });
 }
-const T = {};
+export const T = {};
 function textures() {
   T.cobble = noiseTex("#5d5850", ["#4a463f", "#6e685e", "#3c3933"], 900, 256, [26, 26], (x, s) => {
     x.strokeStyle = "#2e2b27"; x.lineWidth = 2; x.globalAlpha = 0.55;
@@ -49,7 +50,7 @@ function textures() {
 }
 
 // ---------------------------------------------------------------- small builders
-const M = {};
+export const M = {};
 function mats() {
   M.stone = mat(0xffffff, 0.92, 0, { map: T.stone });
   M.stoneDark = mat(0x8c8579, 0.95, 0, { map: T.stone });
@@ -63,11 +64,11 @@ function mats() {
   M.lampOn = new MeshBasicMaterial({ color: 0xFFC46B, toneMapped: false });
   M.glass = mat(0x223044, 0.15, 0.6);
 }
-const at = (m, x, y, z, ry = 0) => { m.position.set(x, y, z); m.rotation.y = ry; return m; };
-const shadow = (o, cast = true, recv = true) => { o.traverse((c) => { if (c.isMesh) { c.castShadow = cast; c.receiveShadow = recv; } }); return o; };
-const box = (w, h, d, m) => new Mesh(new BoxGeometry(w, h, d), m);
-const cyl = (rt, rb, h, m, seg = 16) => new Mesh(new CylinderGeometry(rt, rb, h, seg), m);
-function prism(w, h, d, m) {   // a gable roof: triangle w x h, depth d, centred on its base
+export const at = (m, x, y, z, ry = 0) => { m.position.set(x, y, z); m.rotation.y = ry; return m; };
+export const shadow = (o, cast = true, recv = true) => { o.traverse((c) => { if (c.isMesh) { c.castShadow = cast; c.receiveShadow = recv; } }); return o; };
+export const box = (w, h, d, m) => new Mesh(new BoxGeometry(w, h, d), m);
+export const cyl = (rt, rb, h, m, seg = 16) => new Mesh(new CylinderGeometry(rt, rb, h, seg), m);
+export function prism(w, h, d, m) {   // a gable roof: triangle w x h, depth d, centred on its base
   const s = new Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.lineTo(-w / 2, 0);
   const g = new ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return new Mesh(g, m);
 }
@@ -317,12 +318,13 @@ function courthouse(root) {
 // ---------------------------------------------------------------- the houses, the trees and the street lamps (instanced)
 function houses(root, keepOut) {
   const lots = [];
-  const tryLot = (x, z, w, d, ry) => { for (const k of keepOut) if (Math.hypot(x - k[0], z - k[1]) < k[2] + Math.max(w, d) * 0.6) return; lots.push({ x, z, w, d, h: 2.6 + rnd() * 3.2, ry }); };
+  const tryLot = (x, z, w, d, ry) => { for (const k of keepOut) if (Math.hypot(x - k[0], z - k[1]) < k[2] + Math.max(w, d) * 0.6) return;
+    for (const l of lots) if (Math.hypot(x - l.x, z - l.z) < (Math.max(w, d) + Math.max(l.w, l.d)) * 0.55) return; lots.push({ x, z, w, d, h: 2.6 + rnd() * 3.2, ry }); };
   for (let ring = 0; ring < 2; ring++) {
-    const r = ring ? 19.6 : 16.2, n = ring ? 30 : 24;
+    const r = ring ? 19.6 : 16.2, n = ring ? 64 : 52;   // tried densely: the district buildings take many lots, houses fill what is left
     for (let i = 0; i < n; i++) { const a = (i + rnd() * 0.3) / n * TAU; tryLot(Math.sin(a) * r, Math.cos(a) * r, 2.4 + rnd() * 1.6, 2.6 + rnd() * 1.2, a); }
   }
-  for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 12 * TAU, r = 8.4; tryLot(Math.sin(a) * r, Math.cos(a) * r, 2.2 + rnd() * 1.2, 2.4 + rnd(), a); }
+  for (let i = 0; i < 28; i++) { const a = (i + 0.5) / 28 * TAU, r = 8.4; tryLot(Math.sin(a) * r, Math.cos(a) * r, 2.2 + rnd() * 1.2, 2.4 + rnd(), a); }
   const n = lots.length, dummy = new Object3D();
   const bodies = new InstancedMesh(new BoxGeometry(1, 1, 1), M.plaster, n);
   const rg = (() => { const s = new Shape(); s.moveTo(-0.5, 0); s.lineTo(0.5, 0); s.lineTo(0, 0.55); s.lineTo(-0.5, 0); const g = new ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); g.translate(0, 0, -0.5); return g; })();
@@ -437,13 +439,14 @@ function identityDistrict(root) {
 }
 
 // ---------------------------------------------------------------- everything, in one call
-export function buildTown(scene) {
+export function buildTown(scene, P, data) {
   textures(); mats();
   const root = new Group(); scene.add(root);
   const S = sky(scene), G = ground(root);
   wall(root);
   const gate = gatehouse(root), br = bridges(root), fac = factory(root), bk = bank(root), tw = tower(root), ct = courthouse(root), idd = identityDistrict(root);
-  const keepOut = [[0, R.wall, 6], [-7.6, 20.4, 2.4], [-4.6, 19.8, 2.2], [-2.4, 18.2, 2.0], [15.6, 6.2, 5.2], [5.2, -0.6, 4.6], [-17.2, -5.6, 5.5], [-3.8, -5.4, 4.8], [0, 0, 3.4], [-6.1, 17.3, 2.6], [6.1, 17.3, 2.6], [-9.9, 14.6, 2.3], [9.9, 14.6, 2.3], [0, 15, 2.2]];
+  const dist = buildDistricts(root, P, data, { bridges: br, bank: bk, identity: idd });
+  const keepOut = [...keepOutOf(P), [0, R.wall, 6], [-7.6, 20.4, 2.4], [-4.6, 19.8, 2.2], [-2.4, 18.2, 2.0], [15.6, 6.2, 5.2], [5.2, -0.6, 4.6], [-17.2, -5.6, 5.5], [-3.8, -5.4, 4.8], [0, 0, 3.4], [-6.1, 17.3, 2.6], [6.1, 17.3, 2.6], [-9.9, 14.6, 2.3], [9.9, 14.6, 2.3], [0, 15, 2.2]];
   for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) keepOut.push([Math.sin(a) * 15.6, Math.cos(a) * 15.6, 2.2]);
   const H = houses(root, keepOut);
   trees(root, keepOut);
@@ -464,12 +467,12 @@ export function buildTown(scene) {
     H.wins.forEach((w, i) => H.wm.setColorAt(i, w.lit ? winDay.clone().lerp(winLit, q) : winDay.clone().lerp(winDim, q)));
     H.wm.instanceColor.needsUpdate = true;
     L.halos.material.opacity = 0.5 * q; M.lampOn.color.setHex(q > 0.3 ? 0xFFC46B : 0xB9B2A2);
-    root.traverse((o) => { if (o.userData.window) o.material.color.copy(winDay).lerp(winLit, q); });
+    root.traverse((o) => { if (o.userData.window) o.material.color.copy(winDay).lerp(winLit, q); if (o.userData.glow) { o.userData.o0 ??= o.material.opacity; o.material.opacity = o.userData.o0 * q; o.visible = q > 0.05; } });
   }
   function update(t) {
     G.water.material.emissiveMap.offset.x = t * 0.01; G.water.material.emissiveMap.offset.y = Math.sin(t * 0.3) * 0.02;
-    puff(t);
+    puff(t); dist.update(t);
     flags.forEach((f, j) => { const p = f.geometry.attributes.position, b = flagBase[j]; for (let i = 0; i < p.count; i++) { const x = b[i * 3] + 0.45; p.array[i * 3 + 2] = Math.sin(t * 3 + x * 5 + j) * 0.08 * x; } p.needsUpdate = true; });
   }
-  return { root, sky: S, gate, bridges: br, factory: fac, bank: bk, tower: tw, court: ct, identity: idd, houses: H, lamps: L, setNight, update };
+  return { root, dist, sky: S, gate, bridges: br, factory: fac, bank: bk, tower: tw, court: ct, identity: idd, houses: H, lamps: L, setNight, update };
 }
