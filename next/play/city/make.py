@@ -61,10 +61,12 @@ def place_name(P, ref):
     return P["items"][lid][int(i)]["label"]
 
 
-def raid_row(d, P, L, r, i, s):
+def raid_row(d, P, L, r, i, s, F=None):
+    dfn = {x["id"]: x for x in (F or {}).get("defences", [])}.get(s.get("def"))
+    at_ = f'<br><span data-stepdef="{e(dfn["id"])}">Defence here: {e(dfn["name"])} (model)</span>' if dfn else ""
     ev = f'<br><a href="{e(s["evidence"]["url"])}">{e(s["evidence"]["text"])}</a>' if s.get("evidence") else ""
     finding = f' · {e(s["finding"])}' if s.get("finding") else ""
-    return (f'<tr data-step="{e(r["id"])}:{i}"><th scope="row">{i + 1} · {e(L[s["layer"]]["title"])}</th><td data-l="Where">{e(place_name(P, s["ref"]))}</td>'
+    return (f'<tr data-step="{e(r["id"])}:{i}"><th scope="row">{i + 1} · {e(L[s["layer"]]["title"])}</th><td data-l="Where">{e(place_name(P, s["ref"]))}{at_}</td>'
             f'<td data-l="Switched on">{e(s["on"])}</td><td data-l="Switched off">{e(s["off"])}</td><td data-l="Mark">{e(s["mark"])}{finding}{ev}</td><td data-l="Statement">{src(d, work_of(d, s["ref"])["src"])}</td></tr>')
 
 
@@ -86,7 +88,7 @@ def raids_doc(d, P, S, Rd):
            'With every switch on, each attack is stopped early. Detection and Evidence do not block: they raise the alarm and keep the proof. Switch a layer off and the intruder gets further; if nothing on the route stops him, the city shows what would have been lost.</p>'
            "<p>Marks: " + " · ".join(f"<b>{e(k)}</b>, {e(v)}" for k, v in MARKS.items()) + ". A mark describes the step with its layer switched on; with the layer switched off, the outcome is always modelled.</p>"]
     for r in Rd["raids"]:
-        rows = "".join(raid_row(d, P, L, r, i, s) for i, s in enumerate(r["steps"]))
+        rows = "".join(raid_row(d, P, L, r, i, s, Rd.get("fort")) for i, s in enumerate(r["steps"]))
         losses = "".join(f'<li>Even when this step holds: {e(s["loss"])}</li>' for s in r["steps"] if s.get("loss"))
         out.append(f'<h3 id="raid-{e(r["id"])}">{e(r["title"])}</h3><p>{e(r["plain"])}</p>'
                    '<table class="d-raid"><thead><tr><th scope="col">Step and layer</th><th scope="col">Where</th><th scope="col">Switched on</th><th scope="col">Switched off</th>'
@@ -219,6 +221,7 @@ def page(d, P, S, key, Rd):
 <link rel="modulepreload" href="{C}people.js">
 <link rel="modulepreload" href="{C}districts.js">
 <link rel="modulepreload" href="{C}fort.js">
+<link rel="modulepreload" href="{C}life.js">
 <link rel="preload" href="{C}places.json" as="fetch" crossorigin>
 <link rel="preload" href="{C}showme.json" as="fetch" crossorigin>
 <link rel="preload" href="{C}defences.json" as="fetch" crossorigin>
@@ -347,6 +350,15 @@ def coverage(d, P, S, text, Rd):
                 if t and not indoc(t): err.append(f"{where_}: not in the document: {t[:40]}")
             if s.get("evidence") and s["evidence"]["url"] not in doc: err.append(f"{where_}: its evidence link is not in the document")
         if not any(s["effect"] == "stop" for s in r["steps"]): err.append(f"break-in {r['id']}: nothing on the route can stop it")
+    # a defence shown acting in a break-in must be built and proven by the very statement the step stands on
+    FD = {x["id"]: x for x in (Rd.get("fort") or {}).get("defences", [])}
+    for r in Rd["raids"]:
+        for i, s in enumerate(r["steps"]):
+            if not s.get("def"): continue
+            n += 1; x = FD.get(s["def"]); w_ = f"break-in {r['id']} step {i + 1}"
+            if not x or x["state"] != "built": err.append(f"{w_}: defence {s['def']} is not built")
+            elif s["ref"] not in x["proof"]: err.append(f"{w_}: defence {s['def']} is not proven by {s['ref']}")
+            if f'data-stepdef="{s["def"]}"' not in doc: err.append(f"{w_}: its defence is not in the document")
     # the fortified city: two states only; a built defence is proven by a published statement; the known are at most a third
     F = Rd.get("fort") or {"defences": []}
     if not F["defences"]: err.append("defences.json is missing")
