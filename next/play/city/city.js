@@ -44,7 +44,7 @@ async function boot() {
   const probe = document.createElement("canvas").getContext("webgl2");
   if (!probe) throw new Error("no webgl2");
   const HERE = (u) => new URL(u, import.meta.url).href;   // files sit beside this module, whatever page loads it
-  const [data, P, SHOW, RAIDS] = await Promise.all(["../profile.json", "places.json", "showme.json", "raids.json"].map((u) => fetch(new URL(u, import.meta.url)).then((r) => r.json())));
+  const [data, P, SHOW, RAIDS, DEF] = await Promise.all(["../profile.json", "places.json", "showme.json", "raids.json", "defences.json"].map((u) => fetch(new URL(u, import.meta.url)).then((r) => r.json())));
   const mobile = matchMedia("(pointer: coarse)").matches || innerWidth < 700;
   const renderer = new WebGLRenderer({ canvas, antialias: !mobile || devicePixelRatio < 2, powerPreference: "high-performance" });
   const Qual = { ratio: Math.min(devicePixelRatio, mobile ? 1.6 : 2), shadows: true };
@@ -58,8 +58,10 @@ async function boot() {
   const sun = new DirectionalLight(0x8ea7d6, 0.6); sun.castShadow = true; sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 140 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
+  // a cool rim from behind whatever the camera looks at, so roofs and towers stand out against the night
+  const rim = new DirectionalLight(0x9db8ff, 0); rim.castShadow = false; scene.add(rim, rim.target);
 
-  const town = buildTown(scene, P, data);
+  const town = buildTown(scene, P, data, DEF);
   scene.updateMatrixWorld(true);
   // ---------------------------------------------------------------- the people
   const intruder = makeIntruder(); scene.add(intruder.g); intruder.g.name = "intruder";
@@ -78,14 +80,14 @@ async function boot() {
   // ---------------------------------------------------------------- light: the night of the opening, then the visitor's own hour
   const KEYS = [
     // hour, sun direction, sun colour, sun power, sky/ground light, hemi power, fog, fog density, sky top/mid/bottom, night
-    [0, [-0.6, 0.8, 0.45], 0xa9c0e8, 2.3, 0x4a62a0, 0x161b26, 1.4, 0x1c2a46, 0.0068, 0x060b1a, 0x13223f, 0x24365a, 1],
-    [4.6, [-0.6, 0.8, 0.45], 0xa9c0e8, 2.3, 0x4a62a0, 0x161b26, 1.4, 0x1c2a46, 0.0068, 0x060b1a, 0x13223f, 0x24365a, 1],
+    [0, [-0.6, 0.8, 0.45], 0xb4c8ee, 2.6, 0x5a74b8, 0x1c2230, 1.75, 0x22345a, 0.0062, 0x070d20, 0x172a4c, 0x30477a, 1],
+    [4.6, [-0.6, 0.8, 0.45], 0xb4c8ee, 2.6, 0x5a74b8, 0x1c2230, 1.75, 0x22345a, 0.0062, 0x070d20, 0x172a4c, 0x30477a, 1],
     [6.3, [0.9, 0.22, 0.35], 0xffa060, 1.6, 0x8a96b8, 0x3a2f2a, 0.75, 0xc79a86, 0.010, 0x34507c, 0xd99a7a, 0xf0c09a, 0.45],
     [9.5, [0.45, 1.0, 0.6], 0xfff1d8, 2.7, 0xbfd6ff, 0x6b5a45, 1.0, 0xbcd2e6, 0.0065, 0x3f7fd1, 0x9cc4ef, 0xdbe9f5, 0],
     [16, [-0.35, 0.95, 0.5], 0xfff1d8, 2.6, 0xbfd6ff, 0x6b5a45, 1.0, 0xbcd2e6, 0.0065, 0x3f7fd1, 0x9cc4ef, 0xdbe9f5, 0],
     [18.6, [-0.95, 0.2, -0.2], 0xff8a50, 1.5, 0x7d7fa6, 0x3a2a26, 0.75, 0xc08878, 0.009, 0x2b3b6b, 0xd77c5c, 0xf0b080, 0.5],
-    [20.6, [-0.6, 0.8, 0.45], 0xa9c0e8, 2.3, 0x4a62a0, 0x161b26, 1.4, 0x1c2a46, 0.0068, 0x060b1a, 0x13223f, 0x24365a, 1],
-    [24, [-0.6, 0.8, 0.45], 0xa9c0e8, 2.3, 0x4a62a0, 0x161b26, 1.4, 0x1c2a46, 0.0068, 0x060b1a, 0x13223f, 0x24365a, 1],
+    [20.6, [-0.6, 0.8, 0.45], 0xb4c8ee, 2.6, 0x5a74b8, 0x1c2230, 1.75, 0x22345a, 0.0062, 0x070d20, 0x172a4c, 0x30477a, 1],
+    [24, [-0.6, 0.8, 0.45], 0xb4c8ee, 2.6, 0x5a74b8, 0x1c2230, 1.75, 0x22345a, 0.0062, 0x070d20, 0x172a4c, 0x30477a, 1],
   ];
   const ca = new Color(), cb = new Color(), dir = new Vector3();
   let hourNow = 3.23;
@@ -103,7 +105,7 @@ async function boot() {
     town.sky.stars.material.opacity = 0.85 * night; town.sky.moon.material.opacity = 0.3 + 0.7 * night; town.sky.halo.material.opacity = 0.35 * night;
     town.setNight(night); town.tower.beam.visible = night > 0.3; town.tower.spot.visible = true; town.tower.spot.userData.dayOff = night <= 0.3;   // a light that comes and goes would recompile every shader: it only dims
     town.gate.lanternLight.intensity = 14 * night; guard.lamp.intensity = 2.2 * night;
-    renderer.toneMappingExposure = 1.05 + 0.25 * night;
+    renderer.toneMappingExposure = 1.05 + 0.32 * night; rim.userData.k = night;
     return night;
   }
   // the light moves the short way round the clock, so night eases into the visitor's hour
@@ -152,7 +154,8 @@ async function boot() {
     "identity:3": "When an AI agent asks to use a tool the answer is no unless a rule allows it, and every request goes into a log that shows tampering.",
   };
   const ORDER = ["identity", "network", "workload", "data", "detection", "evidence"];
-  const OUT = town.dist.out;
+  const OUT = { ...town.dist.out, ...town.fort.out };   // every place a tap can open, the defences included
+  const DEFS = Object.fromEntries(DEF.defences.map((x) => [x.id, x])), BUILT = DEF.defences.filter((x) => x.state === "built");
   // a role page (iam, grc, devsecops, microsoft) lights that role's own work: a soft beam over each place whose statement carries the role's tag
   const FOCUS = data.focus[document.documentElement.dataset.focus] || data.focus["cloud-security"];
   const ROLE = FOCUS.path ? new Set(FOCUS.lead) : null;
@@ -169,7 +172,7 @@ async function boot() {
   const centre = { identity: new Vector3(0, 1.5, 19.5), network: new Vector3(0, 0.5, 12.3), workload: town.factory.g.position.clone().setY(2), data: town.bank.g.position.clone().setY(2), detection: town.tower.g.position.clone().setY(8), evidence: town.court.g.position.clone().setY(2) };
   const narrowScreen = () => innerWidth < innerHeight * 0.8;
   const VIEW = {
-    identity: { target: new Vector3(0, 2.4, 19.6), theta: 0.25, phi: 1.12, radius: 16 },
+    identity: { target: new Vector3(0, 2.4, 20.6), theta: 0.25, phi: 0.98, radius: 16 },
     network: { target: new Vector3(0, 0.5, 12.4), theta: 0.6, phi: 1.0, radius: 12 },
     workload: { target: centre.workload, theta: -0.55, phi: 1.1, radius: 14 },
     data: { target: centre.data, theta: -0.9, phi: 1.12, radius: 13 },
@@ -196,6 +199,15 @@ async function boot() {
     const c = new Vector3(); for (const id of q.places) c.add(new Box3().setFromObject(OUT[id]).getCenter(new Vector3())); c.divideScalar(q.places.length).setY(1.6);
     VIEW["quarter:" + q.id] = { target: c, theta: Math.atan2(-c.x, -c.z), phi: 1.0, radius: (narrowScreen() ? 19 : 13) };
   }
+  if (OUT["def:keep"]) { const g = OUT["def:keep"], p = g.localToWorld(new Vector3(0, 3.6, 0)), f = g.localToWorld(new Vector3(0, 3.6, 1)).sub(p); VIEW["def:keep"] = { target: p, theta: Math.atan2(f.x, f.z), phi: 1.08, radius: narrowScreen() ? 19 : 13 }; }
+  if (OUT["def:barbican"]) VIEW["def:barbican"] = { target: OUT["def:barbican"].position.clone().setY(2.4), theta: 0.35, phi: 1.05, radius: narrowScreen() ? 21 : 15 };
+  if (OUT["def:seals"]) VIEW["def:seals"] = { target: OUT["def:seals"].position.clone().setY(1.4), theta: -0.55, phi: 1.0, radius: narrowScreen() ? 10 : 7 };
+  if (OUT["def:search"]) VIEW["def:search"] = { target: OUT["def:search"].position.clone().setY(1.0), theta: 3.25, phi: 0.95, radius: narrowScreen() ? 10 : 7 };
+  if (OUT["def:horse"]) VIEW["def:horse"] = { target: OUT["def:horse"].position.clone().setY(1.8), theta: 0.5, phi: 1.1, radius: narrowScreen() ? 13 : 9 };
+  if (OUT["def:rings"]) VIEW["def:rings"] = { target: new Vector3(0, 1.6, 9.0), theta: 0.12, phi: 0.82, radius: narrowScreen() ? 24 : 17 };
+  for (const [id, th, ph, r] of [["def:inspector", 0.15, 0.55, 8], ["def:well", 0.3, 0.85, 8], ["def:walls", -0.55, 0.95, 7]]) if (OUT[id]) { const g = OUT[id], p = g.localToWorld(new Vector3(0, 1.2, 0)), f = g.localToWorld(new Vector3(0, 1.2, 1)).sub(p); VIEW[id] = { target: p, theta: Math.atan2(f.x, f.z) + th, phi: ph, radius: narrowScreen() ? r * 1.5 : r }; }
+  if (OUT["def:stores"]) { VIEW["def:stores"] = { target: new Vector3(-17.3, 1.2, 10.0), theta: Math.atan2(17.3, -10.0) - 0.9, phi: 0.5, radius: narrowScreen() ? 17 : 12 }; }
+  if (OUT["def:beacons"]) VIEW["def:beacons"] = { target: new Vector3(-62, 6, -36), theta: Math.atan2(62, 36), phi: 1.22, radius: narrowScreen() ? 62 : 46 };
   VIEW["data:0"] = { target: town.bank.g.localToWorld(new Vector3(0, 2, 1.8)), theta: VIEW.data.theta, phi: 1.12, radius: 10 };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const src = (id) => { const s = data.sources[id]; return s.url && s.released !== false ? `<a class="tag" href="${s.url}" rel="noopener">${esc(s.label)}</a>` : `<span class="tag">${esc(s.label)}</span>`; };
@@ -211,8 +223,29 @@ async function boot() {
   const counted = (i, what) => { const s = stat(i), n = P.civic.concat(P.items.workload, P.items.data).find((x) => x.count && x.count.stat === i).count.n;
     return `<p class="count"><b>${esc(s.figure)}</b> ${esc(s.label)}. <span>Count them: ${n} ${esc(what)}.${s.figure.endsWith("+") ? ` The figure is ${esc(s.figure)}, so the city shows ${n}, not more.` : ""}</span></p>`; };
 
+  // ---------------------------------------------------------------- the fortified city: a defence, what it did, where it comes from, its cloud equivalent, my proof
+  const defsAt = (place) => DEF.defences.filter((x) => x.at === place);
+  const proofLi = (ref) => { const [d, i] = ref.split(":"), w = L[d].work[+i]; return `<li><b>${esc(label(d, +i))}.</b> ${esc(w.text)}<br>${where(w.src)} ${src(w.src)} ${showBtn(ref)}</li>`; };
+  function defPanel(id) {
+    const x = DEFS[id], built = x.state === "built";
+    const go = x.at.startsWith("fort:") ? "" : `<p><button type="button" class="go" data-go="${x.at}">Go to ${esc(NAMES[x.at].replace(/^The /, "the "))}</button></p>`;
+    return { k: built ? "A defence · built and manned · my work" : "A defence · known, not built by me yet", h: x.name, html:
+      `<table class="nums def"><tbody><tr><th>What it did</th><td>${esc(x.did)}</td></tr><tr><th>Where it comes from</th><td>${esc(x.origin.text)} <a href="${x.origin.url}" rel="noopener">source</a></td></tr>` +
+      `<tr><th>The cloud equivalent</th><td>${esc(x.cloud)}</td></tr></tbody></table>` +
+      (built ? `<h3>My proof</h3><ul class="items">${x.proof.map(proofLi).join("")}</ul>` : `<p class="soon">Not built by me yet. It is drawn as an outline at the edge of town, with no promise attached.</p>`) +
+      go + `<p class="sw-help">${esc(DEF.honesty)}</p><p><button type="button" class="go ghost" data-panel="defences">All the defences</button></p>` };
+  }
+  function defencesPanel() {
+    const li = (x) => `<li><b>${esc(x.name)}.</b> ${esc(x.cloud)} <button type="button" class="chip" data-go="${x.at.startsWith("fort:") ? "def:" + x.id : x.at}"${x.at.startsWith("fort:") ? "" : ` data-def="${x.id}"`}>Show me</button></li>`;
+    const known = DEF.defences.filter((x) => x.state === "known");
+    return { k: "The fortified city", h: "The defences", html: `<p class="honest">${esc(DEF.honesty)}</p>` +
+      `<p>${BUILT.length} built and manned, each linked to my work · ${known.length} known, not built by me yet.</p><p><button type="button" class="go" data-tour>Take the 60-second tour</button></p>` +
+      `<h3>Built and manned</h3><ul class="items">${BUILT.map(li).join("")}</ul><h3>Known, not built by me yet</h3><ul class="items">${known.map(li).join("")}</ul>` };
+  }
   function panelFor(id) {
     const [d, sub] = id.split(":");
+    if (id === "defences") return defencesPanel();
+    if (d === "def") return defPanel(sub);
     if (id === "raids") return raidsPanel();
     if (id === "raid:result") return resultPanel(lastResult);
     if (d === "quarter") return quarterPanel(sub);
@@ -232,8 +265,9 @@ async function boot() {
     }
     const items = lay.work.map((w, i) => [w, i]).sort((a, b) => forRole(d, b[1]) - forRole(d, a[1])).map(([w, i]) => `<li${forRole(d, i) ? ' class="for-role"' : ""}><b>${esc(label(d, i))}.</b> ${esc(w.text)}<br>${where(w.src)} ${src(w.src)} ${showBtn(d + ":" + i)}</li>`).join("");
     const extra = d === "workload" ? counted(2, COUNTED["workload:0"][1]) + `<p><a class="go" href="${HERE("../hall/")}">Go inside: the factory hall</a></p>` : d === "data" ? counted(3, COUNTED["data:3"][1]) : d === "evidence" ? numbersHtml() : "";
+    const here = defsAt(d).map((x) => `<p class="def-here">The defence here: <button type="button" class="chip" data-panel="def:${x.id}">${esc(x.name)}</button> ${esc(x.cloud)}</p>`).join("");
     return { k: `District ${n} of 6 · ${lay.title} · ${lay.question}`, h: NAMES[d],
-      html: `<p class="stmt">${esc(lay.statement)}</p><p class="plain">${esc(PLAIN[d])}</p><p>${esc(lay.scene)} ${where(lay.scene_src)} ${src(lay.scene_src)}</p><ul class="items">${items}</ul><p class="tools">${esc(lay.tools.join(" · "))}</p>${extra}` };
+      html: here + `<p class="stmt">${esc(lay.statement)}</p><p class="plain">${esc(PLAIN[d])}</p><p>${esc(lay.scene)} ${where(lay.scene_src)} ${src(lay.scene_src)}</p><ul class="items">${items}</ul><p class="tools">${esc(lay.tools.join(" · "))}</p>${extra}` };
   }
   // ---------------------------------------------------------------- red team, blue team: the switchboard, the five break-ins, the repairs
   const sw = Object.fromEntries(RAIDS.switches.map((l) => [l, true]));
@@ -312,6 +346,8 @@ async function boot() {
     const s = e.target.closest("[data-sw]"); if (s) { const l = s.dataset.sw; sw[l] = !sw[l]; openPanel("raids", true); fx.lamp(sw[l]); A.caption(`the ${L[l].title.toLowerCase()} switch is ${sw[l] ? "on" : "off"}`); return; }
     if (e.target.closest("[data-run]")) { startRaid(); return; }
     const pn = e.target.closest("[data-panel]"); if (pn) { openPanel(pn.dataset.panel); return; }
+    if (e.target.closest("[data-tour]")) { startTour(); return; }
+    const df = e.target.closest("[data-def]"); if (df) { const x = DEFS[df.dataset.def]; flyTo(x.at, false); later(1.6, () => openPanel("def:" + x.id)); return; }
     const rg = e.target.closest("[data-raid-go]"); if (rg) { raidPick = rg.dataset.raidGo; openPanel("raids"); return; }
     const g = e.target.closest("[data-go]"); if (g) { const id = g.dataset.go; if (id === "civic:open") openPanel(id); else flyTo(id, true); return; }
     const d = e.target.closest("[data-doc]"); if (d) { e.preventDefault(); toDocument(); history.replaceState(null, "", "#" + d.dataset.doc); document.getElementById(d.dataset.doc)?.scrollIntoView(); }
@@ -326,6 +362,9 @@ async function boot() {
   group("Around town");
   for (const c of P.civic) entry("civic:" + c.id, c.label, c.sub);
   entry("civic:open", "Unfinished work", `${data.poam.length} open items, under scaffolding`);
+  group("The fortified city");
+  entry("defences", "The defences", `${BUILT.length} built and manned, ${DEF.defences.length - BUILT.length} known, not built by me yet`);
+  entry("tour", "Take the tour", "60 seconds, the defences that are my work");
   group("Attack and defend");
   entry("raids", "Try a break-in", "pick an attack, switch layers off, see what gets through");
   for (const q of P.quarters || []) entry("quarter:" + q.id, q.label, q.sub);
@@ -335,7 +374,7 @@ async function boot() {
   link(HERE("../../breach/"), "Try to breach the lab: recorded evidence");
   group("The same city, for one role");
   for (const f of Object.values(data.focus)) if (f !== FOCUS) link(HERE("../../" + (f.path ? f.path + "/" : "")), f.path ? f.label : "Every role (home)");
-  pl.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (!b) return; $("places").hidden = true; if (b.dataset.go === "civic:open" || b.dataset.go === "raids") { if (mode === "opening") endOpening(true); openPanel(b.dataset.go); return; } flyTo(b.dataset.go, b.dataset.go !== "overview"); });
+  pl.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (!b) return; $("places").hidden = true; if (b.dataset.go === "tour") { startTour(); return; } if (b.dataset.go === "civic:open" || b.dataset.go === "raids" || b.dataset.go === "defences") { if (mode === "opening") endOpening(true); openPanel(b.dataset.go); return; } flyTo(b.dataset.go, b.dataset.go !== "overview"); });
   $("places-b").addEventListener("click", () => { const p = $("places"); p.hidden = !p.hidden; if (!p.hidden) { closePanel(); p.querySelector("button").focus(); } poke(); });
   $("contact-b").addEventListener("click", () => { wake(); flyTo("civic:post", true); });
   $("raid-b").addEventListener("click", () => { wake(); if (mode === "opening") endOpening(true); if (mode === "raid") return; $("places").hidden = true; openPanel("raids"); poke(); });
@@ -343,10 +382,10 @@ async function boot() {
   addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("places").hidden) { $("places").hidden = true; $("places-b").focus(); } else if (!$("panel").hidden) closePanel(); } poke(); });
 
   // a close view must see its building: try a few heights, distances and angles, and keep the first with a clear line
-  const clear = new Set(["overview", "identity", "network"]);
+  const clear = new Set(["overview", "identity", "network", "def:inspector", "def:walls", "def:stores", "def:rings", "def:beacons", "def:seals", "def:search"]);   // views set by hand
   // blockers are boxes, not meshes: every building, landmark and house, so the search costs a few hundred box tests, not a frame
   const blockers = [];
-  for (const [id, g] of Object.entries(OUT)) blockers.push({ id, g, box: new Box3().setFromObject(g) });
+  for (const [id, g] of Object.entries(OUT)) if (id !== "def:rings" && id !== "def:beacons") blockers.push({ id, g, box: new Box3().setFromObject(g) });   // a ring of wall or a chain of hills is no box
   for (const g of [town.factory.g, town.bank.g, town.court.g, town.gate.g]) blockers.push({ g, box: new Box3().setFromObject(g) });
   for (const l of town.houses.lots) { const r = Math.max(l.w, l.d) * 0.6; blockers.push({ box: new Box3(new Vector3(l.x - r, 0, l.z - r), new Vector3(l.x + r, l.h + l.w * 0.9, l.z + r)) }); }
   const LAND = { workload: town.factory.g, data: town.bank.g, detection: town.tower.g, evidence: town.court.g };
@@ -387,6 +426,7 @@ async function boot() {
   canvas.addEventListener("pointerdown", (e) => {
     canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); poke(); wake();
     if (ptrs.size === 1) { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = 0; ripple(e.clientX, e.clientY); fx.tap(); }
+    if (mode === "tour") endTour();
   });
   let pinch = null;
   canvas.addEventListener("pointermove", (e) => {
@@ -434,7 +474,8 @@ async function boot() {
   // sound captions show even with the sound off: they are captions of what is happening
   const soundB = $("sound-b");
   soundB.addEventListener("click", () => { const on = !A.on; setOn(on); soundB.setAttribute("aria-pressed", String(on)); soundB.textContent = on ? "Sound on" : "Sound off"; wake(); poke(); });
-  $("skip-b").addEventListener("click", () => { wake(); if (mode === "raid") endRaid(false); else endOpening(true); });
+  $("skip-b").addEventListener("click", () => { wake(); if (mode === "raid") endRaid(false); else if (mode === "tour") endTour(); else endOpening(true); });
+  $("tour-b").addEventListener("click", () => { wake(); if (mode === "tour") endTour(); else startTour(); });
   $("replay-b").addEventListener("click", () => { wake(); closePanel(); startOpening(); });
 
   // ---------------------------------------------------------------- the opening, and the hand-over to exploring
@@ -456,6 +497,31 @@ async function boot() {
     later(6, () => { if (mode === "explore") { caption(-2); $("capk").textContent = ""; $("capt").textContent = ""; $("caps").textContent = ""; if (!h.panel && $("places").hidden) $("hint").hidden = false; } });
   }
   const timers = []; const later = (d, fn) => timers.push({ at: clockT + d, fn });
+  // the tour: sixty seconds, the built defences only, each with its cloud equivalent in one line
+  let tour = null;
+  const tourStops = () => BUILT.map((x) => ({ x, v: VIEW["def:" + x.id] || VIEW[x.at] })).filter((s) => s.v);
+  function startTour() {
+    if (mode === "opening") endOpening(true); if (mode === "raid") endRaid(false);
+    closePanel(); $("places").hidden = true; $("hint").hidden = true;
+    const stops = tourStops(); tour = { stops, i: -1, t: 0, each: 60 / stops.length };
+    mode = "tour"; body.classList.add("touring"); $("cap").hidden = false; $("capm").textContent = DEF.honesty; $("capm").hidden = false;
+    $("skip-b").textContent = "End the tour"; $("skip-b").hidden = false; $("replay-b").hidden = true; body.classList.add("raiding");
+    h.tour = true; poke(); wake();
+  }
+  function endTour() {
+    if (mode !== "tour") return;
+    mode = "explore"; tour = null; h.tour = false; body.classList.remove("raiding", "touring");
+    $("capm").hidden = true; $("skip-b").hidden = true; $("skip-b").textContent = "Skip"; $("replay-b").hidden = false;
+    caption(-2); for (const id of ["capk", "capt", "caps"]) $(id).textContent = "";
+    flyTo("overview"); poke();
+  }
+  function tourStep(dt) {
+    tour.t += dt; const i = Math.floor(tour.t / tour.each);
+    if (i >= tour.stops.length) { endTour(); return; }
+    if (i !== tour.i) { tour.i = i; const s = tour.stops[i]; clearView(s.x.at.startsWith("fort:") ? "def:" + s.x.id : s.x.at); flyView(s.v);
+      capShown = -4; const c = { capk: `Defence ${i + 1} of ${tour.stops.length} · built and manned · my work`, capt: s.x.name, caps: s.x.cloud };
+      for (const [id, v] of Object.entries(c)) { const el = $(id); el.textContent = v; el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); } }
+  }
   let lastShot = null, shake = 0, raidCap = "";
   function startRaid() {
     if (mode === "opening") endOpening(true);
@@ -517,12 +583,13 @@ async function boot() {
       if (openT >= opening.dur) endOpening(false);
     } else {
       if (dawn) { dawn.t += dt; const k = E.inOut(Math.min(1, dawn.t / (dawn.dur || 5))); const hr = dawn.from + (dawn.to - dawn.from) * k; light(hr); if (!Q.has("fps")) $("clock").textContent = k < 1 ? clock(hr) : `${clock(hr)} · your time`; if (k >= 1) dawn = null; }
+      if (mode === "tour") tourStep(dt);
       if (mode === "raid") {
         const r = raids.update(dt);
         if (r && r.shot !== lastShot) { lastShot = r.shot; flyView(r.shot); }
         shake = r ? r.shake : 0; raidCaption();
         if (raids.run?.done) endRaid(true);
-      } else { afterT = Math.min(opening.dur + 6, afterT + dt); opening.update(afterT, dt); }
+      } else if (mode !== "tour") { afterT = Math.min(opening.dur + 6, afterT + dt); opening.update(afterT, dt); }
       if (cam.fly) {
         const f = cam.fly; f.t += dt; const k = E.inOut(Math.min(1, f.t / f.dur));
         cam.target.lerpVectors(f.from.target, f.to.target, k); cam.theta = MathUtils.lerp(f.from.theta, f.to.theta, k); cam.phi = MathUtils.lerp(f.from.phi, f.to.phi, k);
@@ -539,6 +606,7 @@ async function boot() {
     { const sheet = h.panel || !$("places").hidden, k = 1 - Math.exp(-7 * dt);
       const want = camera.aspect < 0.8 ? (sheet ? 0.3 : 0.12) : 0, wantX = camera.aspect >= 0.8 && innerWidth >= 900 && sheet ? 222 : 0;
       if (Math.abs(want - offNow) > 0.002 || Math.abs(wantX - offX) > 0.5) { offNow += (want - offNow) * k; offX += (wantX - offX) * k; applyOffset(); } }
+    { const t = _a, cp = camera.position; rim.target.position.copy(t); rim.position.set(t.x + (t.x - cp.x), t.y + 14, t.z + (t.z - cp.z)); rim.intensity = 1.5 * (rim.userData.k || 0); }
     key.intensity = (mode === "opening" || mode === "raid") && intruder.g.visible ? 30 : 0;
     if (key.intensity) { const ip = intruder.g.position; key.target.position.set(ip.x, ip.y + 0.9, ip.z); key.position.set(ip.x + (camera.position.x - ip.x) * 0.25, ip.y + 6, ip.z + (camera.position.z - ip.z) * 0.25); }
     // the town lives: water, smoke, flags; the guard watches whatever matters; walkers go round
@@ -567,7 +635,7 @@ async function boot() {
   Object.assign(h, {
     frame: (dt) => frame(dt), mode: () => mode, openT: () => openT, dur: opening.dur, marks: opening.marks, renderer, scene, camera, fps: () => fps,
     api: { raid: (id, switches) => { raidPick = id; Object.assign(sw, switches || {}); startRaid(); }, raidState: () => ({ mode, run: raids.run && { i: raids.run.i, t: raids.run.t, done: raids.run.done }, result: lastResult && { stopped: lastResult.stopped?.ref || null, lost: lastResult.lost, log: lastResult.log.map((x) => [x.st.ref, x.outcome, x.rule?.said || null]) } }), stopRaid: () => endRaid(false),
-      skip: () => endOpening(true), replay: startOpening, fly: (id, open = true) => flyTo(id, open), pick, panel: () => h.panel, places: () => $("places-b").click(), sound: (on) => setOn(on), counts: () => town.dist.counts, views: () => Object.keys(VIEW), info: () => ({ running, mode, cam: [cam.theta, cam.phi, cam.radius].map((v) => +v.toFixed(3)), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, ratio: Qual.ratio, shadows: Qual.shadows }) },
+      skip: () => endOpening(true), replay: startOpening, tour: startTour, tourState: () => tour && { i: tour.i, n: tour.stops.length, ids: tour.stops.map((s) => s.x.id) }, fly: (id, open = true) => flyTo(id, open), pick, panel: () => h.panel, places: () => $("places-b").click(), sound: (on) => setOn(on), counts: () => town.dist.counts, views: () => Object.keys(VIEW), info: () => ({ running, mode, cam: [cam.theta, cam.phi, cam.radius].map((v) => +v.toFixed(3)), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, ratio: Qual.ratio, shadows: Qual.shadows }) },
   });
   if (!CAPTURE) poke();
 }

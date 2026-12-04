@@ -4,7 +4,7 @@
 @font-face { font-family: "Plex Sans"; font-weight: 600; src: url("../../assets/fonts/ibm-plex-sans-600-normal.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Instrument Serif"; font-style: italic; src: url("../../assets/fonts/instrument-serif-400-italic.woff2") format("woff2"); font-display: swap; }
 
-:root { --night: #0B1220; --ink: #101826; --paper: #F6EFDC; --lamp: #FFB547; --enamel: #F4B400; --stop: #FF4A3D; --go: #3DDC84; --mist: #A9BACB;
+:root { --night: #0B1220; --ink: #101826; --paper: #F6EFDC; --lamp: #FFB547; --accent: #FFB547; --enamel: #FFB547; --stop: #FF4A3D; --go: #3DDC84; --mist: #A9BACB;
   --mono: "Plex Mono", ui-monospace, Menlo, monospace; --sans: "Plex Sans", system-ui, sans-serif; --serif: "Instrument Serif", Georgia, serif; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -168,3 +168,22 @@ body.raiding .bar .chip:not(.skip) { opacity: .45; }
  .d-raid thead { display: none; } .d-raid tr { display: block; padding: 8px 0; border-top: 1px solid #fff2; } .d-raid th, .d-raid td { display: block; border: 0; padding: 2px 0; }
  .d-raid td::before { content: attr(data-l) ": "; color: var(--mist); font-size: 12.5px; }
 }
+
+/* ---------------------------------------------------------------- one button style, one accent colour (ORDER V item 4)
+   Every button and button-like link is the same pill: dark glass, a thin accent edge, paper text. Pressed, or the one
+   action that matters on a card, fills with the accent. Nothing else carries a colour of its own. */
+.chip, .go, .go.ghost, .x, .skip, .doc-link, .places li button, .att, .sw, .chip.raid {
+  border-radius: 999px; border: 1px solid #FFB5477a; background: #0B1220c8; color: var(--paper); font-weight: 600; min-height: 44px; box-shadow: none; }
+.go, .skip, .doc-link { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.go.ghost { background: #0B1220c8; color: var(--paper); border-color: #FFB5477a; }
+.chip[aria-pressed="true"], .att[aria-pressed="true"] { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.att[aria-pressed="true"] span { color: #101826b0; }
+.att, .sw, .places li button { border-radius: 14px; }
+.sw[aria-pressed="false"] { border-color: #FFB5477a; } .sw[aria-pressed="false"] i { color: var(--mist); }
+.chip:focus-visible, .go:focus-visible, .x:focus-visible, .att:focus-visible, .sw:focus-visible, .places li button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .chip:hover, .go.ghost:hover, .places li button:hover, .att:hover, .sw:hover { border-color: var(--accent); } .go:hover, .skip:hover { filter: brightness(1.08); } }
+.def-here { margin: 0 0 10px; padding: 8px 10px; border-left: 3px solid var(--accent); background: #FFB5471a; font-size: 14px; }
+.def-here .chip { min-height: 36px; padding: 4px 12px; margin-right: 4px; }
+.nums.def th { width: 34%; }
+body.touring .cap-s { font: 500 15px/1.35 var(--sans); color: var(--paper); }
+body.touring .cap-m { font-size: 12px; opacity: .85; }
