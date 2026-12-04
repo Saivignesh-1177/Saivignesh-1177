@@ -96,7 +96,7 @@ def document(d, P, S, key, B):
                "".join(f'<li data-ref="leadership:{i}">{e(x["text"])} ({e(where(d, x["src"]))}) {src(d, x["src"])}</li>' for i, x in enumerate(d["leadership"])) + "</ul></section>")
     out.append('<section id="d-open" aria-labelledby="h-open"><h2 id="h-open">Open items, not finished <small>· Under scaffolding</small></h2><ul>' +
                "".join(f'<li data-ref="poam:{i}"><code>{e(x["id"])}</code> {e(x["item"])} ({e(where(d, x["src"]))}) {src(d, x["src"])}</li>' for i, x in enumerate(d["poam"])) + "</ul></section>")
-    out.append(f'<section id="d-clouds" aria-labelledby="h-clouds"><h2 id="h-clouds">Three clouds <small>· The flags</small></h2>{counted(d, P, 1)[1]}</section>')
+    out.append(f'<section id="d-clouds" aria-labelledby="h-clouds"><h2 id="h-clouds">{e(P["civic"][[c["id"] for c in P["civic"]].index("clouds")]["label"])} <small>· The flags</small></h2>{counted(d, P, 1)[1]}</section>')
     ed, c = sub["education"], sub["contact"]
     out.append(f'<section id="d-school" aria-labelledby="h-school"><h2 id="h-school">Education <small>· The school</small></h2><p>{e(ed["name"])}<br>{e(ed["detail"])}</p></section>')
     out.append(f'<section id="d-post" aria-labelledby="h-post"><h2 id="h-post">Contact <small>· Post office</small></h2><p>{e(sub["location"])}<br>'
@@ -105,7 +105,7 @@ def document(d, P, S, key, B):
                f'<p><a href="{B}breach/">Try to breach the lab: play the attacker against recorded evidence</a></p>'
                f'<p><a href="{B}play/hall/">The factory hall: defend the line</a> · <a href="{B}play/">Try to beat my machines</a></p></section>')
     out.append(f'<p class="d-note">{e(d["package"]["note"])}</p>')
-    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in play/vendor/three-0.187.0/LICENSE). Type: IBM Plex and Instrument Serif, under the SIL Open Font License (assets/fonts/). The 3D city is drawn from simple shapes made for this page; no logos are used.</p>')
+    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in play/vendor/three-0.187.0/LICENSE). Type: IBM Plex and Instrument Serif, under the SIL Open Font License (assets/fonts/; FONTS.md there records the version and origin of every file). The 3D city is drawn from simple shapes made for this page; no logos are used.</p>')
     return "\n".join(out)
 
 

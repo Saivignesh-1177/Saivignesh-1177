@@ -18,7 +18,7 @@
     },
     "stats": [
       { "figure": "5+", "label": "years in cloud engineering and security" },
-      { "figure": "3", "label": "clouds — AWS, Azure, GCP — plus Microsoft 365" },
+      { "figure": "2", "label": "clouds — AWS and Azure — plus Microsoft 365" },
       { "figure": "30+", "label": "microservices operated across environments" },
       { "figure": "500+", "label": "devices managed with Intune and SCCM" }
     ]
@@ -28,7 +28,7 @@
       "path": "",
       "label": "Cloud Security",
       "role": "Cloud Security Engineer",
-      "summary": "Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating microservices platforms to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.",
+      "summary": "Five-plus years across AWS, Azure and Microsoft 365 — from operating microservices platforms to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.",
       "lead": ["cloudsec"]
     },
     "iam": {
@@ -93,7 +93,7 @@
       "family": "SC · CM", "name": "Boundary & Configuration",
       "statement": "Boundaries default to deny, and configuration is held to a baseline.",
       "scene": "Four subnets and no route out. Quarantine can only talk to the sensors.", "scene_src": "E-LM",
-      "tools": ["AWS", "Azure", "GCP", "VPC", "EC2", "EKS", "S3", "RDS", "Azure networking", "Hardening baselines"],
+      "tools": ["AWS", "Azure", "VPC", "EC2", "EKS", "S3", "RDS", "Azure networking", "Hardening baselines"],
       "work": [
         { "text": "Review compute, network and storage configuration against security baselines and carry each misconfiguration through remediation with its infrastructure owner.", "src": "P26", "tags": ["cloudsec", "grc"] },
         { "text": "Designed, deployed and hardened Azure infrastructure — virtual machines, networking and storage — while reducing cost by 15%.", "src": "P23", "tags": ["microsoft", "cloudsec"] },
@@ -113,7 +113,7 @@
         { "text": "Automated infrastructure with Terraform and PowerShell, cutting manual effort by 40%.", "src": "P20", "tags": ["devsecops", "cloudsec"] },
         { "text": "Automated Azure deployment with PowerShell and JSON templates, cutting manual effort by 30%.", "src": "P23", "tags": ["microsoft", "devsecops"] },
         { "text": "Made the pipeline block on security: Bicep lint with security rules as errors, Checkov, Gitleaks across full history, and traceability tests.", "src": "E-AZ", "tags": ["devsecops", "grc"] },
-        { "text": "Built a GitHub Actions auditor with eight rules drawn from real incidents, SARIF output for code scanning, and a CI that audits its own workflows.", "src": "E-GA", "tags": ["devsecops"] },
+        { "text": "Built a GitHub Actions auditor with eight rules for known pipeline weaknesses, two of them traced to named compromises (tj-actions/changed-files, Codecov), SARIF output for code scanning, and a CI that audits its own workflows.", "src": "E-GA", "tags": ["devsecops"] },
         { "text": "Built a model supply-chain scanner that inspects pickle, PyTorch and safetensors files without loading them, sends unknown imports to human review by default, and pins artifacts with a SHA-256 manifest.", "src": "E-MS", "tags": ["devsecops", "cloudsec"] }
       ]
     },
@@ -172,12 +172,9 @@
   "leadership": [
     { "text": "Led a six-engineer team responsible for 30+ microservices.", "src": "P20" },
     { "text": "Mentored engineers on Azure, Microsoft 365 and automation.", "src": "P23" },
-    { "text": "Led client engagement, risk mitigation and delivery, sustaining 95% client satisfaction.", "src": "P23" }
+    { "text": "Led client engagement, risk mitigation and delivery, sustaining 95% client satisfaction, as reported.", "src": "P23" }
   ],
   "poam": [
-    { "id": "EVD-008", "item": "Azure Policy and Defender CSPM report captured as evidence", "src": "E-AZ" },
-    { "id": "EVD-010", "item": "GitHub OIDC deployment run recorded", "src": "E-AZ" },
-    { "id": "EVD-011", "item": "MFA enforcement evidence captured", "src": "E-AZ" },
     { "id": "LM-SEN", "item": "Sensor layer: Zeek and Suricata with VPC traffic mirroring", "src": "E-LM" },
     { "id": "LM-STATE", "item": "Terraform state moved to a private, locked S3 backend", "src": "E-LM" }
   ],

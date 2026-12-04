@@ -1,8 +1,8 @@
 <p align="center"><img src="./assets/header.svg" width="100%" alt="Sai Vignesh Rayal — Cloud Security Engineer" /></p>
 
-Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating microservices platforms to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.
+Five-plus years across AWS, Azure and Microsoft 365 — from operating microservices platforms to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.
 
-**5+** years in cloud engineering and security · **3** clouds — AWS, Azure, GCP — plus Microsoft 365 · **30+** microservices operated across environments · **500+** devices managed with Intune and SCCM
+**5+** years in cloud engineering and security · **2** clouds — AWS and Azure — plus Microsoft 365 · **30+** microservices operated across environments · **500+** devices managed with Intune and SCCM
 
 **The full portfolio** — a descent through a cloud estate, one layer at a time: [saivignesh-1177.github.io/Saivignesh-1177/](https://saivignesh-1177.github.io/Saivignesh-1177/)  
 <sub>Read by focus: [Cloud Security](https://saivignesh-1177.github.io/Saivignesh-1177/) · [Identity & Access](https://saivignesh-1177.github.io/Saivignesh-1177/iam/) · [Governance, Risk & Compliance](https://saivignesh-1177.github.io/Saivignesh-1177/grc/) · [DevSecOps](https://saivignesh-1177.github.io/Saivignesh-1177/devsecops/) · [Microsoft Cloud Security](https://saivignesh-1177.github.io/Saivignesh-1177/microsoft/)</sub>
@@ -28,7 +28,7 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
 <details>
 <summary><code>02 · NETWORK</code> <b>Where it may go.</b> — <i>Boundaries default to deny, and configuration is held to a baseline.</i></summary>
 
-`AWS` · `Azure` · `GCP` · `VPC` · `EC2` · `EKS` · `S3` · `RDS` · `Azure networking` · `Hardening baselines`
+`AWS` · `Azure` · `VPC` · `EC2` · `EKS` · `S3` · `RDS` · `Azure networking` · `Hardening baselines`
 
 - Review compute, network and storage configuration against security baselines and carry each misconfiguration through remediation with its infrastructure owner.  
   ↳ *Practice · 2026–present*
@@ -56,7 +56,7 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ *Practice · 2023–25*
 - Made the pipeline block on security: Bicep lint with security rules as errors, Checkov, Gitleaks across full history, and traceability tests.  
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
-- Built a GitHub Actions auditor with eight rules drawn from real incidents, SARIF output for code scanning, and a CI that audits its own workflows.  
+- Built a GitHub Actions auditor with eight rules for known pipeline weaknesses, two of them traced to named compromises (tj-actions/changed-files, Codecov), SARIF output for code scanning, and a CI that audits its own workflows.  
   ↳ [`gha-workflow-auditor`](https://github.com/Saivignesh-1177/gha-workflow-auditor)
 - Built a model supply-chain scanner that inspects pickle, PyTorch and safetensors files without loading them, sends unknown imports to human review by default, and pins artifacts with a SHA-256 manifest.  
   ↳ [`model-supply-chain-scanner`](https://github.com/Saivignesh-1177/model-supply-chain-scanner)
@@ -138,7 +138,7 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
 
 - Led a six-engineer team responsible for 30+ microservices.
 - Mentored engineers on Azure, Microsoft 365 and automation.
-- Led client engagement, risk mitigation and delivery, sustaining 95% client satisfaction.
+- Led client engagement, risk mitigation and delivery, sustaining 95% client satisfaction, as reported.
 
 ## Evidence
 
@@ -157,9 +157,6 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
 
 | ID | Item | Where |
 |---|---|---|
-| `EVD-008` | Azure Policy and Defender CSPM report captured as evidence | [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab) |
-| `EVD-010` | GitHub OIDC deployment run recorded | [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab) |
-| `EVD-011` | MFA enforcement evidence captured | [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab) |
 | `LM-SEN` | Sensor layer: Zeek and Suricata with VPC traffic mirroring | `living-museum-of-cyber-warfare` *(release pending)* |
 | `LM-STATE` | Terraform state moved to a private, locked S3 backend | `living-museum-of-cyber-warfare` *(release pending)* |
 
@@ -173,4 +170,4 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
 
 ---
 
-<sub>Every statement cites its source: a period of professional practice or a public repository. Outcome figures are as reported in professional practice, not live telemetry. Generated from <code>profile.json</code> — the same source as the site and the artwork. Typefaces: Instrument Serif and IBM Plex (SIL Open Font License), self-hosted. The 3D previews use three.js 0.187.0 (MIT License), kept in <code>preview/vendor/</code> with its licence. No trackers or third-party requests.</sub>
+<sub>Every statement cites its source: a period of professional practice or a public repository. Outcome figures are as reported in professional practice, not live telemetry. Generated from <code>profile.json</code> — the same source as the site and the artwork. Typefaces: Instrument Serif and IBM Plex (SIL Open Font License), self-hosted; <code>assets/fonts/FONTS.md</code> records the version and origin of every font file. The 3D city uses three.js 0.187.0 (MIT License), kept in <code>play/vendor/</code> with its licence. No trackers or third-party requests.</sub>
