@@ -139,6 +139,7 @@ a.tag::after { content: " ↗"; }
 /* ---------------------------------------------------------------- red team, blue team: the switchboard, the runs, the after-action card */
 .chip.raid { border-color: #FF4A3D99; }
 body.raiding .bar .chip:not(.skip) { opacity: .45; }
+body.raiding #tour-b, body.raiding #contact-b, body.touring #tour-b, body.touring #contact-b { display: none; }   /* room on a phone for the one button that matters */
 .cap-m { font: 400 12.5px/1.35 var(--sans); color: #FFD9A0; margin-top: 6px !important; }
 .honest { margin: 2px 0 10px; padding: 8px 10px; border-left: 3px solid var(--lamp); background: #FFB5471a; font-size: 14px; }
 .attacks { display: grid; gap: 6px; }
