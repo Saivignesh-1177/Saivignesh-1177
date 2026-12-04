@@ -21,7 +21,7 @@
      "ref": "network:1",
      "effect": "stop",
      "mark": "model",
-     "on": "He tries to sign in from his own laptop. The hardened network takes connections only from approved places, so the bridge stays up.",
+     "on": "He tries to sign in from his own laptop. In this model, the hardened network takes connections only from approved places, so the bridge stays up.",
      "off": "Network is switched off: the sign-in page answers anyone, from anywhere.",
      "def": "moat"
     },
@@ -35,8 +35,7 @@
      "evidence": {
       "text": "Lab test EVD-013, attacks A01 and A02: the key is unreadable (Permission denied); no credential found on disk or in memory",
       "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-013-attacks-20261028T143118.txt#L2-L23"
-     },
-     "def": "keep"
+     }
     },
     {
      "layer": "data",
@@ -108,7 +107,7 @@
      "ref": "identity:3",
      "effect": "stop",
      "mark": "real rule",
-     "on": "The AI asks to fetch the cloud metadata address. The checkpoint refuses: that address is on its blocked list.",
+     "on": "The AI, now following his hidden order, asks its tools to fetch the cloud metadata address. The checkpoint on its tool calls refuses: that address is blocked.",
      "off": "Identity is switched off: the fetch goes through.",
      "rule": {
       "tool": "guardrail",

@@ -129,7 +129,9 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS, DEF,
     const k = keyOf(key), have = shots.get(k); if (have) return have;
     const g = shotSearch(site, stand, far, blockedBox); let r; while (!(r = g.next()).done); shots.set(k, r.value); return r.value;
   }
-  const chainShot = () => shots.get("beacons|" + (narrow() ? "n" : "w")) || (shots.set("beacons|" + (narrow() ? "n" : "w"), { target: V(-58, 5, -33), theta: Math.atan2(58, 33) + 0.12, phi: 1.2, radius: narrow() ? 66 : 50 }), shots.get("beacons|" + (narrow() ? "n" : "w")));
+  // the chain is framed on its own hills: aimed at their middle, seen from the town's side
+  const chainShot = () => { const k = "beacons|" + (narrow() ? "n" : "w"); if (!shots.has(k)) { const fs = town.fort.beacons.fires, a = fs[0].f.getWorldPosition(V(0, 0, 0)), z = fs.at(-1).f.getWorldPosition(V(0, 0, 0)), m = a.lerp(z, 0.42).setY(5);
+    shots.set(k, { target: m, theta: Math.atan2(-m.x, -m.z) + Math.PI + 0.12, phi: 1.2, radius: narrow() ? 66 : 50 }); } return shots.get(k); };
   const standOf = (site) => { const p = site.door.clone().addScaledVector(site.out, site.kind === "bridge" ? 1.1 : 1.25); p.y = Math.max(0, site.door.y); return p; };
   const fromOf = (site) => { const p = site.door.clone().addScaledVector(site.out, 4.6).addScaledVector(site.side, 1.6); p.y = Math.max(0, site.door.y); return p; };
   const prizePath = (site) => { const from = site.door.clone(), to = site.door.clone().addScaledVector(site.out, 4).addScaledVector(site.side, -2.4); to.y = 0; return { from, to, mid: from.clone().lerp(to, 0.5) }; };
@@ -142,6 +144,7 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS, DEF,
     if (jobs) return;
     const steps = [...new Map(RAIDS.raids.flatMap((r) => r.steps.map((s) => [keyFor(s), s]))).entries()]; jobs = [];
     for (const [key, st] of steps) {
+      if (st.def === "gatehouse" || SET_VIEW[st.def] && !SET_VIEW[st.def].wide) { jobs.push(["prize:" + key, () => { const s = siteOf(st.ref, st.def), p = prizePath(s); return shotSearch({ ...s, door: p.from }, p.mid, 1.35, blockedPrecise); }]); continue; }   // its own set view needs no search
       jobs.push([key, () => { const s = siteOf(st.ref, st.def); return shotSearch(s, standOf(s), 1, blockedPrecise); }]);
       jobs.push(["prize:" + key, () => { const s = siteOf(st.ref, st.def), p = prizePath(s); return shotSearch({ ...s, door: p.from }, p.mid, 1.35, blockedPrecise); }]);
     }
@@ -303,9 +306,9 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS, DEF,
         tw.bell.rotation.z = t > T.hit + 0.4 ? Math.sin((t - T.hit - 0.4) * 9) * 0.5 * Math.exp(-(t - T.hit - 0.4) * 0.9) : 0;
         flash.color.setHex(0xFFF0C8); flash.position.copy(I.g.position).add(V(0, 3, 0)); flash.intensity = 10 * E.out(span(t, T.hit - 0.2, T.hit + 0.2));
       }
-      if (T.chain) {   // and the alarm runs on: the beacons on the hills catch, one after another
-        cue("chain", T.chain - 0.3, () => { town.fort.beacons.light(0.5); fx.hum(); });
-        if (t >= T.chain - 0.3) { flash.intensity = 0; if (t >= T.end) next(); return { shot: chainShot(), phase: "step", shake: 0, t }; }
+      if (T.chain && b.outcome === "seen") {   // and the alarm runs on: the beacons on the hills catch, one after another
+        cue("chain", T.chain - 0.3, () => { town.fort.beacons.dark(); town.fort.beacons.light(0.5); fx.hum(); });
+        if (t >= T.chain - 0.3) { flash.intensity = 0; if (t >= T.end) { next(); return { shot: run.beat.shot, phase: "step", shake: 0, t: 0 }; } return { shot: chainShot(), phase: "step", shake: 0, t }; }
       }
       if (t >= T.end) { flash.intensity = 0; next(); }
     } else if (st.effect === "record" && holds) {
@@ -350,9 +353,10 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS, DEF,
     const said = b.outcome == null ? (run.t < b.T.act ? (run.i === 0 ? run.raid.plain : `He moves on: ${where}.`) : "") : null;
     let text = said ?? (b.outcome === "stopped" || b.outcome === "seen" || b.outcome === "recorded" ? st.on : st.rule && run.sw[st.layer] && b.rule && !b.rule.ok ? "The rule did not answer as recorded, so he gets through." : st.off);
     if (st.loss && run.sw[st.layer] && b.outcome == null && run.t >= b.T.loss) text = "Lost: " + st.loss;
-    const dfn = st.def && run.sw[st.layer] && FD[st.def] ? ` · ${FD[st.def].name}` : "";
-    if (b.T.chain && run.t >= b.T.chain - 0.3) text = "The beacons catch on the hills, one after another: the alarm reaches the people who respond.";
-    return { k: `${head} · step ${run.i + 1} of ${n} · ${lay.title} is ${sw}${dfn}`, t: text, s: b.outcome == null && run.t < b.T.act ? "" : mark };
+    const by = { stopped: "stopped by", seen: "seen by", recorded: "recorded in" }[b.outcome], dfn = st.def && by && FD[st.def] ? ` · ${by}: ${FD[st.def].name} (model)` : "";
+    let sm = b.outcome == null && run.t < b.T.act ? "" : mark;
+    if (b.T.chain && b.outcome === "seen" && run.t >= b.T.chain - 0.3) { text = "Model: the beacons pass the alert on, hill to hill. The tested part is the rule matching his command; how the alert would reach a responder is modelled."; sm = "model · an illustration, not a test"; }
+    return { k: `${run.raid.title} · ${run.i + 1} of ${n} · ${lay.title} ${sw}${dfn}`, t: text, s: sm };
   }
   return { start, stop, update, caption, reset, get run() { return run; }, siteOf, warm: () => { occluders(); warm(); }, prefer, shots };
 }

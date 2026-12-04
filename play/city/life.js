@@ -18,7 +18,7 @@ export function buildLife(root, hamlets, gap = 0.16) {
     return { a0, a1: a0 + span - 0.1, ph: i * 0.37, v: 0.022 + 0.006 * (i % 3) };
   });
   const lampP = new Float32Array(N * 3), lampG = new BufferGeometry().setAttribute("position", new BufferAttribute(lampP, 3));
-  const lamps = new Points(lampG, new PointsMaterial({ map: T.glow, color: 0xFFB45A, size: 1.3, transparent: true, opacity: 0.8, blending: AdditiveBlending, depthWrite: false }));
+  const lamps = new Points(lampG, new PointsMaterial({ map: T.glow, color: 0xFFB45A, size: 1.7, transparent: true, opacity: 0.8, blending: AdditiveBlending, depthWrite: false }));
   for (const m of [body, head, helm, lamps]) { m.raycast = () => {}; m.frustumCulled = false; root.add(m); }
 
   // ---------------------------------------------------------------- the roads: the approach road, the lanes to the hamlets, the lane round the walls
@@ -31,7 +31,7 @@ export function buildLife(root, hamlets, gap = 0.16) {
   const carts = [];
   paths.forEach((p, k) => { const n = k < 2 ? 4 : k === paths.length - 1 ? 7 : 2; for (let j = 0; j < n; j++) carts.push({ p, ph: j / n + k * 0.13, v: (k === paths.length - 1 ? 0.006 : 0.018) * (0.8 + 0.4 * ((j * 7 + k) % 5) / 5), ring: k === paths.length - 1 }); });
   const cartP = new Float32Array(carts.length * 3), cartG = new BufferGeometry().setAttribute("position", new BufferAttribute(cartP, 3));
-  const cartM = new PointsMaterial({ map: T.glow, color: 0xFFD08A, size: 1.6, transparent: true, opacity: 0.85, blending: AdditiveBlending, depthWrite: false, fog: false });
+  const cartM = new PointsMaterial({ map: T.glow, color: 0xFFB866, size: 2.2, transparent: true, opacity: 0.85, blending: AdditiveBlending, depthWrite: false, fog: false });
   const traffic = new Points(cartG, cartM); traffic.raycast = () => {}; traffic.frustumCulled = false; root.add(traffic);
 
   function update(t, night) {
