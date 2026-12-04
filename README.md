@@ -155,4 +155,4 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
 
 ---
 
-<sub>Every statement cites its source: a period of professional practice or a public repository. Outcome figures are as reported in professional practice, not live telemetry. Generated from <code>profile.json</code> — the same source as the site and the artwork. Typefaces: Instrument Serif and IBM Plex (SIL Open Font License), self-hosted. No trackers or third-party requests.</sub>
+<sub>Every statement cites its source: a period of professional practice or a public repository. Outcome figures are as reported in professional practice, not live telemetry. Generated from <code>profile.json</code> — the same source as the site and the artwork. Typefaces: Instrument Serif and IBM Plex (SIL Open Font License), self-hosted. The 3D previews use three.js 0.187.0 (MIT License), kept in <code>preview/vendor/</code> with its licence. No trackers or third-party requests.</sub>
