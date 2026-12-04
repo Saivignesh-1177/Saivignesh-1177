@@ -9,17 +9,20 @@ import {
   ShaderMaterial, BackSide, MathUtils, LatheGeometry, Vector2,
 } from "../vendor/three-0.187.0/three.module.js";
 import { mat, sign, canvasTex, FONT } from "./kit.js";
-import { buildDistricts, keepOutOf } from "./districts.js";
+import { buildDistricts, keepOutOf, mergeStatic } from "./districts.js";
+import { buildFort, KEEP_OUT } from "./fort.js";
 
 export const R = { wall: 22, moatIn: 11, moatOut: 13.4, island: 10.6 };
 const TAU = Math.PI * 2;
-const rnd = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; })();   // the same town every visit
+const seeded = (seed) => { let s = seed; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; };
+const rnd = seeded(7);   // the same town every visit
+const trn = seeded(11);   // and the same textures
 
 // ---------------------------------------------------------------- textures, drawn once on canvases
 function noiseTex(base, speck, n, size = 256, rep = [1, 1], draw) {
   return canvasTex(size, size, (x) => {
     x.fillStyle = base; x.fillRect(0, 0, size, size);
-    for (let i = 0; i < n; i++) { x.fillStyle = speck[(Math.random() * speck.length) | 0]; x.globalAlpha = 0.15 + Math.random() * 0.35; x.fillRect(Math.random() * size, Math.random() * size, 1 + Math.random() * 3, 1 + Math.random() * 3); }
+    for (let i = 0; i < n; i++) { x.fillStyle = speck[(trn() * speck.length) | 0]; x.globalAlpha = 0.15 + trn() * 0.35; x.fillRect(trn() * size, trn() * size, 1 + trn() * 3, 1 + trn() * 3); }
     x.globalAlpha = 1; if (draw) draw(x, size);
   }, { repeat: rep });
 }
@@ -30,10 +33,23 @@ function textures() {
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const o = r % 2 ? 16 : 0; x.beginPath(); x.roundRect(c * 32 + o + 2, r * 32 + 2, 28, 28, 7); x.stroke(); }
   });
   T.grass = noiseTex("#3e4a2c", ["#334025", "#4b5a33", "#2b3520", "#56603a"], 2600, 256, [60, 60]);
-  T.stone = noiseTex("#8a8174", ["#776f63", "#9a9184", "#6a6358"], 700, 256, [3, 2], (x, s) => {
-    x.strokeStyle = "#4f4940"; x.lineWidth = 2; x.globalAlpha = 0.6;
-    for (let r = 0; r < 8; r++) { x.beginPath(); x.moveTo(0, r * 32); x.lineTo(s, r * 32); x.stroke(); for (let c = 0; c < 5; c++) { const xx = c * 56 + (r % 2 ? 28 : 0); x.beginPath(); x.moveTo(xx, r * 32); x.lineTo(xx, r * 32 + 32); x.stroke(); } }
-  });
+  T.stone = canvasTex(512, 512, (x) => {
+    x.fillStyle = "#4a443b"; x.fillRect(0, 0, 512, 512);   // the mortar
+    const rows = 12, rh = 512 / rows;
+    for (let r = 0; r < rows; r++) {
+      let cx = r % 2 ? -trn() * 40 : 0;
+      while (cx < 512) {
+        const w = 44 + trn() * 52, l = 118 + trn() * 34, tone = `rgb(${l + 6},${l},${l - 12})`;
+        const px = cx + 2, py = r * rh + 2, pw = w - 4, ph = rh - 4;
+        for (const ox of [0, -512, 512]) {
+          x.fillStyle = tone; x.fillRect(px + ox, py, pw, ph);
+          x.fillStyle = "#ffffff22"; x.fillRect(px + ox, py, pw, 3); x.fillStyle = "#00000038"; x.fillRect(px + ox, py + ph - 4, pw, 4); x.fillRect(px + ox + pw - 3, py, 3, ph);
+          for (let k = 0; k < 14; k++) { x.fillStyle = trn() < 0.5 ? "#00000018" : "#ffffff12"; x.fillRect(px + ox + trn() * pw, py + trn() * ph, 2 + trn() * 6, 2 + trn() * 4); }
+        }
+        cx += w;
+      }
+    }
+  }, { repeat: [3, 2] });
   T.brick = noiseTex("#7a3b2c", ["#6a3326", "#8a4634", "#5a2b20"], 500, 256, [2, 2], (x, s) => {
     x.strokeStyle = "#c9b8a0"; x.lineWidth = 2; x.globalAlpha = 0.35;
     for (let r = 0; r < 16; r++) { x.beginPath(); x.moveTo(0, r * 16); x.lineTo(s, r * 16); x.stroke(); for (let c = 0; c < 9; c++) { const xx = c * 32 + (r % 2 ? 16 : 0); x.beginPath(); x.moveTo(xx, r * 16); x.lineTo(xx, r * 16 + 16); x.stroke(); } }
@@ -44,8 +60,13 @@ function textures() {
   });
   T.water = canvasTex(256, 256, (x) => {
     x.fillStyle = "#000"; x.fillRect(0, 0, 256, 256); x.strokeStyle = "#fff";
-    for (let i = 0; i < 90; i++) { x.globalAlpha = 0.1 + Math.random() * 0.4; x.lineWidth = 1 + Math.random() * 1.5; const y = Math.random() * 256, x0 = Math.random() * 256; x.beginPath(); x.moveTo(x0, y); x.lineTo(x0 + 8 + Math.random() * 30, y); x.stroke(); }
+    for (let i = 0; i < 90; i++) { x.globalAlpha = 0.1 + trn() * 0.4; x.lineWidth = 1 + trn() * 1.5; const y = trn() * 256, x0 = trn() * 256; x.beginPath(); x.moveTo(x0, y); x.lineTo(x0 + 8 + Math.random() * 30, y); x.stroke(); }
   }, { repeat: [10, 2] });
+  T.window = canvasTex(64, 96, (x) => {   // a lit room seen through a mullioned window: warm near the lamp, darker at the edges
+    const g = x.createRadialGradient(32, 60, 4, 32, 54, 60); g.addColorStop(0, "#fff0c8"); g.addColorStop(0.5, "#ffc068"); g.addColorStop(1, "#a8582a"); x.fillStyle = g; x.fillRect(0, 0, 64, 96);
+    x.fillStyle = "#00000030"; x.fillRect(6, 70, 52, 20);   // a table and a figure's shape inside
+    x.fillStyle = "#2b2219"; x.fillRect(0, 0, 64, 5); x.fillRect(0, 91, 64, 5); x.fillRect(0, 0, 5, 96); x.fillRect(59, 0, 5, 96); x.fillRect(30, 0, 4, 96); x.fillRect(0, 40, 64, 4);
+  });
   T.glow = canvasTex(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "#fff"); g.addColorStop(0.25, "#ffffffaa"); g.addColorStop(1, "#ffffff00"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
 }
 
@@ -315,51 +336,127 @@ function courthouse(root) {
   return { g, doors, page, book, cLight };
 }
 
-// ---------------------------------------------------------------- the houses, the trees and the street lamps (instanced)
-function houses(root, keepOut) {
+// ---------------------------------------------------------------- the houses: timbered fronts with doors and windows, lit from inside at night
+// One canvas per height (one, two or three floors): the left half is the front, the right half the side. A second
+// canvas holds only the windows that are lit, so the night lights them without any extra draw.
+function facade(floors) {
+  const W = 512, H = 128 * floors + 48, FH = 128, lit = [];
+  const draw = (x, glow) => {
+    x.fillStyle = glow ? "#000" : "#E6DCC6"; x.fillRect(0, 0, W, H);
+    if (!glow) { for (let i = 0; i < 500; i++) { x.fillStyle = trn() < 0.5 ? "#00000010" : "#ffffff14"; x.fillRect(trn() * W, trn() * H, 2 + trn() * 5, 2 + trn() * 5); }
+      x.fillStyle = "#7d7465"; x.fillRect(0, H - 30, W, 30); x.fillStyle = "#00000030"; for (let c = 0; c < 16; c++) x.fillRect(c * 32 + (c % 2) * 6, H - 30, 2, 30); }
+    const beam = (x0, y0, x1, y1, w = 9) => { if (glow) return; x.strokeStyle = "#3b2a1d"; x.lineWidth = w; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); };
+    const win = (cx, cy, w, h, key) => {
+      if (glow) { if (lit.includes(key)) { const gr = x.createLinearGradient(0, cy - h / 2, 0, cy + h / 2); gr.addColorStop(0, "#ffd890"); gr.addColorStop(1, "#e8963c"); x.fillStyle = gr; x.fillRect(cx - w / 2, cy - h / 2, w, h); x.fillStyle = "#000"; x.fillRect(cx - 2, cy - h / 2, 4, h); x.fillRect(cx - w / 2, cy - 2, w, 4); } return; }
+      x.fillStyle = "#2b2219"; x.fillRect(cx - w / 2 - 5, cy - h / 2 - 5, w + 10, h + 10);
+      x.fillStyle = "#1d2836"; x.fillRect(cx - w / 2, cy - h / 2, w, h); x.fillStyle = "#3a4c62"; x.fillRect(cx - w / 2, cy - h / 2, w, h * 0.35);
+      x.fillStyle = "#2b2219"; x.fillRect(cx - 2, cy - h / 2, 4, h); x.fillRect(cx - w / 2, cy - 2, w, 4);
+      x.fillStyle = "#4a5a3a"; x.fillRect(cx - w / 2 - 16, cy - h / 2, 10, h); x.fillRect(cx + w / 2 + 6, cy - h / 2, 10, h);   // shutters
+      x.fillStyle = "#cfc4ac"; x.fillRect(cx - w / 2 - 8, cy + h / 2 + 4, w + 16, 6);
+    };
+    for (const [x0, x1, side] of [[0, 256, 0], [256, 512, 1]]) {
+      beam(x0 + 5, 0, x0 + 5, H - 30); beam(x1 - 5, 0, x1 - 5, H - 30); beam(x0, 6, x1, 6);
+      for (let f = 0; f < floors; f++) {
+        const yb = H - 30 - f * FH, yt = yb - FH;   // this floor, from its bottom to its top
+        beam(x0, yt + 4, x1, yt + 4, 8);
+        if (f > 0) { beam(x0 + 8, yb - 4, x0 + 50, yt + 8, 7); beam(x1 - 8, yb - 4, x1 - 50, yt + 8, 7); }
+        const cy = yb - FH * 0.5;
+        if (side === 0 && f === 0) {   // the front door, between two windows
+          if (!glow) { x.fillStyle = "#3a2414"; x.fillRect(x0 + 104, yb - 92, 48, 92); x.fillStyle = "#2a190d"; for (let k = 0; k < 4; k++) x.fillRect(x0 + 108 + k * 11, yb - 88, 3, 88); x.fillStyle = "#c9a55a"; x.fillRect(x0 + 142, yb - 48, 5, 5);
+            x.beginPath(); x.arc(x0 + 128, yb - 92, 24, Math.PI, 0); x.fillStyle = "#2b2219"; x.fill(); }
+          else if (lit.includes(`${side}${f}d`)) { x.fillStyle = "#f0a850"; x.beginPath(); x.arc(x0 + 128, yb - 92, 18, Math.PI, 0); x.fill(); }
+          win(x0 + 50, cy - 4, 44, 52, `${side}${f}a`); win(x0 + 206, cy - 4, 44, 52, `${side}${f}b`);
+        } else if (side === 0) { win(x0 + 78, cy, 46, 58, `${side}${f}a`); win(x0 + 178, cy, 46, 58, `${side}${f}b`); }
+        else win(x0 + 128, cy, 46, 58, `${side}${f}a`);
+      }
+    }
+  };
+  for (const side of [0, 1]) for (let f = 0; f < floors; f++) for (const k of "abd") if (trn() < 0.55) lit.push(`${side}${f}${k}`);
+  return { map: canvasTex(W, H, (x) => draw(x, false)), glow: canvasTex(W, H, (x) => draw(x, true)), h: floors * 1.35 + 0.45 };
+}
+// a box whose front and back show the left half of the canvas, the sides the right half, and the top and bottom plain plaster
+function houseBox() {
+  const g = new BoxGeometry(1, 1, 1), uv = g.attributes.uv;
+  for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) { const i = f * 4 + v, u = uv.getX(i), w = uv.getY(i);
+    if (f >= 4) uv.setXY(i, u * 0.5, w); else if (f <= 1) uv.setXY(i, 0.5 + u * 0.5, w); else uv.setXY(i, 0.24 + u * 0.02, 0.5 + w * 0.02); }
+  return g;
+}
+export const HOUSE_M = [];
+function houses(root, keepOut, hamlets) {
   const lots = [];
-  const tryLot = (x, z, w, d, ry) => { for (const k of keepOut) if (Math.hypot(x - k[0], z - k[1]) < k[2] + Math.max(w, d) * 0.6) return;
-    for (const l of lots) if (Math.hypot(x - l.x, z - l.z) < (Math.max(w, d) + Math.max(l.w, l.d)) * 0.55) return; lots.push({ x, z, w, d, h: 2.6 + rnd() * 3.2, ry }); };
+  const tryLot = (x, z, w, d, ry, out = false) => { for (const k of keepOut) if (Math.hypot(x - k[0], z - k[1]) < k[2] + Math.max(w, d) * 0.6) return;
+    for (const l of lots) if (Math.hypot(x - l.x, z - l.z) < (Math.max(w, d) + Math.max(l.w, l.d)) * 0.55) return; lots.push({ x, z, w, d, f: 1 + Math.floor(rnd() * (out ? 1.6 : 2.99)), ry }); };
   for (let ring = 0; ring < 2; ring++) {
     const r = ring ? 19.6 : 16.2, n = ring ? 64 : 52;   // tried densely: the district buildings take many lots, houses fill what is left
     for (let i = 0; i < n; i++) { const a = (i + rnd() * 0.3) / n * TAU; tryLot(Math.sin(a) * r, Math.cos(a) * r, 2.4 + rnd() * 1.6, 2.6 + rnd() * 1.2, a); }
   }
   for (let i = 0; i < 28; i++) { const a = (i + 0.5) / 28 * TAU, r = 8.4; tryLot(Math.sin(a) * r, Math.cos(a) * r, 2.2 + rnd() * 1.2, 2.4 + rnd(), a); }
-  const n = lots.length, dummy = new Object3D();
-  const bodies = new InstancedMesh(new BoxGeometry(1, 1, 1), M.plaster, n);
+  // the hamlets outside the wall, along their lanes
+  for (const [ha, hr] of hamlets) for (let i = 0; i < 14; i++) { const a = ha + (rnd() - 0.5) * 0.32, r = hr + (rnd() - 0.5) * 9; tryLot(Math.sin(a) * r, Math.cos(a) * r, 2.2 + rnd() * 1.2, 2.4 + rnd(), a + (rnd() < 0.5 ? 0 : Math.PI / 2), true); }
+  const F = [1, 2, 3].map(facade), geo = houseBox(), dummy = new Object3D();
+  const tints = [0xFFFFFF, 0xF2E6CF, 0xE8DCC2, 0xF6EBDA, 0xE2D3BA, 0xEDE2D0];
+  const bodies = F.map((fc, k) => { const list = lots.filter((l) => l.f === k + 1); if (!list.length) return null;
+    const m = mat(0xffffff, 0.92, 0, { map: fc.map, emissive: 0xffffff, emissiveMap: fc.glow, emissiveIntensity: 0 }); HOUSE_M.push(m);
+    const im = new InstancedMesh(geo, m, list.length);
+    list.forEach((l, i) => { l.h = fc.h; dummy.position.set(l.x, l.h / 2, l.z); dummy.rotation.set(0, l.ry, 0); dummy.scale.set(l.w, l.h, l.d); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); im.setColorAt(i, new Color(tints[(i * 5) % tints.length])); });
+    im.castShadow = im.receiveShadow = true; root.add(im); return im; });
   const rg = (() => { const s = new Shape(); s.moveTo(-0.5, 0); s.lineTo(0.5, 0); s.lineTo(0, 0.55); s.lineTo(-0.5, 0); const g = new ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); g.translate(0, 0, -0.5); return g; })();
-  const roofs = new InstancedMesh(rg, M.roof, n);
-  const tints = [0xF0E6D0, 0xE8D5B5, 0xD9C7A7, 0xEFDCC4, 0xC9B79A, 0xE2D2BC];
+  const roofs = new InstancedMesh(rg, M.roof, lots.length);
   const roofT = [0xffffff, 0xd9c2b0, 0xb7a497, 0x9fa6b0];
-  const wins = [];
-  lots.forEach((l, i) => {
-    dummy.position.set(l.x, l.h / 2, l.z); dummy.rotation.set(0, l.ry, 0); dummy.scale.set(l.w, l.h, l.d); dummy.updateMatrix(); bodies.setMatrixAt(i, dummy.matrix);
-    bodies.setColorAt(i, new Color(tints[i % tints.length]));
-    dummy.position.set(l.x, l.h, l.z); dummy.scale.set(l.w * 1.12, l.w * 0.9, l.d * 1.08); dummy.updateMatrix(); roofs.setMatrixAt(i, dummy.matrix);
-    roofs.setColorAt(i, new Color(roofT[(i * 7) % roofT.length]));
-    // windows on the two long faces, by floor
-    const floors = Math.max(1, Math.floor(l.h / 1.5));
-    for (const side of [1, -1]) for (let f = 0; f < floors; f++) for (let c = 0; c < 2; c++) {
-      const lx = (c - 0.5) * l.w * 0.45, ly = 0.95 + f * 1.4, lz = side * (l.d / 2 + 0.02);
-      const cs = Math.cos(l.ry), sn = Math.sin(l.ry);
-      wins.push({ x: l.x + lx * cs + lz * sn, y: ly, z: l.z - lx * sn + lz * cs, ry: l.ry + (side < 0 ? Math.PI : 0), lit: rnd() < 0.45 });
-    }
-  });
-  bodies.castShadow = roofs.castShadow = true; bodies.receiveShadow = roofs.receiveShadow = true;
-  root.add(bodies, roofs);
-  const wm = new InstancedMesh(new PlaneGeometry(0.42, 0.62), new MeshBasicMaterial({ toneMapped: false }), wins.length);
-  wins.forEach((w, i) => { dummy.position.set(w.x, w.y, w.z); dummy.rotation.set(0, w.ry, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); wm.setMatrixAt(i, dummy.matrix); });
-  root.add(wm);
+  lots.forEach((l, i) => { dummy.position.set(l.x, l.h, l.z); dummy.rotation.set(0, l.ry + Math.PI / 2, 0); dummy.scale.set(l.d * 1.1, Math.min(l.w, 3) * 0.8, l.w * 1.08); dummy.updateMatrix(); roofs.setMatrixAt(i, dummy.matrix); roofs.setColorAt(i, new Color(roofT[(i * 7) % roofT.length])); });
+  roofs.castShadow = roofs.receiveShadow = true; root.add(roofs);
   // chimneys with a little smoke, on some roofs
-  const chim = lots.filter((_, i) => i % 3 === 0).map((l) => ({ x: l.x + Math.cos(l.ry) * l.w * 0.22, y: l.h + l.w * 0.35, z: l.z - Math.sin(l.ry) * l.w * 0.22 }));
+  const chim = lots.filter((_, i) => i % 3 === 0).map((l) => ({ x: l.x + Math.cos(l.ry) * l.w * 0.22, y: l.h + Math.min(l.w, 3) * 0.3, z: l.z - Math.sin(l.ry) * l.w * 0.22 }));
   const cm = new InstancedMesh(new BoxGeometry(0.35, 1.0, 0.35), M.brick, chim.length);
   chim.forEach((c, i) => { dummy.position.set(c.x, c.y, c.z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); cm.setMatrixAt(i, dummy.matrix); });
   cm.castShadow = true; root.add(cm);
-  return { lots, wins, wm, chim };
+  return { lots, chim: chim.filter((c) => Math.hypot(c.x, c.z) < R.wall) };
+}
+// ---------------------------------------------------------------- the country outside the wall: fields, hedges and lanes to the hamlets
+function country(root, hamlets) {
+  const S = 1024, E = 130, px = (v) => (v / E + 1) / 2 * S;   // world x/z in [-130, 130] to canvas pixels
+  const tex = canvasTex(S, S, (x) => {
+    x.fillStyle = "#33402a"; x.fillRect(0, 0, S, S);
+    const cols = ["#56602f", "#6d6a33", "#7d7040", "#3f4f2a", "#4b3b2a", "#5f6a38", "#8a7a44"];
+    for (let band = 0; band < 7; band++) { const r0 = 25 + band * 15, r1 = r0 + 15, n = 10 + band * 5;
+      for (let i = 0; i < n; i++) { const a0 = (i + rnd() * 0.15) / n * TAU, a1 = (i + 1) / n * TAU; const c = cols[(rnd() * cols.length) | 0];
+        x.beginPath(); for (let k = 0; k <= 6; k++) { const a = a0 + (a1 - a0) * k / 6; x.lineTo(px(Math.sin(a) * r0), px(Math.cos(a) * r0)); } for (let k = 6; k >= 0; k--) { const a = a0 + (a1 - a0) * k / 6; x.lineTo(px(Math.sin(a) * r1), px(Math.cos(a) * r1)); } x.closePath();
+        x.fillStyle = c; x.fill(); x.strokeStyle = "#232c1b"; x.lineWidth = 3; x.stroke();   // a hedge round every field
+        if (c === "#4b3b2a" || c === "#7d7040") { x.save(); x.clip(); x.strokeStyle = "#00000030"; x.lineWidth = 1.5; const a = (a0 + a1) / 2; for (let k = -40; k < 40; k++) { x.beginPath(); x.moveTo(px(Math.sin(a) * (r0 - 5) + Math.cos(a) * k), px(Math.cos(a) * (r0 - 5) - Math.sin(a) * k)); x.lineTo(px(Math.sin(a) * (r1 + 5) + Math.cos(a) * k), px(Math.cos(a) * (r1 + 5) - Math.sin(a) * k)); x.stroke(); } x.restore(); }
+      } }
+    x.strokeStyle = "#8a7d62"; x.lineCap = "round";
+    for (const [a, r] of hamlets) { x.lineWidth = 7; x.beginPath(); x.moveTo(px(Math.sin(a) * 23), px(Math.cos(a) * 23)); x.quadraticCurveTo(px(Math.sin(a + 0.15) * r * 0.6), px(Math.cos(a + 0.15) * r * 0.6), px(Math.sin(a) * r), px(Math.cos(a) * r)); x.stroke(); }
+    x.lineWidth = 5; x.beginPath(); x.arc(px(0), px(0), (34 / E / 2) * S, 0, TAU); x.stroke();   // the lane round the walls
+  });
+  const fields = new Mesh(new RingGeometry(R.wall + 0.6, E, 96, 1), mat(0xffffff, 1, 0, { map: tex }));
+  fields.rotation.x = -Math.PI / 2; fields.position.y = 0.012; fields.receiveShadow = true; root.add(fields);
+  // the ring uses the planar map of a disc of radius E: x right, and the canvas's top is -z, as a rotated plane has it
+  const uv = fields.geometry.attributes.uv, p = fields.geometry.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) / E + 1) / 2, (p.getY(i) / E + 1) / 2);
+}
+// ---------------------------------------------------------------- a banner for each district on the wall towers, so a district reads from afar
+const BANNERS = [
+  [1, "#7A2E22", "gear"], [2, "#7A2E22", "gear"], [3, "#2C5F4A", "lock"], [4, "#22406A", "scroll"], [5, "#1E4D52", "eye"], [6, "#1E4D52", "eye"], [7, "#8A6A12", "key"],
+];
+function towerBanners(root) {
+  const draw = { gear: (x) => { x.beginPath(); x.arc(64, 90, 26, 0, TAU); x.stroke(); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; x.fillRect(64 + Math.cos(a) * 34 - 7, 90 + Math.sin(a) * 34 - 7, 14, 14); } },
+    lock: (x) => { x.strokeRect(40, 84, 48, 42); x.beginPath(); x.arc(64, 84, 18, Math.PI, 0); x.stroke(); x.fillRect(60, 98, 8, 16); },
+    scroll: (x) => { x.strokeRect(36, 56, 56, 72); for (let k = 0; k < 4; k++) x.fillRect(46, 72 + k * 14, 36, 4); },
+    eye: (x) => { x.beginPath(); x.moveTo(24, 92); x.quadraticCurveTo(64, 44, 104, 92); x.quadraticCurveTo(64, 140, 24, 92); x.stroke(); x.beginPath(); x.arc(64, 92, 12, 0, TAU); x.fill(); },
+    key: (x) => { x.beginPath(); x.arc(64, 62, 20, 0, TAU); x.stroke(); x.fillRect(60, 82, 8, 64); x.fillRect(64, 118, 20, 8); x.fillRect(64, 136, 16, 8); } };
+  const g = new Group(); root.add(g);
+  for (const [k, bg, e] of BANNERS) {
+    const tex = canvasTex(128, 192, (x) => { x.fillStyle = bg; x.fillRect(0, 0, 128, 192); x.fillStyle = "#00000030"; x.fillRect(0, 0, 128, 10);
+      x.beginPath(); x.moveTo(0, 170); x.lineTo(64, 192); x.lineTo(128, 170); x.lineTo(128, 192); x.lineTo(0, 192); x.fillStyle = "#0B1220"; x.fill();
+      x.strokeStyle = x.fillStyle = "#F2D48A"; x.lineWidth = 7; draw[e](x); });
+    const a = k / 8 * TAU, m = mat(0xffffff, 0.9, 0, { map: tex, side: DoubleSide, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.18 });
+    const b = new Mesh(new PlaneGeometry(1.5, 2.3), m); b.position.set(Math.sin(a) * (R.wall - 1.72), 4.3, Math.cos(a) * (R.wall - 1.72)); b.rotation.y = a + Math.PI; b.userData.banner = true; g.add(b);
+  }
+  return g;
 }
 function trees(root, keepOut) {
   const spots = [];
-  for (let i = 0; i < 140; i++) { const a = rnd() * TAU, r = 26 + rnd() * 50; const x = Math.sin(a) * r, z = Math.cos(a) * r; if (Math.abs(x) < 4 && z > 20) continue; spots.push([x, z, 0.8 + rnd() * 0.8]); }
+  for (let i = 0; i < 140; i++) { const a = rnd() * TAU, r = 26 + rnd() * 50; const x = Math.sin(a) * r, z = Math.cos(a) * r; if ((Math.abs(x) < 9 && z > 20) || keepOut.some((k) => k[2] > 8 && Math.hypot(x - k[0], z - k[1]) < k[2])) continue; spots.push([x, z, 0.8 + rnd() * 0.8]); }
   for (let i = 0; i < 10; i++) { const a = rnd() * TAU, r = 3 + rnd() * 5.5; const x = Math.sin(a) * r, z = Math.cos(a) * r; let ok = true; for (const k of keepOut) if (Math.hypot(x - k[0], z - k[1]) < k[2] + 1) ok = false; if (ok && Math.hypot(x, z) > 3.2) spots.push([x, z, 0.55 + rnd() * 0.3]); }
   const dummy = new Object3D(), n = spots.length;
   const trunks = new InstancedMesh(new CylinderGeometry(0.12, 0.18, 1.4, 6), M.woodDark, n), tops = new InstancedMesh(new ConeGeometry(1.1, 3.0, 8), mat(0x2a3a24, 0.9), n);
@@ -370,12 +467,13 @@ function trees(root, keepOut) {
   });
   trunks.castShadow = tops.castShadow = true; root.add(trunks, tops);
 }
-function lamps(root) {
+function lamps(root, hamlets) {
   // street lamps along the main street, round the moat and in the plaza: iron posts, bulbs, and a soft halo each
   const spots = [];
   for (let z = 43; z <= 79; z += 6) spots.push([-2.6, z]);
   for (let i = 0; i < 20; i++) { if (i === 2 || i === 3) continue; const a = (i + 0.5) / 20 * TAU; spots.push([Math.sin(a) * (R.moatOut + 0.9), Math.cos(a) * (R.moatOut + 0.9)]); }
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; spots.push([Math.sin(a) * 4.2, Math.cos(a) * 4.2]); }
+  for (const [a, r] of hamlets) for (let d = 27; d < r - 3; d += 6) { const t = (d - 23) / (r - 23), b = a + 0.15 * 4 * t * (1 - t) * 0.5; spots.push([Math.sin(b) * d + Math.cos(b) * 1.2, Math.cos(b) * d - Math.sin(b) * 1.2]); }
   const dummy = new Object3D(), n = spots.length;
   const posts = new InstancedMesh(new CylinderGeometry(0.05, 0.08, 2.6, 6), M.iron, n), bulbs = new InstancedMesh(new SphereGeometry(0.14, 8, 6), M.lampOn, n);
   const halo = [];
@@ -442,20 +540,28 @@ function identityDistrict(root, P) {
 }
 
 // ---------------------------------------------------------------- everything, in one call
-export function buildTown(scene, P, data) {
+export function buildTown(scene, P, data, DEF) {
   textures(); mats();
   const root = new Group(); scene.add(root);
   const S = sky(scene), G = ground(root);
-  wall(root);
+  const W = wall(root);
   const gate = gatehouse(root), br = bridges(root), fac = factory(root), bk = bank(root), tw = tower(root), ct = courthouse(root), idd = identityDistrict(root, P);
   const dist = buildDistricts(root, P, data, { bridges: br, bank: bk, identity: idd });
   const keepOut = [...keepOutOf(P), [0, R.wall, 6], [-7.6, 20.4, 2.4], [-4.6, 19.8, 2.2], [-2.4, 18.2, 2.0], [15.6, 6.2, 5.2], [5.2, -0.6, 4.6], [-17.2, -5.6, 5.5], [-3.8, -5.4, 4.8], [0, 0, 3.4], [-6.1, 17.3, 2.6], [6.1, 17.3, 2.6], [-9.9, 14.6, 2.3], ...(P.items.identity[3]?.a == null ? [[9.9, 14.6, 2.3]] : []), [0, 15, 2.2]];
   for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) keepOut.push([Math.sin(a) * 15.6, Math.cos(a) * 15.6, 2.2]);
-  const H = houses(root, keepOut);
-  trees(root, keepOut);
-  const L = lamps(root);
+  keepOut.push(...KEEP_OUT);
+  const fort = buildFort(root, DEF.defences);
+  const HAMLETS = [[75 * Math.PI / 180, 40], [130 * Math.PI / 180, 45], [-150 * Math.PI / 180, 42], [-55 * Math.PI / 180, 38]];
+  const H = houses(root, keepOut, HAMLETS);
+  country(root, HAMLETS);
+  trees(root, [...keepOut, ...HAMLETS.map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r, 9])]);
+  const L = lamps(root, HAMLETS);
+  towerBanners(root);
   const puff = smoke(root, [...H.chim, { x: fac.g.position.x + 1.2, y: 9.3, z: fac.g.position.z - 2.0 }]);
   const flags = []; root.traverse((o) => { if (o.userData.flag) flags.push(o); });
+  // fewer draws: the still stonework of the wall, the gate and the four landmarks merges by material; what moves is kept apart
+  for (const o of [gate.port, fac.slats.parent, bk.vault, bk.path, tw.head, tw.bell, ...ct.doors, ct.book.parent, ...flags]) o.userData.live = true;
+  for (const g of [W, gate.g, fac.g, bk.g, tw.g, ct.g]) mergeStatic(g);
   const flagBase = flags.map((f) => Float32Array.from(f.geometry.attributes.position.array));
   // a fountain in the plaza
   const fount = new Group(); root.add(fount);
@@ -463,19 +569,18 @@ export function buildTown(scene, P, data) {
   fount.add(at(cyl(0.18, 0.25, 1.3, M.stone, 12), 0, 0.9, 0)); shadow(fount);
 
   // windows: lit at night, glass by day
-  const winLit = new Color(0xFFC870), winDim = new Color(0x2a2f38), winDay = new Color(0x55667a);
+  const winLit = new Color(0xFFE4B8), winDim = new Color(0x2a2f38), winDay = new Color(0x55667a);
   let lastNight = -1;
   function setNight(k) {   // 1 = deep night, 0 = full day
     const q = Math.round(k * 20) / 20; if (q === lastNight) return; lastNight = q;
-    H.wins.forEach((w, i) => H.wm.setColorAt(i, w.lit ? winDay.clone().lerp(winLit, q) : winDay.clone().lerp(winDim, q)));
-    H.wm.instanceColor.needsUpdate = true;
+    for (const m of HOUSE_M) m.emissiveIntensity = 1.6 * q;
     L.halos.material.opacity = 0.5 * q; M.lampOn.color.setHex(q > 0.3 ? 0xFFC46B : 0xB9B2A2);
     root.traverse((o) => { if (o.userData.window) o.material.color.copy(winDay).lerp(winLit, q); if (o.userData.glow) { o.userData.o0 ??= o.material.opacity; o.material.opacity = o.userData.o0 * q; o.visible = q > 0.05; } });
   }
   function update(t) {
     G.water.material.emissiveMap.offset.x = t * 0.01; G.water.material.emissiveMap.offset.y = Math.sin(t * 0.3) * 0.02;
-    puff(t); dist.update(t);
+    puff(t); dist.update(t); fort.update(t);
     flags.forEach((f, j) => { const p = f.geometry.attributes.position, b = flagBase[j]; for (let i = 0; i < p.count; i++) { const x = b[i * 3] + 0.45; p.array[i * 3 + 2] = Math.sin(t * 3 + x * 5 + j) * 0.08 * x; } p.needsUpdate = true; });
   }
-  return { root, dist, sky: S, gate, bridges: br, factory: fac, bank: bk, tower: tw, court: ct, identity: idd, houses: H, lamps: L, setNight, update };
+  return { root, dist, fort, sky: S, gate, bridges: br, factory: fac, bank: bk, tower: tw, court: ct, identity: idd, houses: H, lamps: L, setNight, update };
 }
