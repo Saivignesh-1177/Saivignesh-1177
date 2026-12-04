@@ -48,7 +48,8 @@ const RULES = {
 };
 export function runRule(rule) { return RULES[rule.tool](rule.input, rule.expect).catch((e) => ({ ok: false, said: "the rule could not run here: " + e.message })); }
 
-export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS }) {
+export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS, DEF, viewOf = () => null }) {
+  const FD = Object.fromEntries((DEF?.defences || []).map((x) => [x.id, x])), FO = town.fort?.out || {};
   // ---------------------------------------------------------------- the effects, made once (a light added later would recompile every shader)
   const flash = new PointLight(0xFF3B2F, 0, 10, 1.6); scene.add(flash);
   const steel = mat(0x7d868f, 0.35, 0.8);
@@ -63,7 +64,24 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS }) {
   shutter.traverse((c) => (c.raycast = () => {}));
 
   // ---------------------------------------------------------------- where a step happens: the door of its place, and which way is out
-  function siteOf(id) {
+  // a step with a defence happens at that defence: the gatehouse drops its portcullis; a structure of the fort shuts
+  // its own gate; the moat (the bridges), the beacons (which answer from the hills) and the ledger keep the district's place
+  const AT_PLACE = new Set(["moat", "beacons", "ledger"]);
+  function siteOf(id, def) {
+    if (def === "gatehouse" && town.gate) {
+      const g = town.gate.g; g.updateMatrixWorld(true);
+      // he comes from outside, through the barbican's yard, as the poisoned request does; the portcullis drops in front of him
+      const door = g.localToWorld(V(0, 0, 0.95)); door.y = 0; const out = V(door.x, 0, door.z).normalize();
+      return { kind: "portcullis", door, out, side: V(out.z, 0, -out.x), w: 3.2, h: 3.6 };
+    }
+    if (def && !AT_PLACE.has(def) && FO["def:" + def]) {
+      const g = FO["def:" + def]; g.updateMatrixWorld(true);
+      const inv = g.matrixWorld.clone().invert(), bb = new Box3(), m = g.matrixWorld.clone();
+      g.traverse((o) => { if (!o.isMesh || !o.geometry || o.isInstancedMesh) return; o.geometry.boundingBox || o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(m.copy(inv).multiply(o.matrixWorld))); });
+      const door = g.localToWorld(V(0, 0, Math.min(bb.max.z, 3) + 0.05)); door.y = g.position.y;
+      const out = g.localToWorld(V(0, 0, 1)).sub(g.localToWorld(V(0, 0, 0))).setY(0).normalize();
+      return { kind: "door", door, out, side: V(out.z, 0, -out.x), w: Math.min(Math.max(bb.max.x - bb.min.x, 1.2), 1.8), h: Math.min(Math.max(bb.max.y, 1.6), 2.4), g, def };
+    }
     const g = OUT[id], [d, i] = id.split(":"); g.updateMatrixWorld(true);
     if (d === "network") {   // a bridge: he comes from outside the moat, the leaves rise in front of him
       const b = town.bridges.find((x) => x.g === g);
@@ -99,23 +117,33 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS }) {
   const inTown = (p) => Math.hypot(p.x, p.z) < R.wall - 1.2;   // the town wall stands round everything; the camera stays inside it
   const shots = new Map();
   const keyOf = (key) => `${key}|${narrow() ? "n" : "w"}`;
+  const SET_VIEW = { keep: { r: 0.72, y: [-0.2, -1.0], wide: true }, seals: { phi: 0.68, r: 1.5 } };   // where the search for a clear shot does worse than the defence's own view
+  // a defence of the fort is filmed from its own set view, drawn back a little and aimed between it and him
+  function setShot(site, stand) {
+    if (site.kind === "portcullis") { const tgt = site.door.clone().lerp(stand, 0.5).setY(narrow() ? 0.4 : 1.3), th = Math.atan2(site.out.x, site.out.z) + 0.2; return { target: tgt, theta: th, phi: narrow() ? 0.72 : 1.0, radius: narrow() ? 13 : 8 }; }
+    const v = SET_VIEW[site.def] && !(narrow() && SET_VIEW[site.def].wide) && viewOf("def:" + site.def); if (!v) return null;
+    return { target: v.target.clone().lerp(stand, 0.45).setY((SET_VIEW[site.def].y || [1.1, 0.4])[narrow() ? 1 : 0]), theta: v.theta, phi: SET_VIEW[site.def].phi ?? Math.min(v.phi, 1.05), radius: v.radius * (SET_VIEW[site.def].r ?? 1.1) };
+  }
   function shotFor(key, site, stand, far) {   // a run takes the precise shot if idle time has made it, else a quick one
+    if (far === 1 && (site.kind === "portcullis" || SET_VIEW[site.def] && !(narrow() && SET_VIEW[site.def].wide))) { const s = setShot(site, stand); if (s) return s; }
     const k = keyOf(key), have = shots.get(k); if (have) return have;
     const g = shotSearch(site, stand, far, blockedBox); let r; while (!(r = g.next()).done); shots.set(k, r.value); return r.value;
   }
+  const chainShot = () => shots.get("beacons|" + (narrow() ? "n" : "w")) || (shots.set("beacons|" + (narrow() ? "n" : "w"), { target: V(-58, 5, -33), theta: Math.atan2(58, 33) + 0.12, phi: 1.2, radius: narrow() ? 66 : 50 }), shots.get("beacons|" + (narrow() ? "n" : "w")));
   const standOf = (site) => { const p = site.door.clone().addScaledVector(site.out, site.kind === "bridge" ? 1.1 : 1.25); p.y = Math.max(0, site.door.y); return p; };
   const fromOf = (site) => { const p = site.door.clone().addScaledVector(site.out, 4.6).addScaledVector(site.side, 1.6); p.y = Math.max(0, site.door.y); return p; };
   const prizePath = (site) => { const from = site.door.clone(), to = site.door.clone().addScaledVector(site.out, 4).addScaledVector(site.side, -2.4); to.y = 0; return { from, to, mid: from.clone().lerp(to, 0.5) }; };
   // every step's camera, worked out precisely in idle moments after the city loads, a few rays at a time
   let jobs = null;
   // the attack the visitor is looking at goes to the front of the queue
-  function prefer(id) { if (!jobs) return; const refs = new Set(RAIDS.raids.find((r) => r.id === id)?.steps.map((s) => s.ref)); jobs.sort((a, b) => (refs.has(b[0].replace("prize:", "")) ? 1 : 0) - (refs.has(a[0].replace("prize:", "")) ? 1 : 0)); }
+  const keyFor = (st) => st.def && !AT_PLACE.has(st.def) ? `${st.def}@${st.ref}` : st.ref;
+  function prefer(id) { if (!jobs) return; const refs = new Set(RAIDS.raids.find((r) => r.id === id)?.steps.map(keyFor)); jobs.sort((a, b) => (refs.has(b[0].replace("prize:", "")) ? 1 : 0) - (refs.has(a[0].replace("prize:", "")) ? 1 : 0)); }
   function warm() {
     if (jobs) return;
-    const refs = [...new Set(RAIDS.raids.flatMap((r) => r.steps.map((s) => s.ref)))]; jobs = [];
-    for (const ref of refs) {
-      jobs.push([ref, () => { const s = siteOf(ref); return shotSearch(s, standOf(s), 1, blockedPrecise); }]);
-      jobs.push(["prize:" + ref, () => { const s = siteOf(ref), p = prizePath(s); return shotSearch({ ...s, door: p.from }, p.mid, 1.35, blockedPrecise); }]);
+    const steps = [...new Map(RAIDS.raids.flatMap((r) => r.steps.map((s) => [keyFor(s), s]))).entries()]; jobs = [];
+    for (const [key, st] of steps) {
+      jobs.push([key, () => { const s = siteOf(st.ref, st.def); return shotSearch(s, standOf(s), 1, blockedPrecise); }]);
+      jobs.push(["prize:" + key, () => { const s = siteOf(st.ref, st.def), p = prizePath(s); return shotSearch({ ...s, door: p.from }, p.mid, 1.35, blockedPrecise); }]);
     }
     const idle = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 6 }), 50));
     let cur = null;
@@ -178,15 +206,17 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS }) {
   }
   function stop() { if (!run) return; reset(); run = null; }
   function reset() {
+    if (town.gate?.port) town.gate.port.position.y = town.gate.port.userData.up; town.fort?.beacons?.dark();
     shutter.visible = false; flash.intensity = 0; prize.visible = false; orb.visible = false; stamp.visible = false; I.g.visible = false;
     for (const b of town.bridges) for (const leaf of b.leaves) leaf.rotation.x = b === town.bridges[2] ? -leaf.userData.dir * 1.25 : 0;   // the sealed range's bridge stays up
   }
 
   // one step: he creeps up, tries, and the layer answers by its switch
   function stepBeat(st) {
-    const site = siteOf(st.ref), on = run.sw[st.layer];   // a step happens at the building of the statement that covers it
+    const site = siteOf(st.ref, st.def), on = run.sw[st.layer];   // a step happens at its defence, or at the building of the statement that covers it
     const from = fromOf(site), stand = standOf(site);
-    const b = { st, site, on, from, stand, shot: shotFor(st.ref, site, stand, 1), rule: null, ruleSaid: null, outcome: null, T: { arrive: 2.6, act: 3.2, hit: 3.7, end: on && st.effect === "stop" ? 7.4 : 6.4 } };
+    const b = { st, site, on, from, stand, shot: shotFor(keyFor(st), site, stand, 1), rule: null, ruleSaid: null, outcome: null, T: { arrive: 2.6, act: 3.2, hit: 3.7, end: on && st.effect === "stop" ? 7.4 : 6.4 } };
+    if (st.def === "beacons" && on && st.effect === "see" && town.fort?.beacons) { b.T.end = 10.4; b.T.chain = 5.2; }
     if (st.loss && on) { b.T.loss = 3.8; b.T.hit = 5.0; b.T.end = 8.6; }
     if (st.rule) runRule(st.rule).then((r) => { b.rule = r; });
     b.cues = new Set();
@@ -196,9 +226,9 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS }) {
   }
 
   function prizeBeat() {
-    const ref = run.beat?.st?.ref || "data:0", last = run.beat?.site || siteOf(ref);
+    const key = run.beat?.st ? keyFor(run.beat.st) : "data:0", last = run.beat?.site || siteOf("data:0");
     const { from, to, mid } = prizePath(last);   // the camera holds the whole walk out: framed on its middle, stood further back
-    return { prize: true, site: last, shot: shotFor("prize:" + ref, { ...last, door: from }, mid, 1.35), T: { end: 6.2 }, cues: new Set(), from, to };
+    return { prize: true, site: last, shot: shotFor("prize:" + key, { ...last, door: from }, mid, 1.35), T: { end: 6.2 }, cues: new Set(), from, to };
   }
 
   // ---------------------------------------------------------------- the clock
@@ -237,23 +267,25 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS }) {
     if (st.effect === "stop" && holds) {
       cue("hit", T.hit, () => {
         b.outcome = "stopped"; run.stopped = st; I.set("recoil", 1, 16); I.set("armsUp", 0.55, 14); I.set("reachR", 0, 10);
-        if (site.kind === "bridge") fx.chains(); else if (site.kind === "vault") fx.clunk(); else fx.shut();
+        if (site.kind === "bridge") fx.chains(); else if (site.kind === "portcullis") fx.port(); else if (site.kind === "vault") fx.clunk(); else if (site.def) fx.gate(); else fx.shut();
         setTimeout(() => fx.refused(), 120);
       });
       cue("settle", T.hit + 0.7, () => { I.set("recoil", 0.25, 3); I.set("armsUp", 0, 3); I.set("crouch", 0.3, 4); });
       if (t >= T.hit) {
         const u = t - T.hit;
         shake = Math.exp(-u * 7) * 0.09;
-        flash.color.setHex(0xFF3B2F); flash.position.copy(site.door).add(V(0, 2.2, 0)).addScaledVector(site.out, 1.2); flash.intensity = 22 * Math.exp(-u * 1.6) * (0.75 + 0.25 * Math.sin(u * 18));
+        flash.color.setHex(0xFF3B2F); flash.position.copy(site.door).add(V(0, 2.2, 0)).addScaledVector(site.out, site.kind === "portcullis" ? 0.2 : 1.2); flash.intensity = 22 * Math.exp(-u * 1.6) * (0.75 + 0.25 * Math.sin(u * 18));
         // he is pushed back a step, with weight
         const back = E.out(span(t, T.hit, T.hit + 0.5)); const q = stand.clone().addScaledVector(site.out, 0.7 * back); I.place(q.x, q.z, yawTo, dt);
         if (site.kind === "bridge") { const lift = 1.25 * E.back(span(t, T.hit, T.hit + 1.2)); for (const leaf of site.b.leaves) leaf.rotation.x = -leaf.userData.dir * lift; }
+        else if (site.kind === "portcullis") { const up = town.gate.port.userData.up; town.gate.port.position.y = (up + 0.12) * (1 - E.slam(span(t, T.hit, T.hit + 0.42))); }
         else if (site.kind === "vault") { const bolt = E.back(span(t, T.hit, T.hit + 0.25)); town.bank.bolts.children.forEach((bb, j) => { const a = j / 10 * Math.PI * 2, r = 1.0 + 0.22 * bolt; bb.position.set(Math.cos(a) * r, Math.sin(a) * r, 0.18); }); }
         else {   // a steel shutter crashes down over the door, bounces once on the sill
           shutter.visible = true; const top = Math.min(site.h - 0.35, 2.3);
           shutter.position.copy(site.door).add(V(0, top, 0)).addScaledVector(site.out, 0.12); shutter.rotation.set(0, Math.atan2(site.out.x, site.out.z), 0);
           slats.scale.y = 0.05 + 0.95 * Math.min(1, top / 2.1) * E.slam(span(t, T.hit, T.hit + 0.42));
         }
+      } else if (t >= T.hit - 0.2 && site.kind === "portcullis") { town.gate.port.position.y = town.gate.port.userData.up + 0.12 * E.out(span(t, T.hit - 0.2, T.hit));
       } else if (t >= T.hit - 0.2 && site.kind === "door") {   // anticipation: the shutter shows its edge just before it falls
         shutter.visible = true; const top = Math.min(site.h - 0.35, 2.3);
         shutter.position.copy(site.door).add(V(0, top + 0.04 * E.out(span(t, T.hit - 0.2, T.hit)), 0)).addScaledVector(site.out, 0.12); shutter.rotation.set(0, Math.atan2(site.out.x, site.out.z), 0); slats.scale.y = 0.05;
@@ -270,6 +302,10 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS }) {
         tw.head.lookAt(sweep); tw.pool.position.set(sweep.x, 0.06, sweep.z); tw.pool.material.opacity = 0.6; tw.spot.intensity = 420;
         tw.bell.rotation.z = t > T.hit + 0.4 ? Math.sin((t - T.hit - 0.4) * 9) * 0.5 * Math.exp(-(t - T.hit - 0.4) * 0.9) : 0;
         flash.color.setHex(0xFFF0C8); flash.position.copy(I.g.position).add(V(0, 3, 0)); flash.intensity = 10 * E.out(span(t, T.hit - 0.2, T.hit + 0.2));
+      }
+      if (T.chain) {   // and the alarm runs on: the beacons on the hills catch, one after another
+        cue("chain", T.chain - 0.3, () => { town.fort.beacons.light(0.5); fx.hum(); });
+        if (t >= T.chain - 0.3) { flash.intensity = 0; if (t >= T.end) next(); return { shot: chainShot(), phase: "step", shake: 0, t }; }
       }
       if (t >= T.end) { flash.intensity = 0; next(); }
     } else if (st.effect === "record" && holds) {
@@ -314,7 +350,9 @@ export function buildRaids({ scene, town, intruder: I, OUT, P, data, RAIDS }) {
     const said = b.outcome == null ? (run.t < b.T.act ? (run.i === 0 ? run.raid.plain : `He moves on: ${where}.`) : "") : null;
     let text = said ?? (b.outcome === "stopped" || b.outcome === "seen" || b.outcome === "recorded" ? st.on : st.rule && run.sw[st.layer] && b.rule && !b.rule.ok ? "The rule did not answer as recorded, so he gets through." : st.off);
     if (st.loss && run.sw[st.layer] && b.outcome == null && run.t >= b.T.loss) text = "Lost: " + st.loss;
-    return { k: `${head} · step ${run.i + 1} of ${n} · ${lay.title} is ${sw}`, t: text, s: b.outcome == null && run.t < b.T.act ? "" : mark };
+    const dfn = st.def && run.sw[st.layer] && FD[st.def] ? ` · ${FD[st.def].name}` : "";
+    if (b.T.chain && run.t >= b.T.chain - 0.3) text = "The beacons catch on the hills, one after another: the alarm reaches the people who respond.";
+    return { k: `${head} · step ${run.i + 1} of ${n} · ${lay.title} is ${sw}${dfn}`, t: text, s: b.outcome == null && run.t < b.T.act ? "" : mark };
   }
   return { start, stop, update, caption, reset, get run() { return run; }, siteOf, warm: () => { occluders(); warm(); }, prefer, shots };
 }

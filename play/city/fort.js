@@ -242,12 +242,18 @@ function beacons(root, live) {
     for (let q = 0; q < 2; q++) { const fl = new Mesh(new PlaneGeometry(2.6 * s, 3.4 * s), flame);
       fl.rotation.y = q * Math.PI / 2; f.add(fl); }
     const core = new Mesh(new ConeGeometry(0.4 * s, 1.0 * s, 8), coreM); core.position.y = 0.1 * s; f.add(core);
-    fires.push({ f, k, s });
+    fires.push({ f, k, s, core });
   });
   shadow(g, false, true); mergeStatic(g);
-  live.push((t) => { for (const { f, k, s } of fires) { const q = 0.85 + Math.sin(t * 7 + k * 2) * 0.08 + Math.sin(t * 13 + k) * 0.05; f.scale.set(q, q * (1 + Math.sin(t * 9 + k) * 0.06), q); } });
+  // the chain is laid and watched, with an ember in each brazier; on an alarm the fires catch one after another, near to
+  // far, as each watch sees the last one burn, and they burn for a while before they are let down again
+  let now = 0, from = null;
+  const lit = (k) => { if (from == null) return 0; const u = now - from; return Math.min(1, Math.max(0, (u - k * 0.6) / 0.45)) * Math.min(1, Math.max(0, (24 - u) / 3)); };
+  live.push((t) => { now = t; for (const { f, k } of fires) { const a = lit(k), q = (0.85 + Math.sin(t * 7 + k * 2) * 0.08 + Math.sin(t * 13 + k) * 0.05) * (0.12 + 0.88 * a);
+    f.scale.set(q, q * (1 + Math.sin(t * 9 + k) * 0.06), q); f.children[0].visible = f.children[1].visible = a > 0.02; }
+    if (from != null && now - from > 27) from = null; });
   g.userData.place = "def:beacons";
-  return { g, fires };
+  return { g, fires, light: (delay = 0) => { if (from == null || now - from > 20) from = now + delay; }, dark: () => { from = null; }, lit: (k) => lit(k) };
 }
 
 // ---------------------------------------------------------------- the outlines: known defences I have not built, at the edge

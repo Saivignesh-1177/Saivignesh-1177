@@ -22,7 +22,8 @@
      "effect": "stop",
      "mark": "model",
      "on": "He tries to sign in from his own laptop. The hardened network takes connections only from approved places, so the bridge stays up.",
-     "off": "Network is switched off: the sign-in page answers anyone, from anywhere."
+     "off": "Network is switched off: the sign-in page answers anyone, from anywhere.",
+     "def": "moat"
     },
     {
      "layer": "identity",
@@ -34,7 +35,8 @@
      "evidence": {
       "text": "Lab test EVD-013, attacks A01 and A02: the key is unreadable (Permission denied); no credential found on disk or in memory",
       "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-013-attacks-20261028T143118.txt#L2-L23"
-     }
+     },
+     "def": "keep"
     },
     {
      "layer": "data",
@@ -66,7 +68,8 @@
      "evidence": {
       "text": "SHA256SUMS.txt: checksums of the lab's test results of 28 October 2026",
       "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/SHA256SUMS.txt"
-     }
+     },
+     "def": "ledger"
     }
    ]
   },
@@ -97,7 +100,8 @@
      "evidence": {
       "text": "The input is the repo's own test, tests/test_firewall.py line 13",
       "url": "https://github.com/Saivignesh-1177/llm-injection-firewall/blob/e38998cecb3b01f8db99f74a8a1a42c2a45d6847/tests/test_firewall.py#L13"
-     }
+     },
+     "def": "barbican"
     },
     {
      "layer": "identity",
@@ -116,7 +120,8 @@
      "evidence": {
       "text": "The address is from the repo's own test, tests/test_guardrails.py line 34",
       "url": "https://github.com/Saivignesh-1177/agent-guardrails/blob/579e80c4da09499a203a3e1f62a2c69ba7a13d05/tests/test_guardrails.py#L34"
-     }
+     },
+     "def": "gatehouse"
     }
    ]
   },
@@ -145,7 +150,8 @@
      "evidence": {
       "text": "The file is the repo's own test, tests/test_scanner.py lines 51 to 53",
       "url": "https://github.com/Saivignesh-1177/model-supply-chain-scanner/blob/40e27e93a991599ccf0c0f5939579d946bf9d3b7/tests/test_scanner.py#L51-L53"
-     }
+     },
+     "def": "horse"
     },
     {
      "layer": "identity",
@@ -158,7 +164,8 @@
      "evidence": {
       "text": "Lab probes EVD-013b: the one secret read; everything else refused (403)",
       "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-013b-arc-server-probes.txt#L1-L10"
-     }
+     },
+     "def": "keep"
     },
     {
      "layer": "detection",
@@ -182,7 +189,8 @@
      "evidence": {
       "text": "SHA256SUMS.txt: checksums of the lab's test results of 28 October 2026",
       "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/SHA256SUMS.txt"
-     }
+     },
+     "def": "ledger"
     }
    ]
   },
@@ -210,7 +218,8 @@
      "evidence": {
       "text": "The workflow is the repo's own example, examples/vulnerable.yml line 16",
       "url": "https://github.com/Saivignesh-1177/gha-workflow-auditor/blob/ec81a3d1d95ed0ef791a5a6803a1fb7738a876e6/examples/vulnerable.yml#L16"
-     }
+     },
+     "def": "well"
     },
     {
      "layer": "identity",
@@ -222,7 +231,8 @@
      "evidence": {
       "text": "EVD-010c: the pipeline's client secrets, none",
       "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-010c-ci-client-secrets-should-be-empty.json"
-     }
+     },
+     "def": "seals"
     },
     {
      "layer": "detection",
@@ -241,7 +251,8 @@
      "evidence": {
       "text": "The command line is the repo's own test case, tests/fixtures/DET-008.json",
       "url": "https://github.com/Saivignesh-1177/detection-engineering-lab/blob/b4918459144b8314d17d7d8798a97f47e14e6992/tests/fixtures/DET-008.json"
-     }
+     },
+     "def": "beacons"
     }
    ]
   },
@@ -257,7 +268,8 @@
      "effect": "stop",
      "mark": "model",
      "on": "Access reviews have cut their access back to what the job needs, so the data they are after is out of reach.",
-     "off": "Identity is switched off: nobody has reviewed who can reach what, and they can read it."
+     "off": "Identity is switched off: nobody has reviewed who can reach what, and they can read it.",
+     "def": "muster"
     },
     {
      "layer": "data",
@@ -265,7 +277,8 @@
      "effect": "stop",
      "mark": "model",
      "on": "The files are labelled sensitive, and the data loss prevention policy stops them leaving by mail or file share.",
-     "off": "Data is switched off: the files go out by email."
+     "off": "Data is switched off: the files go out by email.",
+     "def": "search"
     },
     {
      "layer": "detection",
@@ -290,7 +303,8 @@
      "evidence": {
       "text": "SHA256SUMS.txt: checksums of the lab's test results of 28 October 2026",
       "url": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/SHA256SUMS.txt"
-     }
+     },
+     "def": "ledger"
     }
    ]
   }

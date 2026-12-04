@@ -74,7 +74,7 @@ async function boot() {
   const walkers = [0x4a5d4a, 0x6a4a5a, 0x4a5a6e].map((c, i) => { const w = makeWalker(c); scene.add(w.g); w.lap = { r: [14.3, 9.4, 14.0][i], v: [0.07, -0.09, -0.06][i], a0: [0.4, 2.2, 4.1][i] }; return w; });
   const cast = { intruder, guard, clerk, walkers };
   const opening = buildOpening(town, cast, data.layers, data.sources);
-  const raids = buildRaids({ scene, town, intruder, OUT: town.dist.out, P, data, RAIDS });
+  const raids = buildRaids({ scene, town, intruder, OUT: town.dist.out, P, data, RAIDS, DEF, viewOf: (id) => VIEW[id] });
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => raids.warm(), { timeout: 4000 }); h.raidShots = raids.shots;   // each step's camera, worked out while nobody is waiting
 
   // ---------------------------------------------------------------- light: the night of the opening, then the visitor's own hour
@@ -402,6 +402,7 @@ async function boot() {
     clearView(id);
     const v = VIEW[id]; if (!v) return;
     if (mode === "opening") endOpening(true);
+    if (id === "def:beacons") town.fort.beacons?.light(1.4);   // the chain is shown doing what it is for
     if (mode === "raid") endRaid(false);
     flyView(v, open ? id : null);
   }
@@ -518,11 +519,12 @@ async function boot() {
   function tourStep(dt) {
     tour.t += dt; const i = Math.floor(tour.t / tour.each);
     if (i >= tour.stops.length) { endTour(); return; }
-    if (i !== tour.i) { tour.i = i; const s = tour.stops[i]; clearView(s.x.at.startsWith("fort:") ? "def:" + s.x.id : s.x.at); flyView(s.v);
+    if (i !== tour.i) { tour.i = i; const s = tour.stops[i]; clearView(s.x.at.startsWith("fort:") ? "def:" + s.x.id : s.x.at); flyView(s.v); if (s.x.id === "beacons") town.fort.beacons?.light(1.4);
       capShown = -4; const c = { capk: `Defence ${i + 1} of ${tour.stops.length} · built and manned · my work`, capt: s.x.name, caps: s.x.cloud };
       for (const [id, v] of Object.entries(c)) { const el = $(id); el.textContent = v; el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); } }
   }
   let lastShot = null, shake = 0, raidCap = "";
+  const _sw = new Vector3();
   function startRaid() {
     if (mode === "opening") endOpening(true);
     closePanel(); $("places").hidden = true; $("hint").hidden = true;
@@ -584,6 +586,9 @@ async function boot() {
     } else {
       if (dawn) { dawn.t += dt; const k = E.inOut(Math.min(1, dawn.t / (dawn.dur || 5))); const hr = dawn.from + (dawn.to - dawn.from) * k; light(hr); if (!Q.has("fps")) $("clock").textContent = k < 1 ? clock(hr) : `${clock(hr)} · your time`; if (k >= 1) dawn = null; }
       if (mode === "tour") tourStep(dt);
+      {   // the searchlight sweeps the town all night; a break-in's watchtower step takes it over
+        const tw = town.tower, a = clockT * 0.16, off = tw.spot.userData.dayOff; _sw.set(Math.sin(a) * 11 - 3, 0, Math.cos(a) * 11 - 1);
+        tw.head.lookAt(_sw); tw.spot.intensity = off ? 0 : 420; tw.beam.material.opacity = 0.085; tw.pool.position.set(_sw.x, 0.06, _sw.z); tw.pool.material.opacity = off ? 0 : 0.28; }
       if (mode === "raid") {
         const r = raids.update(dt);
         if (r && r.shot !== lastShot) { lastShot = r.shot; flyView(r.shot); }

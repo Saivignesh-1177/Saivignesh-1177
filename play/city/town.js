@@ -11,6 +11,7 @@ import {
 import { mat, sign, canvasTex, FONT } from "./kit.js";
 import { buildDistricts, keepOutOf, mergeStatic } from "./districts.js";
 import { buildFort, KEEP_OUT } from "./fort.js";
+import { buildLife } from "./life.js";
 
 export const R = { wall: 22, moatIn: 11, moatOut: 13.4, island: 10.6 };
 const TAU = Math.PI * 2;
@@ -554,6 +555,7 @@ export function buildTown(scene, P, data, DEF) {
   const HAMLETS = [[75 * Math.PI / 180, 40], [130 * Math.PI / 180, 45], [-150 * Math.PI / 180, 42], [-55 * Math.PI / 180, 38]];
   const H = houses(root, keepOut, HAMLETS);
   country(root, HAMLETS);
+  const life = buildLife(root, HAMLETS);
   trees(root, [...keepOut, ...HAMLETS.map(([a, r]) => [Math.sin(a) * r, Math.cos(a) * r, 9])]);
   const L = lamps(root, HAMLETS);
   towerBanners(root);
@@ -579,8 +581,8 @@ export function buildTown(scene, P, data, DEF) {
   }
   function update(t) {
     G.water.material.emissiveMap.offset.x = t * 0.01; G.water.material.emissiveMap.offset.y = Math.sin(t * 0.3) * 0.02;
-    puff(t); dist.update(t); fort.update(t);
+    puff(t); dist.update(t); fort.update(t); life.update(t, Math.max(0, lastNight));
     flags.forEach((f, j) => { const p = f.geometry.attributes.position, b = flagBase[j]; for (let i = 0; i < p.count; i++) { const x = b[i * 3] + 0.45; p.array[i * 3 + 2] = Math.sin(t * 3 + x * 5 + j) * 0.08 * x; } p.needsUpdate = true; });
   }
-  return { root, dist, fort, sky: S, gate, bridges: br, factory: fac, bank: bk, tower: tw, court: ct, identity: idd, houses: H, lamps: L, setNight, update };
+  return { root, dist, fort, life, sky: S, gate, bridges: br, factory: fac, bank: bk, tower: tw, court: ct, identity: idd, houses: H, lamps: L, setNight, update };
 }

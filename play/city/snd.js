@@ -44,6 +44,8 @@ export const fx = {
   stamp: () => { A.caption("the record is sealed"); noise(180, 0.25, 0.7, 1, 0, "lowpass"); tone(80, 60, 0.2, 0.35); },
   whoosh: () => noise(600, 0.7, 0.08, 0.5),
   // the break-ins
+  port: () => { A.caption("chains run out; the portcullis drops"); for (let i = 0; i < 10; i++) noise(1500 + (i % 3) * 300, 0.05, 0.14, 5, i * 0.04); noise(110, 0.6, 0.9, 0.8, 0.42, "lowpass"); tone(58, 36, 0.5, 0.45, "triangle", 0.42); },
+  gate: () => { A.caption("the gate here is shut and barred"); for (let i = 0; i < 6; i++) noise(700 - i * 50, 0.05, 0.2, 3, i * 0.03); noise(130, 0.5, 0.8, 0.8, 0.25, "lowpass"); },
   shut: () => { A.caption("a steel shutter slams down"); for (let i = 0; i < 8; i++) noise(760 - i * 50, 0.05, 0.22, 3, i * 0.03); noise(130, 0.55, 0.9, 0.8, 0.3, "lowpass"); tone(62, 38, 0.45, 0.45, "sine", 0.3); },
   refused: () => { tone(110, 100, 0.42, 0.16, "sawtooth"); tone(117, 104, 0.42, 0.1, "sawtooth"); },
   alarm: () => { A.caption("the watchtower bell rings: an alert is raised"); for (const [f, g] of [[440, 0.3], [440 * 2.76, 0.12], [440 * 5.4, 0.06], [440 * 0.5, 0.15]]) tone(f, f * 0.995, 2.2, g, "sine"); },
