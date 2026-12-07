@@ -1,4 +1,4 @@
-<p align="center"><img src="./assets/header.svg" width="100%" alt="Sai Vignesh Rayal — Cloud Security Engineer" /></p>
+<p align="center"><img src="./assets/header.svg" width="100%" alt="Cloud Security Engineer" /></p>
 
 Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating microservices platforms to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.
 

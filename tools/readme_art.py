@@ -52,15 +52,15 @@ def header(d):
         f'<text x="{60 + i * step:.0f}" y="372" class="mono" font-size="12" fill="{MUTED}">'
         f'<tspan fill="{OXBLOOD}">{i + 1:02d}</tspan> {escape(l["title"].upper())}</text>'
         for i, l in enumerate(layers))
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="{escape(who['name'])} — {escape(focus['role'])}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="{escape(focus['role'])}">
 {STYLE}
 <rect width="1200" height="420" fill="{INK}"/>
 {mark(56, 40, 54, len(layers), PAPER)}
 <text x="1140" y="62" text-anchor="end" class="mono" font-size="12" fill="{MUTED}">CLOUD SECURITY · IDENTITY · DEVSECOPS · GRC</text>
 <line x1="60" y1="118" x2="1140" y2="118" stroke="{RULE}"/>
 <text x="60" y="160" class="mono" font-size="13" fill="{OXBLOOD}">00 · THE SURFACE</text>
-<text x="56" y="252" class="serif" font-size="96" fill="{PAPER}">{escape(who['name'])}</text>
-<text x="60" y="302" class="serif" font-style="italic" font-size="32" fill="{BRASS}">{escape(focus['role'])}</text>
+<text x="56" y="252" class="serif" font-size="96" fill="{PAPER}">{escape(focus['role'])}</text>
+<text x="60" y="302" class="serif" font-style="italic" font-size="32" fill="{BRASS}">Build it. Automate it. Prove it&#8217;s secure.</text>
 <line x1="60" y1="340" x2="1140" y2="340" stroke="{RULE}"/>
 {row}
 </svg>
@@ -103,7 +103,7 @@ def readme(d):
     stats = " · ".join(f"**{s['figure']}** {s['label']}" for s in who["stats"])
     focus_links = " · ".join(f"[{v['label']}]({SITE}{v['path'] + '/' if v['path'] else ''})" for v in d["focus"].values())
     out = [
-        '<p align="center"><img src="./assets/header.svg" width="100%" alt="Sai Vignesh Rayal — Cloud Security Engineer" /></p>',
+        '<p align="center"><img src="./assets/header.svg" width="100%" alt="Cloud Security Engineer" /></p>',
         "",
         focus["summary"],
         "",
