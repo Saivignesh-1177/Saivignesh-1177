@@ -120,6 +120,16 @@
     "d": 2.4,
     "style": "works",
     "prop": "arch"
+   },
+   {
+    "label": "Cluster works",
+    "sub": "15 attacks · 14 blocked · 1 seen",
+    "a": 88,
+    "r": 20.2,
+    "w": 2.6,
+    "h": 3.2,
+    "d": 2.2,
+    "style": "works"
    }
   ],
   "data": [
@@ -161,6 +171,16 @@
      "stat": 3,
      "n": 500
     }
+   },
+   {
+    "label": "Token mint",
+    "sub": "3-of-5 custody · default deny",
+    "a": -75,
+    "r": 8.6,
+    "w": 2.6,
+    "h": 3.2,
+    "d": 2.2,
+    "style": "shop"
    }
   ],
   "detection": [
@@ -237,6 +257,26 @@
     "d": 2.4,
     "style": "works",
     "prop": "canary"
+   },
+   {
+    "label": "Plan inspector",
+    "sub": "13 rules · SARIF",
+    "a": -64,
+    "r": 20.2,
+    "w": 2.6,
+    "h": 3.2,
+    "d": 2.2,
+    "style": "shop"
+   },
+   {
+    "label": "Retrieval range",
+    "sub": "16 attacks · 0 get through",
+    "a": -87,
+    "r": 20.2,
+    "w": 2.6,
+    "h": 3.0,
+    "d": 2.2,
+    "style": "works"
    }
   ],
   "evidence": [
@@ -311,6 +351,26 @@
     "d": 2.4,
     "style": "shop",
     "prop": "receipts9"
+   },
+   {
+    "label": "Evidence engine",
+    "sub": "12 controls · hash-chained",
+    "a": 155,
+    "r": 20.2,
+    "w": 2.6,
+    "h": 3.2,
+    "d": 2.2,
+    "style": "civic"
+   },
+   {
+    "label": "Plan office",
+    "sub": "41 controls · OSCAL",
+    "a": 149,
+    "r": 15.6,
+    "w": 2.6,
+    "h": 3.2,
+    "d": 2.2,
+    "style": "civic"
    }
   ]
  },

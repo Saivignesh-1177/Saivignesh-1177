@@ -282,6 +282,96 @@
     }
    ],
    "limits": "Narrower than the statement: at this commit the proof covers 3 of the 8 other checks, not every one. Its own help text: it reads words by rule of thumb and cannot open the files a report names (claim_audit.py, lines 16 to 17)."
+  },
+  "workload:7": {
+   "problem": "A default Kubernetes cluster admits privileged pods, lets any pod reach any other pod and the internet, and mounts an API token into every pod.",
+   "result": "Re-run on 2026-12-07: 32 detector tests pass. The recorded attack run blocks 14 of 15 attacks; the one allowed by design, exec into a pod, is flagged by the detector together with the token replay that followed it.",
+   "evidence": [
+    {
+     "text": "The 15 attacks and the control that acted, README lines 50 to 72",
+     "url": "https://github.com/Saivignesh-1177/k8s-zero-trust-platform/blob/e208cfaac411305a6cba4a46ccbb5569362b9524/README.md#L50"
+    },
+    {
+     "text": "Recorded attack results",
+     "url": "https://github.com/Saivignesh-1177/k8s-zero-trust-platform/blob/e208cfaac411305a6cba4a46ccbb5569362b9524/results/attack-results.md"
+    }
+   ],
+   "limits": "Its own README: kind is one node and not production, images are signed with a local key and no transparency log, and a token taken through exec still worked off-cluster until it expired (README lines 253 to 257)."
+  },
+  "data:4": {
+   "problem": "Tokenization and key custody usually fail around the keys, not in the cipher: a valid identity calls detokenize when it should not, or someone with database access edits a record or the log.",
+   "result": "CI passes at the commit linked, and its README records 127 tests passing. In the AI firewall evaluation 0 of 1,097 values in standard forms leak to the model, and 8 of 8 prompt-injection attacks are blocked.",
+   "evidence": [
+    {
+     "text": "Threshold key custody, README lines 67 to 98",
+     "url": "https://github.com/Saivignesh-1177/bulla/blob/a2686476cc67f84df57b979f46994f7e4937a48d/README.md#L67"
+    },
+    {
+     "text": "AI firewall evaluation, README lines 242 to 302",
+     "url": "https://github.com/Saivignesh-1177/bulla/blob/a2686476cc67f84df57b979f46994f7e4937a48d/README.md#L242"
+    }
+   ],
+   "limits": "Its own README: detection is by regular expression, so 151 of 156 obfuscated values (spelled-out digits, dotted card numbers) go straight through, and the synthetic corpus flatters the detector (README lines 656 to 657)."
+  },
+  "detection:7": {
+   "problem": "Many cloud breaches start with a configuration choice, such as a public bucket or SSH open to the internet, and in Terraform that choice is visible in the plan before anything exists.",
+   "result": "Re-run on 2026-12-07: 54 tests pass. The vulnerable example plan gives 17 findings and exit code 1; the hardened plan gives none.",
+   "evidence": [
+    {
+     "text": "The 13 rules and their mappings, README lines 30 to 46",
+     "url": "https://github.com/Saivignesh-1177/iac-misconfig-scanner/blob/1ba2fe993dffde85a996c11c1e67e141aaf5bb0e/README.md#L30"
+    },
+    {
+     "text": "Vulnerable example",
+     "url": "https://github.com/Saivignesh-1177/iac-misconfig-scanner/blob/1ba2fe993dffde85a996c11c1e67e141aaf5bb0e/examples/vulnerable/main.tf"
+    }
+   ],
+   "limits": "Its own README: the example plans are hand-built rather than captured from terraform plan, only the plan is read and not live state, and references through module outputs are not followed (README lines 160 to 167)."
+  },
+  "detection:8": {
+   "problem": "A RAG assistant can return text from any document it indexed, whatever the person asking is allowed to read.",
+   "result": "Re-run on 2026-12-07: 31 tests pass and the eval gate passes. Attacks succeed 16 of 16 times on the naive pipeline and 0 of 16 on the hardened one; 7 of 7 benign questions are still answered.",
+   "evidence": [
+    {
+     "text": "Results table, README lines 25 to 48",
+     "url": "https://github.com/Saivignesh-1177/rag-security-lab/blob/50dbfcbf4b844c80952af344b0561f90912873b4/README.md#L25"
+    },
+    {
+     "text": "The 16 attack cases",
+     "url": "https://github.com/Saivignesh-1177/rag-security-lab/blob/50dbfcbf4b844c80952af344b0561f90912873b4/raglab/scenarios.py"
+    }
+   ],
+   "limits": "Its own README: the model is a stub, the 16 attacks were written alongside the controls so the table is a regression gate and not a benchmark, and the detectors are regular expressions (README lines 195 to 202)."
+  },
+  "evidence:7": {
+   "problem": "Audit evidence is often a folder of screenshots: it cannot be re-checked, and nobody can tell whether it was edited.",
+   "result": "Re-run on 2026-12-07: 38 tests pass. The baseline snapshot gives 8 pass, 1 fail, 2 manual and 1 risk accepted, and verify checks the pack against the snapshots and the ledger.",
+   "evidence": [
+    {
+     "text": "Controls, tests and outputs, README lines 21 to 26",
+     "url": "https://github.com/Saivignesh-1177/control-evidence-engine/blob/c20ede169bbca4eb425a1f78a108a8620b482c29/README.md#L21"
+    },
+    {
+     "text": "Sample evidence packs",
+     "url": "https://github.com/Saivignesh-1177/control-evidence-engine/tree/c20ede169bbca4eb425a1f78a108a8620b482c29/sample-output"
+    }
+   ],
+   "limits": "Its own README: the snapshots are synthetic and there is no collector yet, the mappings are informational and not an attestation, and the hash chain detects tampering but does not prevent it (README lines 234 to 244)."
+  },
+  "evidence:8": {
+   "problem": "Many security plans are copied from a template and drift from the system the day after they are approved.",
+   "result": "Re-run on 2026-12-07: the CI checks pass. OSCAL and the rendered sections regenerate with no drift, the structural and consistency checks pass, and 55 relative links resolve.",
+   "evidence": [
+    {
+     "text": "What is in the package, README lines 21 to 39",
+     "url": "https://github.com/Saivignesh-1177/grc-ssp-package/blob/6ae3f86cd8f6fcb47069f9ffb1cbd431e887d527/README.md#L21"
+    },
+    {
+     "text": "The SSP",
+     "url": "https://github.com/Saivignesh-1177/grc-ssp-package/blob/6ae3f86cd8f6fcb47069f9ffb1cbd431e887d527/ssp/SSP.md"
+    }
+   ],
+   "limits": "Its own README: it is a lab with no Authorizing Official, one person holds every role, the assessment is a self-assessment, and only 41 controls of the Moderate baseline are implemented (README lines 100 to 108)."
   }
  },
  "numbers": [

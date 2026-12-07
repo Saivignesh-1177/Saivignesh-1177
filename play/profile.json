@@ -72,7 +72,13 @@
     "E-PI": { "label": "llm-injection-firewall", "kind": "repo", "url": "https://github.com/Saivignesh-1177/llm-injection-firewall" },
     "E-MS": { "label": "model-supply-chain-scanner", "kind": "repo", "url": "https://github.com/Saivignesh-1177/model-supply-chain-scanner" },
     "E-DE": { "label": "detection-engineering-lab", "kind": "repo", "url": "https://github.com/Saivignesh-1177/detection-engineering-lab" },
-    "E-GA": { "label": "gha-workflow-auditor", "kind": "repo", "url": "https://github.com/Saivignesh-1177/gha-workflow-auditor" }
+    "E-GA": { "label": "gha-workflow-auditor", "kind": "repo", "url": "https://github.com/Saivignesh-1177/gha-workflow-auditor" },
+    "E-BU": { "label": "bulla", "kind": "repo", "url": "https://github.com/Saivignesh-1177/bulla" },
+    "E-K8": { "label": "k8s-zero-trust-platform", "kind": "repo", "url": "https://github.com/Saivignesh-1177/k8s-zero-trust-platform" },
+    "E-IC": { "label": "iac-misconfig-scanner", "kind": "repo", "url": "https://github.com/Saivignesh-1177/iac-misconfig-scanner" },
+    "E-RG": { "label": "rag-security-lab", "kind": "repo", "url": "https://github.com/Saivignesh-1177/rag-security-lab" },
+    "E-CE": { "label": "control-evidence-engine", "kind": "repo", "url": "https://github.com/Saivignesh-1177/control-evidence-engine" },
+    "E-SS": { "label": "grc-ssp-package", "kind": "repo", "url": "https://github.com/Saivignesh-1177/grc-ssp-package" }
   },
   "layers": [
     {
@@ -114,7 +120,8 @@
         { "text": "Automated Azure deployment with PowerShell and JSON templates, cutting manual effort by 30%.", "src": "P23", "tags": ["microsoft", "devsecops"] },
         { "text": "Made the pipeline block on security: Bicep lint with security rules as errors, Checkov, Gitleaks across full history, and traceability tests.", "src": "E-AZ", "tags": ["devsecops", "grc"] },
         { "text": "Built a GitHub Actions auditor with eight rules drawn from real incidents, SARIF output for code scanning, and a CI that audits its own workflows.", "src": "E-GA", "tags": ["devsecops"] },
-        { "text": "Built a model supply-chain scanner that inspects pickle, PyTorch and safetensors files without loading them, sends unknown imports to human review by default, and pins artifacts with a SHA-256 manifest.", "src": "E-MS", "tags": ["devsecops", "cloudsec"] }
+        { "text": "Built a model supply-chain scanner that inspects pickle, PyTorch and safetensors files without loading them, sends unknown imports to human review by default, and pins artifacts with a SHA-256 manifest.", "src": "E-MS", "tags": ["devsecops", "cloudsec"] },
+        { "text": "Built a zero-trust Kubernetes platform on kind with Kyverno admission, cosign-signed images, default-deny NetworkPolicy, least-privilege RBAC and an audit-log detector; of 15 real attacks, 14 were blocked and the one allowed by design was detected.", "src": "E-K8", "tags": ["devsecops", "cloudsec", "iam"] }
       ]
     },
     {
@@ -127,7 +134,8 @@
         { "text": "Designed security for regulated research data, improving secure workload onboarding by 30%.", "src": "P25", "tags": ["cloudsec", "grc"] },
         { "text": "Configured data loss prevention and threat-management policy in the Microsoft Security & Compliance Center.", "src": "P23", "tags": ["microsoft", "cloudsec", "grc"] },
         { "text": "Administered Microsoft 365 — Exchange Online, SharePoint Online, OneDrive, Teams and Defender — improving platform reliability by 20%.", "src": "P23", "tags": ["microsoft"] },
-        { "text": "Ran SCCM and Intune across 500+ devices: deployment, patching, compliance enforcement and device policy.", "src": "P20", "tags": ["microsoft", "cloudsec"] }
+        { "text": "Ran SCCM and Intune across 500+ devices: deployment, patching, compliance enforcement and device policy.", "src": "P20", "tags": ["microsoft", "cloudsec"] },
+        { "text": "Built BULLA, an offline tokenization platform with an AI data firewall: keys open only when 3 of 5 custodians present shares, detokenization is default-deny and signed per request, and every decision is written to a tamper-evident Merkle ledger.", "src": "E-BU", "tags": ["cloudsec", "iam", "grc"] }
       ]
     },
     {
@@ -143,7 +151,9 @@
         { "text": "Hardened cloud infrastructure and responded to security incidents alongside IT security.", "src": "P23", "tags": ["cloudsec", "microsoft"] },
         { "text": "Threat-modelled with STRIDE and ran eight adversary-emulation scenarios; each finding was fixed and re-tested or formally risk-accepted.", "src": "E-AZ", "tags": ["cloudsec", "grc", "iam"] },
         { "text": "Wrote nine ATT&CK-mapped detections as code across Windows, Linux auditd and AWS CloudTrail; CI fails if any rule lacks a true-positive or true-negative fixture.", "src": "E-DE", "tags": ["cloudsec", "devsecops"] },
-        { "text": "Built a dependency-free prompt-injection firewall: text is normalised before nine OWASP-mapped rules, canary tokens catch system-prompt leaks, and CI fails if precision or recall drops below 0.90.", "src": "E-PI", "tags": ["cloudsec", "devsecops"] }
+        { "text": "Built a dependency-free prompt-injection firewall: text is normalised before nine OWASP-mapped rules, canary tokens catch system-prompt leaks, and CI fails if precision or recall drops below 0.90.", "src": "E-PI", "tags": ["cloudsec", "devsecops"] },
+        { "text": "Built a Terraform plan scanner with 13 AWS and Azure misconfiguration rules mapped to CIS, NIST SP 800-53 and ATT&CK; a suppression needs an expiry date and a reason, and findings reach code scanning as SARIF.", "src": "E-IC", "tags": ["devsecops", "cloudsec", "grc"] },
+        { "text": "Built a RAG security lab: 16 attacks across permission bypass, poisoning, data leakage, index tampering and cross-tenant leakage succeed every time against a naive pipeline and never against the hardened one, which still answers all 7 benign questions.", "src": "E-RG", "tags": ["cloudsec", "iam"] }
       ]
     },
     {
@@ -159,7 +169,9 @@
         { "text": "Integrated cloud services across IT, development, research and infrastructure teams, reducing security-review delays by 25%.", "src": "P25", "tags": ["cloudsec", "devsecops"] },
         { "text": "Delivered backup and disaster recovery for Azure resources and SQL databases, holding 99.9% data availability.", "src": "P23", "tags": ["microsoft", "grc"] },
         { "text": "Traced 31 NIST SP 800-53 controls from implementation to test, evidence and threat, with tests that fail the build when a threat loses its control.", "src": "E-AZ", "tags": ["grc", "devsecops"] },
-        { "text": "Built receipts: nine single-file checks for AI-built work, each with a self-test; no result is ever counted as a pass, and one tool proves that each check is able to fail.", "src": "E-RC", "tags": ["grc", "devsecops"] }
+        { "text": "Built receipts: nine single-file checks for AI-built work, each with a self-test; no result is ever counted as a pass, and one tool proves that each check is able to fail.", "src": "E-RC", "tags": ["grc", "devsecops"] },
+        { "text": "Built a control evidence engine that tests Azure, Entra ID and AWS snapshots against 12 NIST SP 800-53 controls and writes evidence with the SHA-256 of every input and a hash-chained run log, plus access reviews, expiring exceptions and drift.", "src": "E-CE", "tags": ["grc", "cloudsec", "iam"] },
+        { "text": "Wrote a System Security Plan for the Azure lab with 41 NIST SP 800-53 control statements traced to code and evidence, OSCAL generated in CI, and a POA&M, risk register, incident response and contingency plans, and a HIPAA crosswalk.", "src": "E-SS", "tags": ["grc", "microsoft"] }
       ]
     }
   ],

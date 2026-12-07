@@ -60,6 +60,8 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ [`gha-workflow-auditor`](https://github.com/Saivignesh-1177/gha-workflow-auditor)
 - Built a model supply-chain scanner that inspects pickle, PyTorch and safetensors files without loading them, sends unknown imports to human review by default, and pins artifacts with a SHA-256 manifest.  
   ↳ [`model-supply-chain-scanner`](https://github.com/Saivignesh-1177/model-supply-chain-scanner)
+- Built a zero-trust Kubernetes platform on kind with Kyverno admission, cosign-signed images, default-deny NetworkPolicy, least-privilege RBAC and an audit-log detector; of 15 real attacks, 14 were blocked and the one allowed by design was detected.  
+  ↳ [`k8s-zero-trust-platform`](https://github.com/Saivignesh-1177/k8s-zero-trust-platform)
 
 </details>
 
@@ -76,6 +78,8 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ *Practice · 2023–25*
 - Ran SCCM and Intune across 500+ devices: deployment, patching, compliance enforcement and device policy.  
   ↳ *Practice · 2020–22*
+- Built BULLA, an offline tokenization platform with an AI data firewall: keys open only when 3 of 5 custodians present shares, detokenization is default-deny and signed per request, and every decision is written to a tamper-evident Merkle ledger.  
+  ↳ [`bulla`](https://github.com/Saivignesh-1177/bulla)
 
 </details>
 
@@ -98,6 +102,10 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ [`detection-engineering-lab`](https://github.com/Saivignesh-1177/detection-engineering-lab)
 - Built a dependency-free prompt-injection firewall: text is normalised before nine OWASP-mapped rules, canary tokens catch system-prompt leaks, and CI fails if precision or recall drops below 0.90.  
   ↳ [`llm-injection-firewall`](https://github.com/Saivignesh-1177/llm-injection-firewall)
+- Built a Terraform plan scanner with 13 AWS and Azure misconfiguration rules mapped to CIS, NIST SP 800-53 and ATT&CK; a suppression needs an expiry date and a reason, and findings reach code scanning as SARIF.  
+  ↳ [`iac-misconfig-scanner`](https://github.com/Saivignesh-1177/iac-misconfig-scanner)
+- Built a RAG security lab: 16 attacks across permission bypass, poisoning, data leakage, index tampering and cross-tenant leakage succeed every time against a naive pipeline and never against the hardened one, which still answers all 7 benign questions.  
+  ↳ [`rag-security-lab`](https://github.com/Saivignesh-1177/rag-security-lab)
 
 </details>
 
@@ -120,6 +128,10 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
 - Built receipts: nine single-file checks for AI-built work, each with a self-test; no result is ever counted as a pass, and one tool proves that each check is able to fail.  
   ↳ [`receipts`](https://github.com/Saivignesh-1177/receipts)
+- Built a control evidence engine that tests Azure, Entra ID and AWS snapshots against 12 NIST SP 800-53 controls and writes evidence with the SHA-256 of every input and a hash-chained run log, plus access reviews, expiring exceptions and drift.  
+  ↳ [`control-evidence-engine`](https://github.com/Saivignesh-1177/control-evidence-engine)
+- Wrote a System Security Plan for the Azure lab with 41 NIST SP 800-53 control statements traced to code and evidence, OSCAL generated in CI, and a POA&M, risk register, incident response and contingency plans, and a HIPAA crosswalk.  
+  ↳ [`grc-ssp-package`](https://github.com/Saivignesh-1177/grc-ssp-package)
 
 </details>
 
@@ -152,6 +164,12 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating micr
 | [`model-supply-chain-scanner`](https://github.com/Saivignesh-1177/model-supply-chain-scanner) | 1 |
 | [`detection-engineering-lab`](https://github.com/Saivignesh-1177/detection-engineering-lab) | 1 |
 | [`gha-workflow-auditor`](https://github.com/Saivignesh-1177/gha-workflow-auditor) | 1 |
+| [`bulla`](https://github.com/Saivignesh-1177/bulla) | 1 |
+| [`k8s-zero-trust-platform`](https://github.com/Saivignesh-1177/k8s-zero-trust-platform) | 1 |
+| [`iac-misconfig-scanner`](https://github.com/Saivignesh-1177/iac-misconfig-scanner) | 1 |
+| [`rag-security-lab`](https://github.com/Saivignesh-1177/rag-security-lab) | 1 |
+| [`control-evidence-engine`](https://github.com/Saivignesh-1177/control-evidence-engine) | 1 |
+| [`grc-ssp-package`](https://github.com/Saivignesh-1177/grc-ssp-package) | 1 |
 
 **Open items** — stated plainly.
 
