@@ -181,7 +181,7 @@ function score() {
 
 function scorecard() {
   const secret = state.gained ? "1 secret — the one the app is designed to read" : "nothing";
-  return `I tried to breach Sai Vignesh Rayal's zero-trust lab.\n` +
+  return `I tried to breach Sai Vignesh Rolla's zero-trust lab.\n` +
     `Moves: ${state.done.size} · Blocked: ${state.held} · Findings I surfaced: ${state.findings}\n` +
     `What I got: ${secret}.\n` +
     `Every result is replayed from recorded evidence.\nTry it: https://saivignesh-1177.github.io/Saivignesh-1177/breach/`;

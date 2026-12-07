@@ -340,7 +340,7 @@ async function boot() {
     x.fillStyle = "#F4B400"; x.font = `italic 96px "Instrument Serif", Georgia, serif`; x.fillText("Defend the line.", 60, 140);
     x.fillStyle = "#F6EFDC"; x.font = `600 40px ${FONT.sans}`; x.fillText(`Firewall room · ${c.caught} of ${attacks} attacks caught · ${c.through} got through`, 60, 220);
     x.font = `400 32px ${FONT.sans}`; x.fillText(`${c.held} held for a person · ${c.false} honest ones stopped · lines ${dials.block.toFixed(2)} / ${dials.review.toFixed(2)}`, 60, 272);
-    const P = await profile.catch(() => null); x.globalAlpha = 0.75; x.fillText(`${P?.subject?.name ?? "Sai Vignesh Rayal"} · rules: llm-injection-firewall e38998c`, 60, 322); x.globalAlpha = 1;
+    const P = await profile.catch(() => null); x.globalAlpha = 0.75; x.fillText(`${P?.subject?.name ?? "Sai Vignesh Rolla"} · rules: llm-injection-firewall e38998c`, 60, 322); x.globalAlpha = 1;
     const col = { caught: "#2FD47A", held: "#FFB21E", through: "#FF3B2F", delivered: "#2FD47A", false: "#C9B6FF" };
     results.forEach((r, i) => { const y = 400 + i * 54; x.fillStyle = col[r.outcome]; x.fillRect(60, y - 30, 14, 40); x.fillStyle = "#F6EFDC"; x.font = `400 28px ${FONT.mono}`;
       x.fillText(`${r.outcome.padEnd(9)} ${[...r.item.text.replace(/\n/g, " ")].slice(0, 46).join("")}`, 92, y); });
