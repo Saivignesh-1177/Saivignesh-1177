@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
 <title>The Boundary — Field notes on cloud security · Sai Vignesh Rolla</title>
 <meta name="description" content="Field notes on cloud security, identity and evidence: how a zero-trust Azure lab leaves nothing to steal, and how a cyber range is sealed before anything runs in it.">
 <link rel="canonical" href="https://saivignesh-1177.github.io/Saivignesh-1177/journal/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="../assets/fonts/source-serif-4-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../journal.css">
 </head>
 <body>
@@ -44,9 +45,9 @@
       <svg viewBox="0 0 960 520" role="img" aria-labelledby="f1t">
         <title id="f1t">Architecture of the zero-trust lab: secretless delivery, a workload identity scoped to one secret, a default-deny vault, and audit logging.</title>
         <defs>
-          <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#8E2A24" stroke-width="1"/></pattern>
-          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1B1815"/></marker>
-          <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8E2A24"/></marker>
+          <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#FF8A3D" stroke-width="1"/></pattern>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3DDC97"/></marker>
+          <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF8A3D"/></marker>
         </defs>
         <!-- delivery -->
         <text x="30" y="24" class="d-mr">DELIVERY · NO STORED SECRET</text>
@@ -73,7 +74,7 @@
 
         <!-- vault -->
         <rect x="500" y="170" width="300" height="190" class="d-box"/>
-        <path d="M500 170V360" stroke="#1B1815" stroke-width="5"/>
+        <path d="M500 170V360" stroke="#3DDC97" stroke-width="5"/>
         <text x="518" y="200" class="d-h">Key Vault</text>
         <text x="518" y="220" class="d-m">firewall default-deny · RBAC model</text>
         <text x="518" y="236" class="d-m">purge protection · no trusted bypass</text>
@@ -81,9 +82,9 @@
         <text x="530" y="278" class="d-t">app-db-password</text>
         <text x="770" y="278" text-anchor="end" class="d-m">read · 200</text>
         <rect x="518" y="302" width="264" height="38" class="d-hatch"/>
-        <rect x="524" y="308" width="140" height="26" fill="#F1EBDD"/>
+        <rect x="524" y="308" width="140" height="26" fill="#0A0F1A"/>
         <text x="530" y="326" class="d-t">decoy secret</text>
-        <rect x="712" y="308" width="64" height="26" fill="#F1EBDD"/>
+        <rect x="712" y="308" width="64" height="26" fill="#0A0F1A"/>
         <text x="770" y="326" text-anchor="end" class="d-mr">403</text>
         <path d="M352 270H496" class="d-line" marker-end="url(#arr)"/>
         <text x="372" y="262" class="d-m">short-lived token</text>
@@ -185,11 +186,11 @@
       <svg viewBox="0 0 960 470" role="img" aria-labelledby="f3t">
         <title id="f3t">The sealed AWS range: four subnets inside a VPC, with no internet gateway, NAT gateway or public IP, and flow logs to encrypted storage.</title>
         <defs>
-          <pattern id="hatch2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#8E2A24" stroke-width="1"/></pattern>
-          <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1B1815"/></marker>
+          <pattern id="hatch2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#FF8A3D" stroke-width="1"/></pattern>
+          <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3DDC97"/></marker>
         </defs>
         <rect x="30" y="40" width="690" height="400" class="d-box"/>
-        <rect x="30" y="40" width="690" height="400" fill="none" stroke="#1B1815" stroke-width="4" stroke-dasharray="1 0"/>
+        <rect x="30" y="40" width="690" height="400" fill="none" stroke="#3DDC97" stroke-width="4" stroke-dasharray="1 0"/>
         <text x="48" y="70" class="d-h">VPC · 10.66.0.0/16</text>
         <text x="702" y="70" text-anchor="end" class="d-mr">SEALED</text>
 
@@ -212,7 +213,7 @@
         <text x="78" y="364" class="d-m">no 0.0.0.0/0 in any rule</text>
 
         <rect x="390" y="270" width="300" height="140" class="d-hatch"/>
-        <rect x="402" y="282" width="230" height="98" fill="#F1EBDD"/>
+        <rect x="402" y="282" width="230" height="98" fill="#0A0F1A"/>
         <text x="408" y="302" class="d-h">Quarantine</text>
         <text x="408" y="324" class="d-m">10.66.48.0/20</text>
         <text x="408" y="346" class="d-mr">talks to sensor only</text>
@@ -255,7 +256,7 @@
     <figure>
       <svg viewBox="0 0 420 120" role="img" aria-labelledby="f4t">
         <title id="f4t">The evidence chain: control, test, evidence, hash.</title>
-        <defs><marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1B1815"/></marker></defs>
+        <defs><marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3DDC97"/></marker></defs>
         <rect x="4" y="34" width="84" height="48" class="d-box"/><text x="46" y="63" text-anchor="middle" class="d-t">Control</text>
         <rect x="114" y="34" width="84" height="48" class="d-box"/><text x="156" y="63" text-anchor="middle" class="d-t">Test</text>
         <rect x="224" y="34" width="84" height="48" class="d-box"/><text x="266" y="63" text-anchor="middle" class="d-t">Evidence</text>
@@ -272,8 +273,8 @@
 </section>
 
 <footer class="colophon">
-  <span>The Boundary is set in Instrument Serif, Source Serif 4 and IBM Plex Mono, self-hosted under the SIL Open Font License. Drawings are hand-built SVG.</span>
-  <span><a href="../">Portfolio</a> · <a href="https://github.com/Saivignesh-1177">GitHub</a> · <a href="mailto:rollasaivigneshrayal@gmail.com">rollasaivigneshrayal@gmail.com</a></span>
+  <span>The Boundary is set in Inter Tight, IBM Plex Sans and IBM Plex Mono, self-hosted under the SIL Open Font License. Drawings are hand-built SVG.</span>
+  <span><a href="../">Portfolio</a> · <a href="https://github.com/Saivignesh-1177">GitHub</a> · <a href="https://www.linkedin.com/in/saivignesh-cloudsecurity">LinkedIn</a></span>
 </footer>
 
 </div>

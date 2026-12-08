@@ -1,13 +1,12 @@
-@font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-400-normal.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2"); font-style: italic; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("assets/fonts/inter-tight-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/ibm-plex-sans-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/ibm-plex-mono-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/ibm-plex-mono-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 
 :root {
-  --ink: #121110; --ink-2: #1A1816; --rule: rgba(233, 225, 211, .12);
-  --paper: #E9E1D3; --muted: #9A9286; --deny: #D64A40; --brass: #C4A56E; --ok: #8FB08A;
-  --serif: "Instrument Serif", Georgia, serif; --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", Consolas, monospace;
+  --ink: #05070c; --ink-2: #0a0f1a; --rule: #1b2436;
+  --paper: #e9eef4; --muted: #8d99ab; --deny: #ff8a3d; --brass: #3ddc97; --ok: #3ddc97;
+  --serif: "Inter Tight", "Arial Narrow", system-ui, sans-serif; --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", Consolas, monospace;
   --gutter: clamp(1.1rem, 4vw, 4rem);
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -24,10 +23,10 @@ main { padding: 0 var(--gutter); max-width: 92rem; margin: 0 auto; }
 
 .intro { padding: clamp(2rem, 7vw, 5rem) 0 2rem; }
 .k { font: 500 .72rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--deny); margin: 0 0 1rem; }
-h1 { font: 400 clamp(3.4rem, 10vw, 8rem)/.9 var(--serif); letter-spacing: -.02em; margin: 0; }
-.lede { max-width: 60ch; font-size: clamp(1.05rem, 1.5vw, 1.2rem); margin: 1.5rem 0 2rem; color: #D8D0C1; }
+h1 { font: 700 clamp(3.2rem, 8vw, 6.8rem)/.92 var(--serif); letter-spacing: -.045em; margin: 0; }
+.lede { max-width: 60ch; font-size: clamp(1.05rem, 1.5vw, 1.2rem); margin: 1.5rem 0 2rem; color: #c9d2de; }
 .score { list-style: none; margin: 0; padding: 1.1rem 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 12rem)); gap: 1.25rem; border-top: 1px solid var(--rule); font: 400 .74rem/1.4 var(--mono); color: var(--muted); }
-.score span { display: block; font: 400 2.6rem/1 var(--serif); color: var(--paper); margin-bottom: .3rem; }
+.score span { display: block; font: 650 2.6rem/1 var(--serif); letter-spacing: -.04em; color: var(--paper); margin-bottom: .3rem; }
 
 .board { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; margin-top: 1.5rem; }
 .console { display: grid; gap: 1.25rem; }
@@ -43,13 +42,13 @@ h1 { font: 400 clamp(3.4rem, 10vw, 8rem)/.9 var(--serif); letter-spacing: -.02em
 .move.v-held::before { content: "✕"; color: var(--deny); }
 .move.v-finding::before { content: "!"; color: var(--brass); }
 .move.v-design::before, .move.v-nothing::before { content: "✓"; color: var(--ok); }
-.unlock { margin-top: 1rem; width: 100%; padding: .8rem; background: var(--deny); border: 0; color: #fff; font: 500 .78rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
-.unlock:hover { background: #B83A31; }
+.unlock { margin-top: 1rem; width: 100%; padding: .8rem; background: var(--deny); border: 0; color: #140800; font: 500 .78rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.unlock:hover { background: #e0742c; }
 
-.outcome { position: sticky; top: 1rem; min-height: 26rem; border: 1px solid var(--rule); background: #0D0C0B; padding: clamp(1.1rem, 2.5vw, 1.8rem); }
-.o-k { font: 400 clamp(1.5rem, 2.6vw, 2.1rem)/1.15 var(--serif); margin: 0 0 1rem; }
-.o-why { color: #D8D0C1; max-width: 58ch; margin: 0; }
-.term { margin: 0 0 1.25rem; padding: 1rem 1.1rem; background: #080707; border: 1px solid var(--rule); font: 400 .8rem/1.75 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: #CFC7B8; min-height: 7rem; }
+.outcome { position: sticky; top: 1rem; min-height: 26rem; border: 1px solid var(--rule); background: #070a12; padding: clamp(1.1rem, 2.5vw, 1.8rem); }
+.o-k { font: 650 clamp(1.5rem, 2.6vw, 2.1rem)/1.15 var(--serif); letter-spacing: -.03em; margin: 0 0 1rem; }
+.o-why { color: #c9d2de; max-width: 58ch; margin: 0; }
+.term { margin: 0 0 1.25rem; padding: 1rem 1.1rem; background: #03050a; border: 1px solid var(--rule); font: 400 .8rem/1.75 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: #b8c3d1; min-height: 7rem; }
 .term .cmd { color: var(--paper); }
 .term .deny { color: var(--deny); }
 .term .find { color: var(--brass); }
@@ -60,7 +59,7 @@ h1 { font: 400 clamp(3.4rem, 10vw, 8rem)/.9 var(--serif); letter-spacing: -.02em
 .v-head { font: 500 .74rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; margin: 0 0 .6rem; color: var(--deny); }
 .v-finding .v-head { color: var(--brass); }
 .v-design .v-head, .v-nothing .v-head { color: var(--ok); }
-.v-why { margin: 0 0 1rem; font: italic 400 1.25rem/1.4 var(--serif); color: var(--paper); }
+.v-why { margin: 0 0 1rem; font: 500 1.2rem/1.45 var(--serif); color: var(--paper); }
 .verdict dl { margin: 0; display: grid; gap: .5rem; }
 .verdict dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; font-size: .9rem; }
 .verdict dt { font: 500 .68rem/1.9 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }

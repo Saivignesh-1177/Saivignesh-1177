@@ -1,0 +1,15 @@
+@font-face { font-family: "Inter Tight"; src: url("../../assets/fonts/inter-tight-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Plex Sans"; src: url("../../assets/fonts/ibm-plex-sans-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plex Mono"; src: url("../../assets/fonts/ibm-plex-mono-500-normal.woff2") format("woff2"); }
+html, body { margin: 0; background: #05070c; color: #e9eef4; }
+.box { position: absolute; }
+.box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sq .box { inset: 0; }
+.card { width: 1200px; height: 630px; position: relative; overflow: hidden; }
+.card .box { width: 700px; height: 700px; right: -120px; top: -35px; }
+.card .txt { position: absolute; left: 72px; top: 0; bottom: 0; width: 620px; display: flex; flex-direction: column; justify-content: center; }
+.k { font: 500 17px/1 "Plex Mono", monospace; letter-spacing: .2em; text-transform: uppercase; color: #ff8a3d; margin: 0; }
+h1 { font: 700 92px/.9 "Inter Tight", sans-serif; letter-spacing: -.045em; margin: 26px 0 18px; }
+.r { font: 500 32px/1.2 "Inter Tight", sans-serif; color: #3ddc97; margin: 0; }
+.l { font: 400 23px/1.45 "Plex Sans", sans-serif; color: #c4cdd9; margin: 26px 0 0; max-width: 540px; }
+.u { font: 500 16px/1 "Plex Mono", monospace; color: #7b889b; margin: 40px 0 0; letter-spacing: .02em; }

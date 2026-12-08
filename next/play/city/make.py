@@ -174,7 +174,7 @@ def document(d, P, S, key, B, Rd=None):
     ed, c = sub["education"], sub["contact"]
     out.append(f'<section id="d-school" aria-labelledby="h-school"><h2 id="h-school">Education <small>· The school</small></h2><p>{e(ed["name"])}<br>{e(ed["detail"])}</p></section>')
     out.append(f'<section id="d-post" aria-labelledby="h-post"><h2 id="h-post">Contact <small>· Post office</small></h2><p>{e(sub["location"])}<br>'
-               f'<a href="mailto:{e(c["email"])}">{e(c["email"])}</a><br><a href="{e(c["github"])}">{e(c["github"])}</a></p></section>')
+               f'<a href="{e(c["linkedin"])}">{e(c["linkedin"])}</a><br><a href="{e(c["github"])}">{e(c["github"])}</a></p></section>')
     out.append(f'<section id="d-news" aria-labelledby="h-news"><h2 id="h-news">Field notes <small>· News stand</small></h2><p><a href="{B}journal/">Read the field notes</a></p>'
                f'<p><a href="{B}breach/">Try to breach the lab: play the attacker against recorded evidence</a></p>'
                f'<p><a href="{B}play/hall/">The factory hall: defend the line</a> · <a href="{B}play/">Try to beat my machines</a></p></section>')

@@ -1,0 +1,449 @@
+{
+  "_note": "Content of the home page. Facts only: job wording from the LinkedIn profile draft, lab numbers from each repository's README Results section (dates as stated there). build.py renders index.html from this file and profile.json, and --check fails on banned words, em dashes, or a stale page.",
+  "eyebrow": "Cloud security · AI security · GRC",
+  "role": "Cloud Security Engineer",
+  "lede": "I build cloud infrastructure, automate it, and secure it, and I can prove it's secure when the auditor asks.",
+  "linkedin": "https://www.linkedin.com/in/saivignesh-cloudsecurity",
+  "linkedin_label": "linkedin.com/in/saivignesh-cloudsecurity",
+  "certification": "Microsoft Certified: Cloud and AI Security Engineer Associate",
+  "education": {
+    "degree": "Master of Artificial Intelligence",
+    "school": "University of North Texas",
+    "detail": "Cloud Computing · Networking · Computer Algorithms · Software Development with AI"
+  },
+  "proof": [
+    {
+      "figure": "25%",
+      "label": "less high-risk misconfiguration exposure",
+      "where": "UW–Madison"
+    },
+    {
+      "figure": "35%",
+      "label": "more documented control coverage",
+      "where": "UW–Madison"
+    },
+    {
+      "figure": "14 / 15",
+      "label": "Kubernetes attacks blocked; the 15th detected",
+      "where": "k8s-zero-trust-platform"
+    },
+    {
+      "figure": "0 / 10k",
+      "label": "unauthorized allows across 10,000 random policy-gate requests",
+      "where": "BULLA"
+    }
+  ],
+  "cases": [
+    {
+      "id": "bulla",
+      "name": "BULLA",
+      "area": "AI data security",
+      "line": "An offline tokenization vault that seals each sensitive value under its own key, logs every access in a signed ledger, and keeps raw values away from LLMs, RAG indexes and agent tools.",
+      "problem": "Large tokenization losses rarely come from someone breaking AES. They come from a valid identity calling detokenize when it should not, or from someone with database access editing a record or a log. LLM pipelines are now where values leak most casually.",
+      "built": "Each value is sealed under its own AES-256-GCM data key, bound to token, tenant and key version. Every tokenize, detokenize and policy decision, failures included, lands in an Ed25519-signed Merkle ledger an auditor can verify with a public key. The root key is split 3-of-5 across custodians. A default-deny policy gate decides every detokenize before anything is decrypted, and the same gate sits in front of prompts, RAG indexes and tool calls.",
+      "figure": "0 / 10,000",
+      "figure_label": "unauthorized allows when 10,000 random detokenize requests were checked against an independent oracle",
+      "more": [
+        "100/100 single-bit flips in sealed records detected",
+        "100/100 random ledger mutations detected, including forged entries",
+        "166 tests; attack demo: every attack in four parts stopped or detected"
+      ],
+      "caveat": "I wrote the AI-firewall generator and detector, so its 0 leaks on standard forms is a regression gate. The README also lists what still gets through: 52 of 156 obfuscated values.",
+      "stack": [
+        "Python",
+        "AES-256-GCM",
+        "Ed25519",
+        "RFC 6962 Merkle",
+        "Shamir 3-of-5",
+        "NIST SP 800-38G FF1",
+        "Prometheus",
+        "Kubernetes"
+      ],
+      "links": [
+        [
+          "Code on GitHub",
+          "https://github.com/Saivignesh-1177/bulla"
+        ]
+      ]
+    },
+    {
+      "id": "suture",
+      "name": "SUTURE",
+      "area": "Vulnerability remediation",
+      "line": "Upgrades vulnerable dependencies with the smallest change that clears the advisories, runs your tests, and rolls the change back on its own when it breaks something.",
+      "problem": "Finding vulnerable dependencies is solved. What eats the time is what comes after: is this upgrade safe, does anything import the package, which of forty alerts goes first, and what happens when the fix breaks the build. The bots open a pull request and let CI fail it.",
+      "built": "A scanner over manifests and container base images matched against OSV, a 0 to 100 score built from CVSS, CISA KEV or EPSS, import reachability and exposure, with a sentence per component. It plans the lowest safe version per package, then applies upgrades group by group in a git worktree: install, test, smoke test the container, roll back and try the same-major fallback on failure. Output: report, OpenVEX and a CycloneDX SBOM.",
+      "figure": "26 / 26",
+      "figure_label": "base-image findings fixed and confirmed by rescan in the docker-base demo, 31 seconds wall time",
+      "more": [
+        "express-app: 21 of 23 findings fixed, no rollbacks",
+        "flask-app: the Flask 3 major upgrade failed its tests (ImportError), was rolled back automatically, and the same-major fallback was kept",
+        "Stdlib only, no API keys; scan and plan replay offline from a fresh clone"
+      ],
+      "caveat": "Defensive only. \"Reachable\" means a static import path exists, not proven exploitation.",
+      "stack": [
+        "Python",
+        "OSV",
+        "CISA KEV",
+        "FIRST EPSS",
+        "OpenVEX",
+        "CycloneDX",
+        "Docker",
+        "git worktree"
+      ],
+      "links": [
+        [
+          "Code on GitHub",
+          "https://github.com/Saivignesh-1177/suture"
+        ]
+      ]
+    },
+    {
+      "id": "k8s",
+      "name": "k8s-zero-trust-platform",
+      "area": "Platform security",
+      "line": "A Kubernetes cluster where pods get no trust by default, plus a script that runs 15 real attacks against it and records which control stopped each one.",
+      "problem": "A default cluster admits privileged pods, lets any pod reach any other pod and the internet, mounts an API token into every pod, runs whatever image tag it is given, and keeps no record of who exec'd into what. One compromised container is a short walk from the cluster admin role.",
+      "built": "Pod Security (restricted) and Kyverno CEL policies at admission, cosign-signed images pinned by digest, default-deny NetworkPolicy generated for every new namespace, least-privilege RBAC, and an audit-log detector for the one path left open on purpose: an operator running kubectl exec. Each attack is mapped to MITRE ATT&CK for Containers.",
+      "figure": "14 / 15",
+      "figure_label": "attacks blocked; the 15th, an operator running kubectl exec, is allowed by design and was detected",
+      "more": [
+        "7 of 7 pod attacks still blocked by Kyverno alone with Pod Security turned off",
+        "42 Kyverno policy tests and 32 detector tests passing",
+        "Full lab from nothing in about 5 minutes"
+      ],
+      "caveat": "",
+      "stack": [
+        "Kubernetes",
+        "kind",
+        "Kyverno",
+        "Pod Security Admission",
+        "cosign",
+        "syft",
+        "NetworkPolicy",
+        "Python"
+      ],
+      "links": [
+        [
+          "Code on GitHub",
+          "https://github.com/Saivignesh-1177/k8s-zero-trust-platform"
+        ]
+      ]
+    },
+    {
+      "id": "landing-zone",
+      "name": "aws-secure-landing-zone",
+      "area": "Cloud security architecture",
+      "line": "Guardrails for a multi-account AWS organization, decided once at the organization level before the accounts exist, as reviewable Terraform.",
+      "problem": "AWS estates grow from one account to five to thirty, each with its own CloudTrail settings and its own idea of who is admin. By the time security signs off, the question is which of the thirty accounts has the trail turned off.",
+      "built": "OU structure and account vending, service control policies that hold no matter who is admin inside an account, an immutable encrypted log archive fed by an organization-wide CloudTrail, GuardDuty, Security Hub, Config and Access Analyzer from a delegated Security account, Identity Center permission sets with session limits and a permission boundary, and hub-and-spoke networking where all egress crosses AWS Network Firewall.",
+      "figure": "39 / 39",
+      "figure_label": "SCP evaluator cases pass: 23 calls denied, each by the expected statement, and 16 allowed",
+      "more": [
+        "60 of 60 terraform test runs pass across 17 suites",
+        "checkov: 317 passed, 0 failed",
+        "Scanner sanity check: flipping one trail to single-region produces exactly 1 HIGH finding"
+      ],
+      "caveat": "Never applied to a live organization. Tests run on mocked providers, and the README lists what that does not prove.",
+      "stack": [
+        "Terraform",
+        "AWS Organizations",
+        "SCPs",
+        "CloudTrail",
+        "GuardDuty",
+        "Security Hub",
+        "IAM Identity Center",
+        "Network Firewall"
+      ],
+      "links": [
+        [
+          "Code on GitHub",
+          "https://github.com/Saivignesh-1177/aws-secure-landing-zone"
+        ]
+      ]
+    },
+    {
+      "id": "rag",
+      "name": "rag-security-lab",
+      "area": "AI security",
+      "line": "An offline lab that runs 16 retrieval-layer attacks against a naive and a hardened RAG pipeline and measures which controls stop them.",
+      "problem": "The common mistake: the pipeline checks permissions on the citations after the answer is written. The source list comes back empty, so the interface looks safe, and the salary bands are in the answer anyway.",
+      "built": "A naive and a hardened pipeline over the same corpus. The hardened one filters by ACL and tenant before ranking, checks provenance and index integrity, and redacts sensitive values. Every control can be switched off and measured on its own. Scenarios map to the OWASP Top 10 for LLM Applications (2025), and CI fails if a hardened case leaks or a benign question breaks.",
+      "figure": "16 → 0",
+      "figure_label": "attacks that succeed: 16 of 16 on the naive pipeline, 0 of 16 on the hardened one, with 7 of 7 benign questions still answered",
+      "more": [
+        "Five scenarios: permission bypass, corpus poisoning, data leakage, index tampering, cross-tenant leakage",
+        "31 tests; no model API, no network, nothing to install"
+      ],
+      "caveat": "I wrote these attacks and these controls together, so the 0% is a regression gate, not evidence that the hardened pipeline is secure.",
+      "stack": [
+        "Python",
+        "OWASP LLM Top 10 (2025)",
+        "ACL filtering",
+        "Provenance",
+        "CI gate"
+      ],
+      "links": [
+        [
+          "Code on GitHub",
+          "https://github.com/Saivignesh-1177/rag-security-lab"
+        ]
+      ]
+    },
+    {
+      "id": "cee",
+      "name": "control-evidence-engine",
+      "area": "GRC engineering",
+      "line": "Turns offline Azure, Entra ID and AWS configuration snapshots into a tamper-evident audit evidence pack for 12 NIST SP 800-53 controls.",
+      "problem": "At audit time most teams hand over a folder of screenshots. A screenshot shows one screen at one moment, says nothing about scope, cannot be re-checked, and nobody can tell whether it was edited.",
+      "built": "28 automated and manual tests mapped to 12 NIST SP 800-53 Rev 5 controls. Each run writes an evidence pack: the result per control, every record behind it, the SHA-256 of every input file and a hash-chained run log. It also produces an access review worksheet, applies an exceptions register with expiry dates, and diffs two runs to show drift.",
+      "figure": "8",
+      "figure_label": "controls flagged as regressed between a baseline and a run 29 days later; the one that was fixed (CM-6) is shown too",
+      "more": [
+        "One \"fail\" edited to \"pass\" in evidence.json: verify reports tampering and exits 1",
+        "An expired exception and one with no approver are both caught",
+        "38 unit tests; a full run takes under 2 seconds"
+      ],
+      "caveat": "Results are on synthetic data I built. They show the engine behaves as designed, not a measurement of a real environment.",
+      "stack": [
+        "Python",
+        "NIST SP 800-53 Rev 5",
+        "Azure",
+        "Entra ID",
+        "AWS",
+        "SHA-256 hash chain"
+      ],
+      "links": [
+        [
+          "Code on GitHub",
+          "https://github.com/Saivignesh-1177/control-evidence-engine"
+        ]
+      ]
+    },
+    {
+      "id": "field-manual",
+      "name": "Security Field Manual",
+      "area": "Operations writing",
+      "line": "Handbooks, cheat sheets, templates and runbooks for 14 cloud and security roles, all mapped to the same 8 security zones.",
+      "problem": "Most runbooks are written for an audit, not for the engineer reading them at 2 a.m. during an incident, and handoffs fall between teams because nobody wrote down who owns which zone.",
+      "built": "A searchable site that works offline: per-role handbooks with 30/60/90 plans and metrics with formulas, runbooks with trigger, exact commands, verification, rollback and evidence to keep, templates with worked examples, and spreadsheets with live formulas for the risk register, POA&M, access review and ATT&CK coverage. Every command, query and control ID a writer was unsure of was checked against official documentation.",
+      "figure": "59",
+      "figure_label": "runbooks, each with trigger, commands, verification, rollback and the evidence to keep",
+      "more": [
+        "84 templates, each with a worked example and a \"done when\" checklist",
+        "7 spreadsheets, 27 Word templates, PDF cheat sheets for 14 roles",
+        "111 problems fixed in review beyond the original queue"
+      ],
+      "caveat": "",
+      "stack": [
+        "Identity",
+        "Network",
+        "Data",
+        "Workload",
+        "Detection & Response",
+        "Governance",
+        "Delivery",
+        "AI Systems"
+      ],
+      "links": [
+        [
+          "Open the manual",
+          "https://saivignesh-1177.github.io/field-manual/"
+        ],
+        [
+          "Source",
+          "https://github.com/Saivignesh-1177/field-manual"
+        ]
+      ]
+    }
+  ],
+  "index": [
+    {
+      "name": "llm-injection-firewall",
+      "area": "AI security",
+      "what": "Scans prompts and retrieved documents for injection before they reach the model; canary tokens catch system-prompt leaks.",
+      "result": "20 of 20 attacks caught, 0 of 20 benign near-misses flagged (hand-written set)"
+    },
+    {
+      "name": "agent-guardrails",
+      "area": "AI security",
+      "what": "Authorization for LLM agent tool calls: allow, hold for a human, or deny, with a tamper-evident log.",
+      "result": "7 of 7 hijacked calls stopped; 21 µs per decision"
+    },
+    {
+      "name": "model-supply-chain-scanner",
+      "area": "AI supply chain",
+      "what": "Tells you what a pickle, PyTorch or safetensors file would import and run, without loading it.",
+      "result": "Both samples with a planted import flagged malicious; the unknown import sent to review"
+    },
+    {
+      "name": "iac-misconfig-scanner",
+      "area": "Cloud security",
+      "what": "Catches public buckets, open SSH and RDP, admin IAM and weakened audit logs in a Terraform plan before apply.",
+      "result": "9 findings on a real terraform plan, 0 on its hardened version; 58 tests"
+    },
+    {
+      "name": "gha-workflow-auditor",
+      "area": "Supply chain",
+      "what": "Eight rules for the GitHub Actions mistakes behind real supply-chain incidents, with SARIF output.",
+      "result": "388 workflow files from 7 large open-source projects, 0 parse errors"
+    },
+    {
+      "name": "detection-engineering-lab",
+      "area": "Detection",
+      "what": "Nine ATT&CK-mapped rules for Windows, Linux and CloudTrail, tested like software in CI.",
+      "result": "58 of 58 cases as expected, recorded evasions included"
+    },
+    {
+      "name": "azure-iam-zero-trust-lab",
+      "area": "Identity",
+      "what": "A workload with no credential to steal that can read exactly one Key Vault secret, attacked for real.",
+      "result": "19 of 19 control-plane checks pass; 0 client secrets in the OIDC deploy"
+    },
+    {
+      "name": "grc-ssp-package",
+      "area": "GRC",
+      "what": "A System Security Plan where every control links to code and evidence, with OSCAL generated from the same data.",
+      "result": "41 controls, 255 OSCAL UUIDs, every reference resolves"
+    }
+  ],
+  "capabilities": {
+    "columns": [
+      "In production work",
+      "Built and measured",
+      "Tools and frameworks"
+    ],
+    "rows": [
+      {
+        "role": "Cloud security",
+        "practice": "Configuration reviews against security baselines; least-privilege access reviews for cloud identities; security for research data under HIPAA-aligned, NIST-based controls.",
+        "built": [
+          "aws-secure-landing-zone",
+          "azure-iam-zero-trust-lab",
+          "iac-misconfig-scanner"
+        ],
+        "tools": "AWS · Azure · GCP · Entra ID · Microsoft Defender · Terraform · checkov"
+      },
+      {
+        "role": "AI security",
+        "practice": "Master of Artificial Intelligence, University of North Texas. Microsoft Certified: Cloud and AI Security Engineer Associate.",
+        "built": [
+          "BULLA",
+          "rag-security-lab",
+          "llm-injection-firewall",
+          "agent-guardrails",
+          "model-supply-chain-scanner"
+        ],
+        "tools": "OWASP LLM Top 10 · RAG access control · prompt-injection defence · model supply chain"
+      },
+      {
+        "role": "GRC",
+        "practice": "Map controls to policy; maintain risk records and organize audit evidence. Control mappings that raised documented control coverage by 35%.",
+        "built": [
+          "control-evidence-engine",
+          "grc-ssp-package",
+          "Security Field Manual"
+        ],
+        "tools": "NIST SP 800-53 · HIPAA · OSCAL · POA&M · OneTrust"
+      },
+      {
+        "role": "Detection and response",
+        "practice": "Supported incident response; wrote business-continuity and disaster-recovery runbooks. Vulnerability testing and risk analysis that cut high-risk misconfiguration exposure by 25%.",
+        "built": [
+          "detection-engineering-lab",
+          "k8s-zero-trust-platform"
+        ],
+        "tools": "Microsoft Sentinel (KQL) · Splunk · MITRE ATT&CK · Sigma-style rules"
+      },
+      {
+        "role": "Platform and DevOps",
+        "practice": "Led a six-person team operating 30+ microservices; migrated them from Linux to OpenShift and then to AWS. Terraform and PowerShell automation that cut manual effort by 40%.",
+        "built": [
+          "k8s-zero-trust-platform",
+          "SUTURE",
+          "gha-workflow-auditor"
+        ],
+        "tools": "Kubernetes · OpenShift · Docker · Helm · GitHub Actions · Jenkins · Ansible · Python · Bash"
+      }
+    ]
+  },
+  "experience": [
+    {
+      "from": "Jun 2026",
+      "to": "Present",
+      "title": "Cloud Security & GRC Analyst",
+      "org": "OP Scales Technologies",
+      "points": [
+        "Review cloud compute, network and storage configurations against security baselines.",
+        "Run least-privilege access reviews for cloud identities and roles.",
+        "Map controls to policy; maintain risk records and organize audit evidence."
+      ]
+    },
+    {
+      "from": "Apr 2025",
+      "to": "Apr 2026",
+      "title": "Cloud Security Engineer",
+      "org": "University of Wisconsin–Madison, School of Medicine and Public Health",
+      "points": [
+        "Built cloud-security solutions for research data under HIPAA-aligned, NIST-based controls; secure workload onboarding 30% faster.",
+        "Vulnerability testing and risk analysis that cut high-risk misconfiguration exposure by 25%.",
+        "Control mappings that raised documented control coverage by 35%.",
+        "Supported incident response; wrote business-continuity and disaster-recovery runbooks."
+      ]
+    },
+    {
+      "from": "",
+      "to": "",
+      "title": "Research Assistant",
+      "org": "University of North Texas",
+      "points": []
+    },
+    {
+      "from": "Feb 2020",
+      "to": "Jun 2022",
+      "title": "Microsoft Cloud Solution Engineer",
+      "org": "Tata Consultancy Services",
+      "points": [
+        "Led a six-person team operating 30+ microservices; migrated them from Linux to OpenShift and then to AWS (EC2, EKS, VPC, S3, RDS).",
+        "Automated infrastructure with Terraform and PowerShell, cutting manual effort by 40%.",
+        "Managed 500+ devices with SCCM and Intune; supported security audits."
+      ]
+    }
+  ],
+  "writing": [
+    {
+      "kind": "Field note",
+      "title": "Nothing to Steal",
+      "deck": "An attacker has the code, the configuration and a shell on the server. A zero-trust Azure lab built to answer one question: what can they take?",
+      "href": "journal/#nothing-to-steal"
+    },
+    {
+      "kind": "Field note",
+      "title": "A Range With No Way Out",
+      "deck": "Before a single vulnerable machine exists, a cyber range on AWS has to prove it cannot reach the internet. So the tests come first.",
+      "href": "journal/#no-way-out"
+    },
+    {
+      "kind": "Field note",
+      "title": "Evidence Is the Product",
+      "deck": "A control, the test that exercises it, the evidence the test produces, and a hash showing the evidence has not changed. When a link is missing, the claim is a hope.",
+      "href": "journal/#evidence"
+    },
+    {
+      "kind": "Handbook",
+      "title": "Security Field Manual",
+      "deck": "Runbooks, templates and cheat sheets for 14 cloud and security roles.",
+      "href": "https://saivignesh-1177.github.io/field-manual/"
+    },
+    {
+      "kind": "Interactive",
+      "title": "Play the attacker",
+      "deck": "Run the recorded attacks against the zero-trust lab and see which control held, replayed from real evidence.",
+      "href": "breach/"
+    }
+  ],
+  "lab_link": {
+    "label": "Interactive lab: try to breach it",
+    "href": "city/"
+  }
+}

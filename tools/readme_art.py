@@ -1,6 +1,9 @@
-"""Generate the profile README and its artwork from profile.json, with fonts embedded so GitHub renders them as designed.
+"""Generate the profile README and its outcomes artwork from profile.json and src/home.json, with fonts embedded so
+GitHub renders them as designed. The header image is a PNG drawn by tools/render_readme_header.py.
 
-    python tools/readme_art.py   # writes README.md, assets/header.svg and assets/ledger.svg
+    python tools/readme_art.py   # writes README.md and assets/ledger.svg
+
+Statements that cite an unreleased repository are left out of the README, so no reader meets a private or missing repo.
 """
 import base64
 import json
@@ -12,16 +15,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from build import SITE, seal  # noqa: E402  (same monogram and address as the site)
 
-INK, RULE, PAPER, MUTED, OXBLOOD, BRASS = "#121110", "#2E2A26", "#E9E1D3", "#9A9286", "#9E2B2B", "#C4A56E"
+INK, RULE, PAPER, MUTED, GREEN, EDGE = "#050b18", "#1d3558", "#e9eef4", "#8597ad", "#3ddc97", "#16294a"
 
 # Outcome figures exactly as reported in professional practice; the source key resolves to its period.
 LEDGER = [
-    ("35%", "more documented security-control coverage", "P25"),
-    ("25%", "less high-risk misconfiguration exposure", "P25"),
+    ("35%", "more documented control coverage", "P25"),
+    ("25%", "less high-risk misconfiguration", "P25"),
     ("20%", "faster incident-response turnaround", "P25"),
     ("99.9%", "data availability through backup and DR", "P23"),
-    ("40%", "less manual effort, Terraform and PowerShell", "P20"),
-    ("30+", "microservices operated by a six-engineer team", "P20"),
+    ("40%", "less manual effort, Terraform + PowerShell", "P20"),
+    ("30+", "microservices run by a six-engineer team", "P20"),
 ]
 
 
@@ -32,39 +35,11 @@ def font_face(family, file, style="normal"):
 
 
 FONTS = "".join([
-    font_face("SVR Serif", "instrument-serif-400-normal.woff2"),
-    font_face("SVR Serif", "instrument-serif-400-italic.woff2", "italic"),
+    font_face("SVR Display", "inter-tight-latin-wght-normal.woff2"),
     font_face("SVR Mono", "ibm-plex-mono-400-normal.woff2"),
 ])
-STYLE = (f"<style>{FONTS}.serif{{font-family:'SVR Serif',Georgia,serif}}"
+STYLE = (f"<style>{FONTS}.disp{{font-family:'SVR Display','Arial Narrow',sans-serif;letter-spacing:-.02em}}"
          f".mono{{font-family:'SVR Mono',Consolas,monospace;letter-spacing:.06em}}</style>")
-
-
-def mark(x, y, size, ticks, color):
-    inner = seal(ticks, color).split(">", 1)[1].rsplit("</svg>", 1)[0]
-    return f'<g transform="translate({x} {y}) scale({size / 40})" fill="none" stroke="{color}" stroke-linecap="square">{inner}</g>'
-
-
-def header(d):
-    who, focus, layers = d["subject"], d["focus"]["cloud-security"], d["layers"]
-    step = 1080 / len(layers)
-    row = "".join(
-        f'<text x="{60 + i * step:.0f}" y="372" class="mono" font-size="12" fill="{MUTED}">'
-        f'<tspan fill="{OXBLOOD}">{i + 1:02d}</tspan> {escape(l["title"].upper())}</text>'
-        for i, l in enumerate(layers))
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="{escape(focus['role'])}">
-{STYLE}
-<rect width="1200" height="420" fill="{INK}"/>
-{mark(56, 40, 54, len(layers), PAPER)}
-<text x="1140" y="62" text-anchor="end" class="mono" font-size="12" fill="{MUTED}">CLOUD SECURITY · IDENTITY · DEVSECOPS · GRC</text>
-<line x1="60" y1="118" x2="1140" y2="118" stroke="{RULE}"/>
-<text x="60" y="160" class="mono" font-size="13" fill="{OXBLOOD}">00 · THE SURFACE</text>
-<text x="56" y="252" class="serif" font-size="96" fill="{PAPER}">{escape(focus['role'])}</text>
-<text x="60" y="302" class="serif" font-style="italic" font-size="32" fill="{BRASS}">Build it. Automate it. Prove it&#8217;s secure.</text>
-<line x1="60" y1="340" x2="1140" y2="340" stroke="{RULE}"/>
-{row}
-</svg>
-"""
 
 
 def ledger(d):
@@ -72,16 +47,16 @@ def ledger(d):
     for i, (fig, what, src) in enumerate(LEDGER):
         x, y = 60 + (i % 3) * 360, 96 + (i // 3) * 150
         cells.append(
-            f'<text x="{x}" y="{y + 44}" class="serif" font-size="58" fill="{PAPER}">{escape(fig)}</text>'
-            f'<text x="{x}" y="{y + 78}" class="serif" font-style="italic" font-size="20" fill="{BRASS}">{escape(what)}</text>'
-            f'<text x="{x}" y="{y + 104}" class="mono" font-size="11" fill="{MUTED}">↳ {escape(d["sources"][src]["label"].upper())}</text>')
+            f'<text x="{x}" y="{y + 44}" class="disp" font-weight="700" font-size="56" fill="{GREEN}">{escape(fig)}</text>'
+            f'<text x="{x}" y="{y + 76}" class="disp" font-weight="500" font-size="17" fill="{PAPER}">{escape(what)}</text>'
+            f'<text x="{x}" y="{y + 102}" class="mono" font-size="11" fill="{MUTED}">{escape(d["sources"][src]["label"].upper())}</text>')
     grid = (f'<line x1="60" y1="236" x2="1140" y2="236" stroke="{RULE}"/>'
             f'<line x1="400" y1="96" x2="400" y2="376" stroke="{RULE}"/>'
             f'<line x1="760" y1="96" x2="760" y2="376" stroke="{RULE}"/>')
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-label="Outcome figures as reported in professional practice">
 {STYLE}
-<rect width="1200" height="430" fill="{INK}"/>
-<text x="60" y="56" class="mono" font-size="13" fill="{OXBLOOD}">OUTCOMES</text>
+<rect x=".5" y=".5" width="1199" height="429" rx="18" fill="{INK}" stroke="{EDGE}"/>
+<text x="60" y="56" class="mono" font-size="13" fill="{GREEN}">OUTCOMES</text>
 <text x="1140" y="56" text-anchor="end" class="mono" font-size="11" fill="{MUTED}">AS REPORTED IN PROFESSIONAL PRACTICE · NOT LIVE TELEMETRY</text>
 {grid}{''.join(cells)}
 </svg>
@@ -98,50 +73,58 @@ def cite(src_id, sources):
 
 
 def readme(d):
-    who, src, focus = d["subject"], d["sources"], d["focus"]["cloud-security"]
+    who, src = d["subject"], d["sources"]
+    home = json.loads((ROOT / "src/home.json").read_text(encoding="utf-8"))
     host = SITE.split("//")[1]
-    stats = " · ".join(f"**{s['figure']}** {s['label']}" for s in who["stats"])
-    focus_links = " · ".join(f"[{v['label']}]({SITE}{v['path'] + '/' if v['path'] else ''})" for v in d["focus"].values())
+    public = lambda sid: src[sid].get("released", True)
+    roles = " · ".join(f"[{v['label']}]({SITE}{v['path']}/)" for v in d["focus"].values())
     out = [
-        '<p align="center"><img src="./assets/header.svg" width="100%" alt="Cloud Security Engineer" /></p>',
+        '<p align="center"><img src="./assets/readme/header.png" width="100%" alt="Cloud Security Engineer. Build it. Automate it. Prove it\'s secure." /></p>',
         "",
-        focus["summary"],
+        # one opening line: the summary's facts with the counted figures from subject.stats folded in
+        "Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ microservices and 500+ managed devices "
+        "to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.",
         "",
-        stats,
+        f"**Portfolio:** [{host}]({SITE}): selected work with measured results, capabilities and experience.  ",
+        f"**Interactive lab:** [try to breach it]({SITE}{home['lab_link']['href']}), or [play the attacker]({SITE}breach/) against a zero-trust lab replayed from recorded evidence.  ",
+        f"**Field notes:** [The Boundary]({SITE}journal/), articles and drawings from the labs.  ",
+        f"<sub>The interactive city, read by focus: {roles}</sub>",
         "",
-        f"**The full portfolio** — a descent through a cloud estate, one layer at a time: [{host}]({SITE})  ",
-        f"<sub>Read by focus: {focus_links}</sub>",
-        f"**Try to breach me** — [play the attacker]({SITE}breach/) against a real zero-trust lab; every result is replayed from recorded evidence.  ",
-        f"**Field notes** — [The Boundary]({SITE}journal/): newspaper-style articles and drawings from the labs.",
+        "## Measured results",
         "",
+        "| Project | Result | What was measured |",
+        "|---|---|---|",
     ]
+    for c in home["cases"]:
+        url = c["links"][0][1]
+        out.append(f"| [{c['name']}]({url}) | **{c['figure']}** | {c['figure_label']} |")
+    out += ["", "<sub>Copied from each repository's README Results section, where the date and machine of each run are stated.</sub>", ""]
     for i, lay in enumerate(d["layers"], 1):
         out += [f"<details{' open' if i == 1 else ''}>",
-                f"<summary><code>{i:02d} · {lay['title'].upper()}</code> <b>{lay['question']}</b> — <i>{lay['statement']}</i></summary>", "",
+                f"<summary><code>{i:02d} · {lay['title'].upper()}</code> <b>{lay['question']}</b> <i>{lay['statement']}</i></summary>", "",
                 "`" + "` · `".join(lay["tools"]) + "`", ""]
-        out += [f"- {m['text']}  \n  ↳ {cite(m['src'], src)}" for m in lay["work"]]
+        out += [f"- {m['text']}  \n  ↳ {cite(m['src'], src)}" for m in lay["work"] if public(m["src"])]
         out += ["", "</details>", ""]
     out += ['<p align="center"><img src="./assets/ledger.svg" width="100%" alt="Outcome figures as reported in professional practice" /></p>', "",
             "## Experience", "", "| Period | Role | Scope |", "|---|---|---|"]
     out += [f"| {t['from']} – {t['to']} | **{t['title']}** | {t['scope']} |" for t in d["timeline"]]
     out += ["", "## Leadership", ""] + [f"- {x['text']}" for x in d["leadership"]]
-    repos = [k for k, s in src.items() if s["kind"] == "repo"]
-    out += ["", "## Evidence", "", "| Repository | Statements citing it |", "|---|---|"]
-    out += [f"| {cite(k, src)} | {sum(m['src'] == k for l in d['layers'] for m in l['work'])} |" for k in repos]
-    out += ["", "**Open items** — stated plainly.", "", "| ID | Item | Where |", "|---|---|---|"]
-    out += [f"| `{x['id']}` | {x['item']} | {cite(x['src'], src)} |" for x in d["poam"]]
+    open_items = [x for x in d["poam"] if public(x["src"])]
+    if open_items:
+        out += ["", "**Open items**, stated plainly.", "", "| ID | Item | Where |", "|---|---|---|"]
+        out += [f"| `{x['id']}` | {x['item']} | {cite(x['src'], src)} |" for x in open_items]
     edu = who["education"]
-    out += ["", "## Education", "", f"**{edu['name']}** — {edu['detail']}", "",
-            "## Contact", "", f"[{who['contact']['email']}](mailto:{who['contact']['email']}) · {who['location']}", "",
+    out += ["", "## Education", "", f"**{edu['name']}**: {edu['detail']}", "",
+            f"**Certification:** {home['certification']}", "",
+            "## Contact", "", f"[{home['linkedin_label']}]({who['contact']['linkedin']}) · {who['location']}", "",
             "---", "",
-            f"<sub>{d['package']['note']} Generated from <code>profile.json</code> — the same source as the site and the artwork. "
-            "Typefaces: Instrument Serif and IBM Plex (SIL Open Font License), self-hosted. The 3D previews use three.js 0.187.0 (MIT License), kept in <code>preview/vendor/</code> with its licence. No trackers or third-party requests.</sub>", ""]
+            f"<sub>{d['package']['note']} Generated from <code>profile.json</code> and <code>src/home.json</code>, the same sources as the site. "
+            "Typefaces: Inter Tight and IBM Plex (SIL Open Font License), self-hosted. No trackers or third-party requests.</sub>", ""]
     return "\n".join(out)
 
 
 def main():
     d = json.loads((ROOT / "profile.json").read_text(encoding="utf-8"))
-    (ROOT / "assets/header.svg").write_text(header(d), encoding="utf-8", newline="\n")
     (ROOT / "assets/ledger.svg").write_text(ledger(d), encoding="utf-8", newline="\n")
     (ROOT / "README.md").write_text(readme(d), encoding="utf-8", newline="\n")
 

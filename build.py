@@ -1,11 +1,12 @@
 """Render the portfolio from profile.json (the single source of truth).
 
-One page per focus (cloud security at /, then /iam/, /grc/, /devsecops/, /microsoft/). Every page is the same city,
-"The city I guard", with the document text inside it; a role page lights that role's work and lists it first.
-Retarget by editing profile.json, never the HTML.
+The home page (/) is written from src/home.json by src/home.py. The interactive city, "The city I guard", has one page
+per focus (cloud security at /city/, then /iam/, /grc/, /devsecops/, /microsoft/), with the document text inside it;
+a role page lights that role's work and lists it first. Retarget by editing profile.json or src/home.json, never the HTML.
 
     python build.py          # writes every page, assets/favicon.svg and play/profile.json
-    python build.py --check  # exits 1 if anything committed is stale, or if the city's coverage check fails
+    python build.py --check  # exits 1 if anything committed is stale, if the city's coverage check fails,
+                             # or if the home page uses a banned word, an em dash or a phone link
 """
 import importlib.util
 import json
@@ -42,6 +43,10 @@ def seal(ticks, stroke="currentColor"):
 _spec = importlib.util.spec_from_file_location("citymake", ROOT / "play/city/make.py")
 city = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(city)
+_spec = importlib.util.spec_from_file_location("home", ROOT / "src/home.py")
+home = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(home)
+HOME = ROOT / "index.html"
 
 
 def outputs():
@@ -49,11 +54,13 @@ def outputs():
     d = json.loads(raw.decode("utf-8"))
     P = json.loads((ROOT / "play/city/places.json").read_text(encoding="utf-8"))
     S = json.loads((ROOT / "play/city/showme.json").read_text(encoding="utf-8"))
-    files = {ROOT / "assets/favicon.svg": seal(len(d["layers"]), "#9E2B2B"),
+    mark = seal(len(d["layers"])).replace(' role="img" aria-label="SVR seal"', ' aria-hidden="true" focusable="false"')
+    files = {ROOT / "assets/favicon.svg": seal(len(d["layers"]), "#3DDC97"),
              # the pages under play/ read their own copy; it is generated from this one and never edited by hand
              ROOT / "play/profile.json": raw.decode("utf-8")}
     for key, f in d["focus"].items():
-        files[ROOT / f["path"] / "index.html" if f["path"] else ROOT / "index.html"] = city.page(d, P, S, key)
+        files[ROOT / f["path"] / "index.html"] = city.page(d, P, S, key)
+    files[HOME] = home.page(d, mark)
     return d, P, S, files
 
 
@@ -61,13 +68,14 @@ def main():
     d, P, S, files = outputs()
     if "--check" in sys.argv:
         bad = [f"{l['id']}: {len(l['work'])} statements but {len(P['items'][l['id']])} buildings" for l in d["layers"] if len(P["items"][l["id"]]) != len(l["work"])]
+        bad += [f"index.html: {x}" for x in home.lint(files[HOME])]
         for path, text in files.items():
-            if path.suffix == ".html":
+            if path.suffix == ".html" and path != HOME:
                 n, err = city.coverage(d, P, S, text)
                 bad += [f"{path.relative_to(ROOT)}: {x}" for x in err]
         if bad:
             sys.exit("coverage:\n  " + "\n  ".join(bad))
-        print(f"city coverage: {n} facts placed on each of {sum(p.suffix == '.html' for p in files)} pages, each within two taps and in the document; every counted figure matches")
+        print(f"city coverage: {n} facts placed on each of {sum(p.suffix == '.html' and p != HOME for p in files)} city pages, each within two taps and in the document; every counted figure matches; home page lint clean")
         stale = [str(p.relative_to(ROOT)) for p, t in files.items() if not p.exists() or p.read_text(encoding="utf-8") != t]
         if stale:
             sys.exit("stale: " + ", ".join(stale) + " — run python build.py")

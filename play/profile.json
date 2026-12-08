@@ -8,27 +8,27 @@
   "subject": {
     "name": "Sai Vignesh Rolla",
     "contact": {
-      "email": "rollasaivigneshrayal@gmail.com",
+      "linkedin": "https://www.linkedin.com/in/saivignesh-cloudsecurity",
       "github": "https://github.com/Saivignesh-1177"
     },
     "location": "United States · open to relocation",
     "education": {
-      "name": "Master of Artificial Intelligence — University of North Texas",
+      "name": "Master of Artificial Intelligence, University of North Texas",
       "detail": "Cloud Computing · Networking · Computer Algorithms · Software Development with AI"
     },
     "stats": [
       { "figure": "5+", "label": "years in cloud engineering and security" },
-      { "figure": "3", "label": "clouds — AWS, Azure, GCP — plus Microsoft 365" },
+      { "figure": "3", "label": "clouds (AWS, Azure, GCP) plus Microsoft 365" },
       { "figure": "30+", "label": "microservices operated across environments" },
       { "figure": "500+", "label": "devices managed with Intune and SCCM" }
     ]
   },
   "focus": {
     "cloud-security": {
-      "path": "",
+      "path": "city",
       "label": "Cloud Security",
       "role": "Cloud Security Engineer",
-      "summary": "Five-plus years across AWS, Azure, GCP and Microsoft 365 — from operating microservices platforms to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.",
+      "summary": "Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating microservices platforms to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.",
       "lead": ["cloudsec"]
     },
     "iam": {
@@ -49,14 +49,14 @@
       "path": "devsecops",
       "label": "DevSecOps",
       "role": "DevSecOps Engineer",
-      "summary": "Five-plus years building and securing cloud platforms — microservices on Kubernetes and OpenShift, infrastructure in Terraform, delivery through pipelines that fail when a control fails.",
+      "summary": "Five-plus years building and securing cloud platforms: microservices on Kubernetes and OpenShift, infrastructure in Terraform, delivery through pipelines that fail when a control fails.",
       "lead": ["devsecops"]
     },
     "microsoft": {
       "path": "microsoft",
       "label": "Microsoft Cloud Security",
       "role": "Microsoft Cloud Security Engineer",
-      "summary": "Five-plus years across Azure and Microsoft 365 — infrastructure, Defender, data loss prevention, Intune and SCCM — with the controls, recovery and evidence that regulated environments require.",
+      "summary": "Five-plus years across Azure and Microsoft 365 (infrastructure, Defender, data loss prevention, Intune and SCCM) with the controls, recovery and evidence that regulated environments require.",
       "lead": ["microsoft"]
     }
   },
@@ -102,7 +102,7 @@
       "tools": ["AWS", "Azure", "GCP", "VPC", "EC2", "EKS", "S3", "RDS", "Azure networking", "Hardening baselines"],
       "work": [
         { "text": "Review compute, network and storage configuration against security baselines and carry each misconfiguration through remediation with its infrastructure owner.", "src": "P26", "tags": ["cloudsec", "grc"] },
-        { "text": "Designed, deployed and hardened Azure infrastructure — virtual machines, networking and storage — while reducing cost by 15%.", "src": "P23", "tags": ["microsoft", "cloudsec"] },
+        { "text": "Designed, deployed and hardened Azure infrastructure (virtual machines, networking and storage) while reducing cost by 15%.", "src": "P23", "tags": ["microsoft", "cloudsec"] },
         { "text": "Designed AWS architectures across EC2, EKS, VPC, S3 and RDS.", "src": "P20", "tags": ["cloudsec", "devsecops"] },
         { "text": "Built a sealed AWS range with no internet or NAT path, no public addresses and a quarantine subnet, gated by guardrail tests before any workload exists.", "src": "E-LM", "tags": ["cloudsec", "devsecops"] }
       ]
@@ -133,7 +133,7 @@
       "work": [
         { "text": "Designed security for regulated research data, improving secure workload onboarding by 30%.", "src": "P25", "tags": ["cloudsec", "grc"] },
         { "text": "Configured data loss prevention and threat-management policy in the Microsoft Security & Compliance Center.", "src": "P23", "tags": ["microsoft", "cloudsec", "grc"] },
-        { "text": "Administered Microsoft 365 — Exchange Online, SharePoint Online, OneDrive, Teams and Defender — improving platform reliability by 20%.", "src": "P23", "tags": ["microsoft"] },
+        { "text": "Administered Microsoft 365 (Exchange Online, SharePoint Online, OneDrive, Teams and Defender), improving platform reliability by 20%.", "src": "P23", "tags": ["microsoft"] },
         { "text": "Ran SCCM and Intune across 500+ devices: deployment, patching, compliance enforcement and device policy.", "src": "P20", "tags": ["microsoft", "cloudsec"] },
         { "text": "Built BULLA, an offline tokenization platform with an AI data firewall: keys open only when 3 of 5 custodians present shares, detokenization is default-deny and signed per request, and every decision is written to a tamper-evident Merkle ledger.", "src": "E-BU", "tags": ["cloudsec", "iam", "grc"] }
       ]
@@ -159,7 +159,7 @@
     {
       "id": "evidence", "title": "Evidence", "question": "Proof that it held.",
       "family": "PL · PM · CP", "name": "Governance & Resilience",
-      "statement": "Controls are mapped to requirements, tested, and recoverable — with evidence an assessor can trace.",
+      "statement": "Controls are mapped to requirements, tested, and recoverable, with evidence an assessor can trace.",
       "scene": "Controls mapped to tests, tests to evidence, evidence hashed.", "scene_src": "E-AZ",
       "tools": ["NIST-based controls", "HIPAA-aligned practice", "Control mapping", "Audit evidence", "Business continuity", "Disaster recovery", "Change management"],
       "work": [
@@ -177,7 +177,7 @@
   ],
   "timeline": [
     { "from": "Jun 2026", "to": "Present", "title": "Cloud Security & GRC Analyst", "scope": "Configuration and access review, risk assessment, control mapping and audit evidence." },
-    { "from": "Apr 2025", "to": "Apr 2026", "title": "Cybersecurity Engineer II · Cloud Security Engineer", "scope": "Security architecture, assessment and response for regulated research data." },
+    { "from": "Apr 2025", "to": "Apr 2026", "title": "Cybersecurity Engineer · Cloud Security Engineer", "scope": "Security architecture, assessment and response for regulated research data." },
     { "from": "Apr 2023", "to": "Mar 2025", "title": "Cloud Engineer", "scope": "Azure and Microsoft 365 infrastructure, automation, recovery and data protection." },
     { "from": "Feb 2020", "to": "Jun 2022", "title": "Microsoft Cloud Solution Engineer", "scope": "Microservices platforms, cloud migration, infrastructure as code and endpoint management." }
   ],

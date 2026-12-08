@@ -327,7 +327,7 @@ async function boot() {
     if (id === "townhall") return { k, h: c.label, html: `<p>Leadership, as the profile records it.</p><ul class="items">${data.leadership.map((x) => `<li>${esc(x.text)}<br>${where(x.src)} ${src(x.src)}</li>`).join("")}</ul>` };
     if (id === "history") return { k, h: c.label, html: `<p>Four eras, newest first.</p><ol class="items eras">${data.timeline.map((t) => `<li><b>${esc(t.from)} – ${esc(t.to)}</b><br>${esc(t.title)}. ${esc(t.scope)}</li>`).join("")}</ol>${counted(0, "lamps by the door, one for each year")}` };
     if (id === "school") { const e = data.subject.education; return { k, h: c.label, html: `<p class="stmt">${esc(e.name)}</p><p>${esc(e.detail)}</p>` }; }
-    if (id === "post") { const x = data.subject.contact; return { k, h: c.label, html: `<p>${esc(data.subject.location)}</p><p><a class="go" href="mailto:${esc(x.email)}">${esc(x.email)}</a></p><p><a class="go" href="${esc(x.github)}" rel="noopener">${esc(x.github.replace("https://", ""))}</a></p>` }; }
+    if (id === "post") { const x = data.subject.contact; return { k, h: c.label, html: `<p>${esc(data.subject.location)}</p><p><a class="go" href="${esc(x.linkedin)}" rel="noopener">${esc(x.linkedin.replace("https://www.", ""))}</a></p><p><a class="go" href="${esc(x.github)}" rel="noopener">${esc(x.github.replace("https://", ""))}</a></p>` }; }
     if (id === "news") return { k, h: c.label, html: `<p>Field notes: what was built, what broke and what was fixed, written as it happened.</p><p><a class="go" href="${HERE("../../journal/")}">Read the field notes</a></p>` };
     if (id === "clouds") return { k, h: c.label, html: counted(1, "banners on the north tower, one for each cloud, named in plain text") };
   }
