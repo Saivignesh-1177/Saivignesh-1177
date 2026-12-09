@@ -451,8 +451,8 @@
   },
   {
    "id": "clouds",
-   "label": "Three clouds",
-   "sub": "AWS · Azure · GCP · on the north tower",
+   "label": "Two clouds",
+   "sub": "AWS · Azure · plus Microsoft 365 · on the north tower",
    "x": 0,
    "z": 0,
    "style": "flags",
@@ -461,7 +461,7 @@
    ],
    "count": {
     "stat": 1,
-    "n": 3
+    "n": 2
    }
   }
  ],

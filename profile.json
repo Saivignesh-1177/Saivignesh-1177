@@ -18,7 +18,7 @@
     },
     "stats": [
       { "figure": "5+", "label": "years in cloud engineering and security" },
-      { "figure": "3", "label": "clouds (AWS, Azure, GCP) plus Microsoft 365" },
+      { "figure": "2", "label": "clouds (AWS and Azure), plus Microsoft 365" },
       { "figure": "30+", "label": "microservices operated across environments" },
       { "figure": "500+", "label": "devices managed with Intune and SCCM" }
     ]
@@ -28,7 +28,7 @@
       "path": "city",
       "label": "Cloud Security",
       "role": "Cloud Security Engineer",
-      "summary": "Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating microservices platforms to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.",
+      "summary": "Five-plus years across AWS and Azure, plus Microsoft 365, from operating microservices platforms to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.",
       "lead": ["cloudsec"]
     },
     "iam": {
@@ -55,7 +55,7 @@
     "microsoft": {
       "path": "microsoft",
       "label": "Microsoft Cloud Security",
-      "role": "Microsoft Cloud Security Engineer",
+      "role": "Cloud Security Engineer (Microsoft Azure and M365)",
       "summary": "Five-plus years across Azure and Microsoft 365 (infrastructure, Defender, data loss prevention, Intune and SCCM) with the controls, recovery and evidence that regulated environments require.",
       "lead": ["microsoft"]
     }
@@ -99,7 +99,7 @@
       "family": "SC · CM", "name": "Boundary & Configuration",
       "statement": "Boundaries default to deny, and configuration is held to a baseline.",
       "scene": "Four subnets and no route out. Quarantine can only talk to the sensors.", "scene_src": "E-LM",
-      "tools": ["AWS", "Azure", "GCP", "VPC", "EC2", "EKS", "S3", "RDS", "Azure networking", "Hardening baselines"],
+      "tools": ["AWS", "Azure", "VPC", "EC2", "EKS", "S3", "RDS", "Azure networking", "Hardening baselines"],
       "work": [
         { "text": "Review compute, network and storage configuration against security baselines and carry each misconfiguration through remediation with its infrastructure owner.", "src": "P26", "tags": ["cloudsec", "grc"] },
         { "text": "Designed, deployed and hardened Azure infrastructure (virtual machines, networking and storage) while reducing cost by 15%.", "src": "P23", "tags": ["microsoft", "cloudsec"] },
@@ -116,10 +116,10 @@
       "work": [
         { "text": "Led a six-engineer team operating 30+ microservices through deployment, migration, maintenance and troubleshooting.", "src": "P20", "tags": ["devsecops", "cloudsec"] },
         { "text": "Migrated microservices from Linux hosts to OpenShift, and from OpenShift to AWS.", "src": "P20", "tags": ["devsecops"] },
-        { "text": "Automated infrastructure with Terraform and PowerShell, cutting manual effort by 40%.", "src": "P20", "tags": ["devsecops", "cloudsec"] },
-        { "text": "Automated Azure deployment with PowerShell and JSON templates, cutting manual effort by 30%.", "src": "P23", "tags": ["microsoft", "devsecops"] },
+        { "text": "Automated infrastructure with Terraform and PowerShell, helping our six-person team cut manual effort by 40%.", "src": "P20", "tags": ["devsecops", "cloudsec"] },
+        { "text": "Automated Azure resource deployment and management with PowerShell and JSON templates, cutting manual effort on that work by 30%.", "src": "P23", "tags": ["microsoft", "devsecops"] },
         { "text": "Made the pipeline block on security: Bicep lint with security rules as errors, Checkov, Gitleaks across full history, and traceability tests.", "src": "E-AZ", "tags": ["devsecops", "grc"] },
-        { "text": "Built a GitHub Actions auditor with eight rules drawn from real incidents, SARIF output for code scanning, and a CI that audits its own workflows.", "src": "E-GA", "tags": ["devsecops"] },
+        { "text": "Built a GitHub Actions auditor with eight rules based on published GitHub Actions attack patterns, SARIF output for code scanning, and a CI that audits its own workflows.", "src": "E-GA", "tags": ["devsecops"] },
         { "text": "Built a model supply-chain scanner that inspects pickle, PyTorch and safetensors files without loading them, sends unknown imports to human review by default, and pins artifacts with a SHA-256 manifest.", "src": "E-MS", "tags": ["devsecops", "cloudsec"] },
         { "text": "Built a zero-trust Kubernetes platform on kind with Kyverno admission, cosign-signed images, default-deny NetworkPolicy, least-privilege RBAC and an audit-log detector; of 15 real attacks, 14 were blocked and the one allowed by design was detected.", "src": "E-K8", "tags": ["devsecops", "cloudsec", "iam"] }
       ]
@@ -131,9 +131,9 @@
       "scene": "One identity, one secret, one network path to it.", "scene_src": "E-AZ",
       "tools": ["Microsoft Defender", "Data loss prevention", "Security & Compliance Center", "Microsoft 365", "Intune", "SCCM"],
       "work": [
-        { "text": "Designed security for regulated research data, improving secure workload onboarding by 30%.", "src": "P25", "tags": ["cloudsec", "grc"] },
+        { "text": "Designed cloud-security solutions for regulated research data, improving secure onboarding of research workloads by 30%.", "src": "P25", "tags": ["cloudsec", "grc"] },
         { "text": "Configured data loss prevention and threat-management policy in the Microsoft Security & Compliance Center.", "src": "P23", "tags": ["microsoft", "cloudsec", "grc"] },
-        { "text": "Administered Microsoft 365 (Exchange Online, SharePoint Online, OneDrive, Teams and Defender), improving platform reliability by 20%.", "src": "P23", "tags": ["microsoft"] },
+        { "text": "Administered Microsoft 365 (Exchange Online, SharePoint Online, OneDrive, Teams and Defender), improving the reliability of that Microsoft 365 environment by 20%.", "src": "P23", "tags": ["microsoft"] },
         { "text": "Ran SCCM and Intune across 500+ devices: deployment, patching, compliance enforcement and device policy.", "src": "P20", "tags": ["microsoft", "cloudsec"] },
         { "text": "Built Huddlekey, an offline tokenization platform with an AI data firewall: keys open only when 3 of 5 custodians present shares, detokenization is default-deny and signed per request, and every decision is written to a tamper-evident Merkle ledger.", "src": "E-BU", "tags": ["cloudsec", "iam", "grc"] }
       ]
@@ -145,9 +145,9 @@
       "scene": "Every read, denial and permission change is logged and alerted.", "scene_src": "E-AZ",
       "tools": ["Vulnerability assessment", "Risk analysis", "Threat modelling", "KQL", "Dynatrace", "Datadog", "Grafana", "Nagios"],
       "work": [
-        { "text": "Reduced high-risk misconfiguration exposure by 25% through vulnerability testing, risk analysis and security assessment of cloud infrastructure.", "src": "P25", "tags": ["cloudsec", "grc"] },
+        { "text": "Ran vulnerability testing, risk analysis and security assessments of cloud infrastructure that reduced high-risk misconfiguration exposure by 25%.", "src": "P25", "tags": ["cloudsec", "grc"] },
         { "text": "Assess vulnerability and configuration findings for risk and business impact, and track corrective action through validation and closure.", "src": "P26", "tags": ["grc", "cloudsec"] },
-        { "text": "Monitored cloud environments for threats and supported incident response, improving response turnaround by 20%.", "src": "P25", "tags": ["cloudsec"] },
+        { "text": "Monitored for threats and supported incident response, helping the response team improve turnaround by 20%.", "src": "P25", "tags": ["cloudsec"] },
         { "text": "Hardened cloud infrastructure and responded to security incidents alongside IT security.", "src": "P23", "tags": ["cloudsec", "microsoft"] },
         { "text": "Threat-modelled with STRIDE and ran eight adversary-emulation scenarios; each finding was fixed and re-tested or formally risk-accepted.", "src": "E-AZ", "tags": ["cloudsec", "grc", "iam"] },
         { "text": "Wrote nine ATT&CK-mapped detections as code across Windows, Linux auditd and AWS CloudTrail; CI fails if any rule lacks a true-positive or true-negative fixture.", "src": "E-DE", "tags": ["cloudsec", "devsecops"] },
@@ -164,10 +164,10 @@
       "tools": ["NIST-based controls", "HIPAA-aligned practice", "Control mapping", "Audit evidence", "Business continuity", "Disaster recovery", "Change management"],
       "work": [
         { "text": "Map cloud controls to policy and compliance requirements, identify gaps, and maintain risk records and audit evidence through remediation.", "src": "P26", "tags": ["grc"] },
-        { "text": "Defined security requirements and control mappings, increasing documented control coverage by 35%.", "src": "P25", "tags": ["grc", "cloudsec"] },
-        { "text": "Wrote security standards, runbooks and continuity and recovery procedures, improving audit readiness and resilience by 30%.", "src": "P25", "tags": ["grc"] },
-        { "text": "Integrated cloud services across IT, development, research and infrastructure teams, reducing security-review delays by 25%.", "src": "P25", "tags": ["cloudsec", "devsecops"] },
-        { "text": "Delivered backup and disaster recovery for Azure resources and SQL databases, holding 99.9% data availability.", "src": "P23", "tags": ["microsoft", "grc"] },
+        { "text": "Defined cybersecurity requirements and control mappings, increasing documented control coverage by 35%.", "src": "P25", "tags": ["grc", "cloudsec"] },
+        { "text": "Wrote security standards, runbooks and business-continuity and disaster-recovery procedures, contributing to a 30% improvement in audit readiness and resilience.", "src": "P25", "tags": ["grc"] },
+        { "text": "Worked across IT, development, research and infrastructure teams on the security-review process, helping cut review delays by 25%.", "src": "P25", "tags": ["cloudsec", "devsecops"] },
+        { "text": "Implemented backup and disaster recovery for Azure resources, including SQL databases; data availability for those resources was maintained at 99.9%.", "src": "P23", "tags": ["microsoft", "grc"] },
         { "text": "Traced 31 NIST SP 800-53 controls from implementation to test, evidence and threat, with tests that fail the build when a threat loses its control.", "src": "E-AZ", "tags": ["grc", "devsecops"] },
         { "text": "Built receipts: nine single-file checks for AI-built work, each with a self-test; no result is ever counted as a pass, and one tool proves that each check is able to fail.", "src": "E-RC", "tags": ["grc", "devsecops"] },
         { "text": "Built a control evidence engine that tests Azure, Entra ID and AWS snapshots against 12 NIST SP 800-53 controls and writes evidence with the SHA-256 of every input and a hash-chained run log, plus access reviews, expiring exceptions and drift.", "src": "E-CE", "tags": ["grc", "cloudsec", "iam"] },
@@ -184,7 +184,7 @@
   "leadership": [
     { "text": "Led a six-engineer team responsible for 30+ microservices.", "src": "P20" },
     { "text": "Mentored engineers on Azure, Microsoft 365 and automation.", "src": "P23" },
-    { "text": "Led client engagement, risk mitigation and delivery, sustaining 95% client satisfaction.", "src": "P23" }
+    { "text": "Led client engagement, risk mitigation and project delivery; our team maintained 95% client satisfaction.", "src": "P23" }
   ],
   "poam": [
     { "id": "EVD-008", "item": "Azure Policy and Defender CSPM report captured as evidence", "src": "E-AZ" },

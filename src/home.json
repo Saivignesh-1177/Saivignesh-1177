@@ -14,13 +14,13 @@
  "proof": [
   {
    "figure": "25%",
-   "label": "less high-risk misconfiguration exposure",
-   "where": "UW–Madison"
+   "label": "less high-risk misconfiguration exposure in cloud infrastructure",
+   "where": "UW–Madison, as reported"
   },
   {
    "figure": "35%",
    "label": "more documented control coverage",
-   "where": "UW–Madison"
+   "where": "UW–Madison, as reported"
   },
   {
    "figure": "14 / 15",
@@ -322,7 +322,7 @@
      "azure-iam-zero-trust-lab",
      "iac-misconfig-scanner"
     ],
-    "tools": "AWS · Azure · GCP · Entra ID · Microsoft Defender · Terraform · checkov"
+    "tools": "AWS · Azure · Entra ID · Microsoft Defender · Terraform · checkov"
    },
    {
     "role": "AI security",
@@ -338,7 +338,7 @@
    },
    {
     "role": "GRC",
-    "practice": "Map controls to policy; maintain risk records and organize audit evidence. Control mappings that raised documented control coverage by 35%.",
+    "practice": "Map controls to policy; maintain risk records and organize audit evidence. Control mappings that raised documented control coverage by 35%, as reported.",
     "built": [
      "control-evidence-engine",
      "grc-ssp-package",
@@ -348,7 +348,7 @@
    },
    {
     "role": "Detection and response",
-    "practice": "Supported incident response; wrote business-continuity and disaster-recovery runbooks. Vulnerability testing and risk analysis that cut high-risk misconfiguration exposure by 25%.",
+    "practice": "Supported incident response; wrote business-continuity and disaster-recovery runbooks. Vulnerability testing and risk analysis of cloud infrastructure that cut high-risk misconfiguration exposure by 25%, as reported.",
     "built": [
      "detection-engineering-lab",
      "k8s-zero-trust-platform"
@@ -357,7 +357,7 @@
    },
    {
     "role": "Platform and DevOps",
-    "practice": "Led a six-person team operating 30+ microservices; migrated them from Linux to OpenShift and then to AWS. Terraform and PowerShell automation that cut manual effort by 40%.",
+    "practice": "Led a six-person team operating 30+ microservices; migrated them from Linux to OpenShift and then to AWS. Terraform and PowerShell automation that helped our team cut manual effort by 40%, as reported.",
     "built": [
      "k8s-zero-trust-platform",
      "Rollguard",
@@ -385,9 +385,9 @@
    "title": "Cloud Security Engineer",
    "org": "University of Wisconsin–Madison, School of Medicine and Public Health",
    "points": [
-    "Built cloud-security solutions for research data under HIPAA-aligned, NIST-based controls; secure workload onboarding 30% faster.",
-    "Vulnerability testing and risk analysis that cut high-risk misconfiguration exposure by 25%.",
-    "Control mappings that raised documented control coverage by 35%.",
+    "Designed cloud-security solutions for research data under HIPAA-aligned, NIST-based controls; secure onboarding of research workloads improved by 30%, as reported.",
+    "Vulnerability testing and risk analysis of cloud infrastructure that cut high-risk misconfiguration exposure by 25%, as reported.",
+    "Control mappings that raised documented control coverage by 35%, as reported.",
     "Supported incident response; wrote business-continuity and disaster-recovery runbooks."
    ]
   },
@@ -407,7 +407,7 @@
    "org": "Tata Consultancy Services",
    "points": [
     "Led a six-person team operating 30+ microservices; migrated them from Linux to OpenShift and then to AWS (EC2, EKS, VPC, S3, RDS).",
-    "Automated infrastructure with Terraform and PowerShell, cutting manual effort by 40%.",
+    "Automated infrastructure with Terraform and PowerShell, helping our six-person team cut manual effort by 40%.",
     "Managed 500+ devices with SCCM and Intune; supported security audits."
    ]
   }

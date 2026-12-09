@@ -1,6 +1,6 @@
 <p align="center"><img src="./assets/readme/header.png" width="100%" alt="Cloud Security Engineer. Build it. Automate it. Prove it's secure." /></p>
 
-Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ microservices and 500+ managed devices to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.
+Five-plus years across AWS and Azure, plus Microsoft 365, from operating 30+ microservices and 500+ managed devices to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.
 
 **Portfolio:** [saivignesh-1177.github.io/Saivignesh-1177/](https://saivignesh-1177.github.io/Saivignesh-1177/): selected work with measured results, capabilities and experience.  
 **Interactive lab:** [try to breach it](https://saivignesh-1177.github.io/Saivignesh-1177/city/), or [play the attacker](https://saivignesh-1177.github.io/Saivignesh-1177/breach/) against a zero-trust lab replayed from recorded evidence.  
@@ -40,7 +40,7 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ mic
 <details>
 <summary><code>02 · NETWORK</code> <b>Where it may go.</b> <i>Boundaries default to deny, and configuration is held to a baseline.</i></summary>
 
-`AWS` · `Azure` · `GCP` · `VPC` · `EC2` · `EKS` · `S3` · `RDS` · `Azure networking` · `Hardening baselines`
+`AWS` · `Azure` · `VPC` · `EC2` · `EKS` · `S3` · `RDS` · `Azure networking` · `Hardening baselines`
 
 - Review compute, network and storage configuration against security baselines and carry each misconfiguration through remediation with its infrastructure owner.  
   ↳ *Practice · 2026–present*
@@ -60,13 +60,13 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ mic
   ↳ *Practice · 2020–22*
 - Migrated microservices from Linux hosts to OpenShift, and from OpenShift to AWS.  
   ↳ *Practice · 2020–22*
-- Automated infrastructure with Terraform and PowerShell, cutting manual effort by 40%.  
+- Automated infrastructure with Terraform and PowerShell, helping our six-person team cut manual effort by 40%.  
   ↳ *Practice · 2020–22*
-- Automated Azure deployment with PowerShell and JSON templates, cutting manual effort by 30%.  
+- Automated Azure resource deployment and management with PowerShell and JSON templates, cutting manual effort on that work by 30%.  
   ↳ *Practice · 2023–25*
 - Made the pipeline block on security: Bicep lint with security rules as errors, Checkov, Gitleaks across full history, and traceability tests.  
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
-- Built a GitHub Actions auditor with eight rules drawn from real incidents, SARIF output for code scanning, and a CI that audits its own workflows.  
+- Built a GitHub Actions auditor with eight rules based on published GitHub Actions attack patterns, SARIF output for code scanning, and a CI that audits its own workflows.  
   ↳ [`gha-workflow-auditor`](https://github.com/Saivignesh-1177/gha-workflow-auditor)
 - Built a model supply-chain scanner that inspects pickle, PyTorch and safetensors files without loading them, sends unknown imports to human review by default, and pins artifacts with a SHA-256 manifest.  
   ↳ [`model-supply-chain-scanner`](https://github.com/Saivignesh-1177/model-supply-chain-scanner)
@@ -80,11 +80,11 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ mic
 
 `Microsoft Defender` · `Data loss prevention` · `Security & Compliance Center` · `Microsoft 365` · `Intune` · `SCCM`
 
-- Designed security for regulated research data, improving secure workload onboarding by 30%.  
+- Designed cloud-security solutions for regulated research data, improving secure onboarding of research workloads by 30%.  
   ↳ *Practice · 2025–26*
 - Configured data loss prevention and threat-management policy in the Microsoft Security & Compliance Center.  
   ↳ *Practice · 2023–25*
-- Administered Microsoft 365 (Exchange Online, SharePoint Online, OneDrive, Teams and Defender), improving platform reliability by 20%.  
+- Administered Microsoft 365 (Exchange Online, SharePoint Online, OneDrive, Teams and Defender), improving the reliability of that Microsoft 365 environment by 20%.  
   ↳ *Practice · 2023–25*
 - Ran SCCM and Intune across 500+ devices: deployment, patching, compliance enforcement and device policy.  
   ↳ *Practice · 2020–22*
@@ -98,11 +98,11 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ mic
 
 `Vulnerability assessment` · `Risk analysis` · `Threat modelling` · `KQL` · `Dynatrace` · `Datadog` · `Grafana` · `Nagios`
 
-- Reduced high-risk misconfiguration exposure by 25% through vulnerability testing, risk analysis and security assessment of cloud infrastructure.  
+- Ran vulnerability testing, risk analysis and security assessments of cloud infrastructure that reduced high-risk misconfiguration exposure by 25%.  
   ↳ *Practice · 2025–26*
 - Assess vulnerability and configuration findings for risk and business impact, and track corrective action through validation and closure.  
   ↳ *Practice · 2026–present*
-- Monitored cloud environments for threats and supported incident response, improving response turnaround by 20%.  
+- Monitored for threats and supported incident response, helping the response team improve turnaround by 20%.  
   ↳ *Practice · 2025–26*
 - Hardened cloud infrastructure and responded to security incidents alongside IT security.  
   ↳ *Practice · 2023–25*
@@ -126,13 +126,13 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ mic
 
 - Map cloud controls to policy and compliance requirements, identify gaps, and maintain risk records and audit evidence through remediation.  
   ↳ *Practice · 2026–present*
-- Defined security requirements and control mappings, increasing documented control coverage by 35%.  
+- Defined cybersecurity requirements and control mappings, increasing documented control coverage by 35%.  
   ↳ *Practice · 2025–26*
-- Wrote security standards, runbooks and continuity and recovery procedures, improving audit readiness and resilience by 30%.  
+- Wrote security standards, runbooks and business-continuity and disaster-recovery procedures, contributing to a 30% improvement in audit readiness and resilience.  
   ↳ *Practice · 2025–26*
-- Integrated cloud services across IT, development, research and infrastructure teams, reducing security-review delays by 25%.  
+- Worked across IT, development, research and infrastructure teams on the security-review process, helping cut review delays by 25%.  
   ↳ *Practice · 2025–26*
-- Delivered backup and disaster recovery for Azure resources and SQL databases, holding 99.9% data availability.  
+- Implemented backup and disaster recovery for Azure resources, including SQL databases; data availability for those resources was maintained at 99.9%.  
   ↳ *Practice · 2023–25*
 - Traced 31 NIST SP 800-53 controls from implementation to test, evidence and threat, with tests that fail the build when a threat loses its control.  
   ↳ [`azure-iam-zero-trust-lab`](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab)
@@ -147,6 +147,8 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ mic
 
 <p align="center"><img src="./assets/ledger.svg" width="100%" alt="Outcome figures as reported in professional practice" /></p>
 
+<sub>Outcome figures as reported in professional practice, not live telemetry. Where a figure was a team result, the statement says so.</sub>
+
 ## Experience
 
 | Period | Role | Scope |
@@ -160,7 +162,7 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ mic
 
 - Led a six-engineer team responsible for 30+ microservices.
 - Mentored engineers on Azure, Microsoft 365 and automation.
-- Led client engagement, risk mitigation and delivery, sustaining 95% client satisfaction.
+- Led client engagement, risk mitigation and project delivery; our team maintained 95% client satisfaction.
 
 **Open items**, stated plainly.
 
