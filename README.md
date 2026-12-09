@@ -1,6 +1,6 @@
 <p align="center"><img src="./assets/readme/header.png" width="100%" alt="Cloud Security Engineer. Build it. Automate it. Prove it's secure." /></p>
 
-Five-plus years across AWS and Azure, plus Microsoft 365, from operating 30+ microservices and 500+ managed devices to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.
+Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ microservices and 500+ managed devices to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.
 
 **Portfolio:** [saivignesh-1177.github.io/Saivignesh-1177/](https://saivignesh-1177.github.io/Saivignesh-1177/): selected work with measured results, capabilities and experience.  
 **Interactive lab:** [try to breach it](https://saivignesh-1177.github.io/Saivignesh-1177/city/), or [play the attacker](https://saivignesh-1177.github.io/Saivignesh-1177/breach/) against a zero-trust lab replayed from recorded evidence.  
@@ -40,7 +40,7 @@ Five-plus years across AWS and Azure, plus Microsoft 365, from operating 30+ mic
 <details>
 <summary><code>02 · NETWORK</code> <b>Where it may go.</b> <i>Boundaries default to deny, and configuration is held to a baseline.</i></summary>
 
-`AWS` · `Azure` · `VPC` · `EC2` · `EKS` · `S3` · `RDS` · `Azure networking` · `Hardening baselines`
+`AWS` · `Azure` · `GCP` · `VPC` · `EC2` · `EKS` · `S3` · `RDS` · `Azure networking` · `Hardening baselines`
 
 - Review compute, network and storage configuration against security baselines and carry each misconfiguration through remediation with its infrastructure owner.  
   ↳ *Practice · 2026–present*

@@ -18,7 +18,7 @@
     },
     "stats": [
       { "figure": "5+", "label": "years in cloud engineering and security" },
-      { "figure": "2", "label": "clouds (AWS and Azure), plus Microsoft 365" },
+      { "figure": "3", "label": "clouds (AWS, Azure, GCP) plus Microsoft 365" },
       { "figure": "30+", "label": "microservices operated across environments" },
       { "figure": "500+", "label": "devices managed with Intune and SCCM" }
     ]
@@ -28,7 +28,7 @@
       "path": "city",
       "label": "Cloud Security",
       "role": "Cloud Security Engineer",
-      "summary": "Five-plus years across AWS and Azure, plus Microsoft 365, from operating microservices platforms to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.",
+      "summary": "Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating microservices platforms to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.",
       "lead": ["cloudsec"]
     },
     "iam": {
@@ -99,7 +99,7 @@
       "family": "SC · CM", "name": "Boundary & Configuration",
       "statement": "Boundaries default to deny, and configuration is held to a baseline.",
       "scene": "Four subnets and no route out. Quarantine can only talk to the sensors.", "scene_src": "E-LM",
-      "tools": ["AWS", "Azure", "VPC", "EC2", "EKS", "S3", "RDS", "Azure networking", "Hardening baselines"],
+      "tools": ["AWS", "Azure", "GCP", "VPC", "EC2", "EKS", "S3", "RDS", "Azure networking", "Hardening baselines"],
       "work": [
         { "text": "Review compute, network and storage configuration against security baselines and carry each misconfiguration through remediation with its infrastructure owner.", "src": "P26", "tags": ["cloudsec", "grc"] },
         { "text": "Designed, deployed and hardened Azure infrastructure (virtual machines, networking and storage) while reducing cost by 15%.", "src": "P23", "tags": ["microsoft", "cloudsec"] },

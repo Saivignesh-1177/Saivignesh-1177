@@ -214,10 +214,10 @@ export function buildDistricts(root, P, data, town) {
   // civic buildings
   for (const [i, s] of P.civic.entries()) {
     const light = s.style === "civic";
-    if (s.style === "flags") {   // two flags round the fountain, each a cloud's name in plain text
-      const g = new Group(); root.add(g); const names = ["AWS", "Azure"];
+    if (s.style === "flags") {   // three flags round the fountain, each a cloud's name in plain text
+      const g = new Group(); root.add(g); const names = ["AWS", "Azure", "GCP"];
       names.forEach((n, k) => {
-        const f = new Group(); f.position.set(-0.8 + k * 1.6, 6.4, -R.wall + 1.25); g.add(f);   // two poles on the north tower, above every street, facing the town
+        const f = new Group(); f.position.set(-1.6 + k * 1.6, 6.4, -R.wall + 1.25); g.add(f);   // three poles on the north tower, above every street, facing the town
         f.add(at(cyl(0.05, 0.07, 3.4, M.iron, 6), 0, 1.7, 0));
         const tex = canvasTex(256, 150, (x) => { x.fillStyle = ["#2C5F4A", "#2a4d7a", "#8E1F1F"][k]; x.fillRect(0, 0, 256, 150); x.fillStyle = "#F6EFDC"; x.font = "600 64px 'Plex Sans', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(n, 128, 78); });
         for (const side of [0, 1]) {   // two faces back to back, so the name reads the right way round from either side

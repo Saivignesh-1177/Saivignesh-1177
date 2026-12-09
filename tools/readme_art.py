@@ -82,7 +82,7 @@ def readme(d):
         '<p align="center"><img src="./assets/readme/header.png" width="100%" alt="Cloud Security Engineer. Build it. Automate it. Prove it\'s secure." /></p>',
         "",
         # one opening line: the summary's facts with the counted figures from subject.stats folded in
-        "Five-plus years across AWS and Azure, plus Microsoft 365, from operating 30+ microservices and 500+ managed devices "
+        "Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ microservices and 500+ managed devices "
         "to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.",
         "",
         f"**Portfolio:** [{host}]({SITE}): selected work with measured results, capabilities and experience.  ",
