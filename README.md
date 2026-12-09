@@ -11,8 +11,8 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ mic
 
 | Project | Result | What was measured |
 |---|---|---|
-| [BULLA](https://github.com/Saivignesh-1177/bulla) | **0 / 10,000** | unauthorized allows when 10,000 random detokenize requests were checked against an independent oracle |
-| [SUTURE](https://github.com/Saivignesh-1177/suture) | **26 / 26** | base-image findings fixed and confirmed by rescan in the docker-base demo, 31 seconds wall time |
+| [Huddlekey](https://github.com/Saivignesh-1177/huddlekey) | **0 / 10,000** | unauthorized allows when 10,000 random detokenize requests were checked against an independent oracle |
+| [Rollguard](https://github.com/Saivignesh-1177/rollguard) | **26 / 26** | base-image findings fixed and confirmed by rescan in the docker-base demo, 31 seconds wall time |
 | [k8s-zero-trust-platform](https://github.com/Saivignesh-1177/k8s-zero-trust-platform) | **14 / 15** | attacks blocked; the 15th, an operator running kubectl exec, is allowed by design and was detected |
 | [aws-secure-landing-zone](https://github.com/Saivignesh-1177/aws-secure-landing-zone) | **39 / 39** | SCP evaluator cases pass: 23 calls denied, each by the expected statement, and 16 allowed |
 | [rag-security-lab](https://github.com/Saivignesh-1177/rag-security-lab) | **16 → 0** | attacks that succeed: 16 of 16 on the naive pipeline, 0 of 16 on the hardened one, with 7 of 7 benign questions still answered |
@@ -88,8 +88,8 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ mic
   ↳ *Practice · 2023–25*
 - Ran SCCM and Intune across 500+ devices: deployment, patching, compliance enforcement and device policy.  
   ↳ *Practice · 2020–22*
-- Built BULLA, an offline tokenization platform with an AI data firewall: keys open only when 3 of 5 custodians present shares, detokenization is default-deny and signed per request, and every decision is written to a tamper-evident Merkle ledger.  
-  ↳ [`bulla`](https://github.com/Saivignesh-1177/bulla)
+- Built Huddlekey, an offline tokenization platform with an AI data firewall: keys open only when 3 of 5 custodians present shares, detokenization is default-deny and signed per request, and every decision is written to a tamper-evident Merkle ledger.  
+  ↳ [`huddlekey`](https://github.com/Saivignesh-1177/huddlekey)
 
 </details>
 

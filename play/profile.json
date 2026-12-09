@@ -73,7 +73,7 @@
     "E-MS": { "label": "model-supply-chain-scanner", "kind": "repo", "url": "https://github.com/Saivignesh-1177/model-supply-chain-scanner" },
     "E-DE": { "label": "detection-engineering-lab", "kind": "repo", "url": "https://github.com/Saivignesh-1177/detection-engineering-lab" },
     "E-GA": { "label": "gha-workflow-auditor", "kind": "repo", "url": "https://github.com/Saivignesh-1177/gha-workflow-auditor" },
-    "E-BU": { "label": "bulla", "kind": "repo", "url": "https://github.com/Saivignesh-1177/bulla" },
+    "E-BU": { "label": "huddlekey", "kind": "repo", "url": "https://github.com/Saivignesh-1177/huddlekey" },
     "E-K8": { "label": "k8s-zero-trust-platform", "kind": "repo", "url": "https://github.com/Saivignesh-1177/k8s-zero-trust-platform" },
     "E-IC": { "label": "iac-misconfig-scanner", "kind": "repo", "url": "https://github.com/Saivignesh-1177/iac-misconfig-scanner" },
     "E-RG": { "label": "rag-security-lab", "kind": "repo", "url": "https://github.com/Saivignesh-1177/rag-security-lab" },
@@ -135,7 +135,7 @@
         { "text": "Configured data loss prevention and threat-management policy in the Microsoft Security & Compliance Center.", "src": "P23", "tags": ["microsoft", "cloudsec", "grc"] },
         { "text": "Administered Microsoft 365 (Exchange Online, SharePoint Online, OneDrive, Teams and Defender), improving platform reliability by 20%.", "src": "P23", "tags": ["microsoft"] },
         { "text": "Ran SCCM and Intune across 500+ devices: deployment, patching, compliance enforcement and device policy.", "src": "P20", "tags": ["microsoft", "cloudsec"] },
-        { "text": "Built BULLA, an offline tokenization platform with an AI data firewall: keys open only when 3 of 5 custodians present shares, detokenization is default-deny and signed per request, and every decision is written to a tamper-evident Merkle ledger.", "src": "E-BU", "tags": ["cloudsec", "iam", "grc"] }
+        { "text": "Built Huddlekey, an offline tokenization platform with an AI data firewall: keys open only when 3 of 5 custodians present shares, detokenization is default-deny and signed per request, and every decision is written to a tamper-evident Merkle ledger.", "src": "E-BU", "tags": ["cloudsec", "iam", "grc"] }
       ]
     },
     {

@@ -30,13 +30,13 @@
   {
    "figure": "0 / 10k",
    "label": "unauthorized allows across 10,000 random policy-gate requests",
-   "where": "BULLA"
+   "where": "Huddlekey"
   }
  ],
  "cases": [
   {
-   "id": "bulla",
-   "name": "BULLA",
+   "id": "huddlekey",
+   "name": "Huddlekey",
    "area": "AI data security",
    "line": "An offline tokenization vault that seals each sensitive value under its own key, logs every access in a signed ledger, and keeps raw values away from LLMs, RAG indexes and agent tools.",
    "problem": "Large tokenization losses rarely come from someone breaking AES. They come from a valid identity calling detokenize when it should not, or from someone with database access editing a record or a log. LLM pipelines are now where values leak most casually.",
@@ -62,13 +62,13 @@
    "links": [
     [
      "Code on GitHub",
-     "https://github.com/Saivignesh-1177/bulla"
+     "https://github.com/Saivignesh-1177/huddlekey"
     ]
    ]
   },
   {
-   "id": "suture",
-   "name": "SUTURE",
+   "id": "rollguard",
+   "name": "Rollguard",
    "area": "Vulnerability remediation",
    "line": "Upgrades vulnerable dependencies with the smallest change that clears the advisories, runs your tests, and rolls the change back on its own when it breaks something.",
    "problem": "Finding vulnerable dependencies is solved. What eats the time is what comes after: is this upgrade safe, does anything import the package, which of forty alerts goes first, and what happens when the fix breaks the build. The bots open a pull request and let CI fail it.",
@@ -94,7 +94,7 @@
    "links": [
     [
      "Code on GitHub",
-     "https://github.com/Saivignesh-1177/suture"
+     "https://github.com/Saivignesh-1177/rollguard"
     ]
    ]
   },
@@ -328,7 +328,7 @@
     "role": "AI security",
     "practice": "Master of Artificial Intelligence, University of North Texas. Microsoft Certified: Cloud and AI Security Engineer Associate.",
     "built": [
-     "BULLA",
+     "Huddlekey",
      "rag-security-lab",
      "llm-injection-firewall",
      "agent-guardrails",
@@ -360,7 +360,7 @@
     "practice": "Led a six-person team operating 30+ microservices; migrated them from Linux to OpenShift and then to AWS. Terraform and PowerShell automation that cut manual effort by 40%.",
     "built": [
      "k8s-zero-trust-platform",
-     "SUTURE",
+     "Rollguard",
      "gha-workflow-auditor"
     ],
     "tools": "Kubernetes · OpenShift · Docker · Helm · GitHub Actions · Jenkins · Ansible · Python · Bash"

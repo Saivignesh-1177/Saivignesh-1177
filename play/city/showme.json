@@ -304,11 +304,11 @@
    "evidence": [
     {
      "text": "Threshold key custody, README lines 67 to 98",
-     "url": "https://github.com/Saivignesh-1177/bulla/blob/a2686476cc67f84df57b979f46994f7e4937a48d/README.md#L67"
+     "url": "https://github.com/Saivignesh-1177/huddlekey/blob/a2686476cc67f84df57b979f46994f7e4937a48d/README.md#L67"
     },
     {
      "text": "AI firewall evaluation, README lines 242 to 302",
-     "url": "https://github.com/Saivignesh-1177/bulla/blob/a2686476cc67f84df57b979f46994f7e4937a48d/README.md#L242"
+     "url": "https://github.com/Saivignesh-1177/huddlekey/blob/a2686476cc67f84df57b979f46994f7e4937a48d/README.md#L242"
     }
    ],
    "limits": "Its own README: detection is by regular expression, so 151 of 156 obfuscated values (spelled-out digits, dotted card numbers) go straight through, and the synthetic corpus flatters the detector (README lines 656 to 657)."
