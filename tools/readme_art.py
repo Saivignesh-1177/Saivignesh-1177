@@ -21,9 +21,9 @@ INK, RULE, PAPER, MUTED, GREEN, EDGE = "#050b18", "#1d3558", "#e9eef4", "#8597ad
 LEDGER = [
     ("35%", "more documented control coverage", "P25"),
     ("25%", "less high-risk misconfiguration", "P25"),
-    ("20%", "faster incident-response turnaround", "P25"),
-    ("99.9%", "data availability through backup and DR", "P23"),
-    ("40%", "less manual effort, Terraform + PowerShell", "P20"),
+    ("20%", "faster incident response, team result", "P25"),
+    ("99.9%", "Azure data availability, backup and DR", "P23"),
+    ("40%", "less team manual effort, Terraform + PS", "P20"),
     ("30+", "microservices run by a six-engineer team", "P20"),
 ]
 
@@ -106,6 +106,7 @@ def readme(d):
         out += [f"- {m['text']}  \n  ↳ {cite(m['src'], src)}" for m in lay["work"] if public(m["src"])]
         out += ["", "</details>", ""]
     out += ['<p align="center"><img src="./assets/ledger.svg" width="100%" alt="Outcome figures as reported in professional practice" /></p>', "",
+            "<sub>Outcome figures as reported in professional practice, not live telemetry. Where a figure was a team result, the statement says so.</sub>", "",
             "## Experience", "", "| Period | Role | Scope |", "|---|---|---|"]
     out += [f"| {t['from']} – {t['to']} | **{t['title']}** | {t['scope']} |" for t in d["timeline"]]
     out += ["", "## Leadership", ""] + [f"- {x['text']}" for x in d["leadership"]]

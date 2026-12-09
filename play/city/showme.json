@@ -91,13 +91,13 @@
   },
   "workload:2": {
    "problem": "Building infrastructure by hand is slow and every copy comes out a little different.",
-   "result": "Manual effort cut by 40%, as reported.",
+   "result": "Team manual effort cut by 40% on infrastructure work, as reported.",
    "evidence": [],
    "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "workload:3": {
    "problem": "Hand-made deployments drift and are hard to repeat.",
-   "result": "Manual effort cut by 30%, as reported.",
+   "result": "Manual effort on Azure resource deployment and management cut by 30%, as reported.",
    "evidence": [],
    "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
@@ -140,7 +140,7 @@
   },
   "data:0": {
    "problem": "Regulated research data must be reachable by the right people and no one else.",
-   "result": "Secure workload onboarding improved by 30%, as reported.",
+   "result": "Secure onboarding of research workloads improved by 30%, as reported.",
    "evidence": [],
    "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
@@ -152,7 +152,7 @@
   },
   "data:2": {
    "problem": "Mail, files and chat are where most of an organisation's data lives.",
-   "result": "Platform reliability improved by 20%, as reported.",
+   "result": "Microsoft 365 reliability improved by 20%, as reported.",
    "evidence": [],
    "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
@@ -164,7 +164,7 @@
   },
   "detection:0": {
    "problem": "Weak settings in cloud infrastructure are found by attackers if they are not found first.",
-   "result": "High-risk misconfiguration exposure reduced by 25%, as reported.",
+   "result": "High-risk misconfiguration exposure in cloud infrastructure reduced by 25%, as reported.",
    "evidence": [],
    "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
@@ -176,7 +176,7 @@
   },
   "detection:2": {
    "problem": "An attack that nobody notices keeps going.",
-   "result": "Response turnaround improved by 20%, as reported.",
+   "result": "Incident-response turnaround improved by 20%, a team result, as reported.",
    "evidence": [],
    "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
@@ -241,19 +241,19 @@
   },
   "evidence:2": {
    "problem": "When something breaks at night, there must be a written way back.",
-   "result": "Audit readiness and resilience improved by 30%, as reported.",
+   "result": "Audit readiness and resilience improved by 30%, a shared result, as reported.",
    "evidence": [],
    "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "evidence:3": {
    "problem": "Security reviews that arrive late slow every team down.",
-   "result": "Security-review delays reduced by 25%, as reported.",
+   "result": "Security-review delays reduced by 25%, a cross-team result, as reported.",
    "evidence": [],
    "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
   "evidence:4": {
    "problem": "Data that cannot be restored is lost the day a system fails.",
-   "result": "99.9% data availability, as reported.",
+   "result": "99.9% data availability for the Azure resources and SQL databases covered, as reported.",
    "evidence": [],
    "limits": "As reported from the job. Its figures are as reported there, not live measurements, and there is no public artifact to check."
   },
@@ -304,11 +304,11 @@
    "evidence": [
     {
      "text": "Threshold key custody, README lines 67 to 98",
-     "url": "https://github.com/Saivignesh-1177/bulla/blob/a2686476cc67f84df57b979f46994f7e4937a48d/README.md#L67"
+     "url": "https://github.com/Saivignesh-1177/huddlekey/blob/a2686476cc67f84df57b979f46994f7e4937a48d/README.md#L67"
     },
     {
      "text": "AI firewall evaluation, README lines 242 to 302",
-     "url": "https://github.com/Saivignesh-1177/bulla/blob/a2686476cc67f84df57b979f46994f7e4937a48d/README.md#L242"
+     "url": "https://github.com/Saivignesh-1177/huddlekey/blob/a2686476cc67f84df57b979f46994f7e4937a48d/README.md#L242"
     }
    ],
    "limits": "Its own README: detection is by regular expression, so 151 of 156 obfuscated values (spelled-out digits, dotted card numbers) go straight through, and the synthetic corpus flatters the detector (README lines 656 to 657)."

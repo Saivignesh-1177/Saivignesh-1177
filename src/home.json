@@ -14,13 +14,13 @@
  "proof": [
   {
    "figure": "25%",
-   "label": "less high-risk misconfiguration exposure",
-   "where": "UW–Madison"
+   "label": "less high-risk misconfiguration exposure in cloud infrastructure",
+   "where": "UW–Madison, as reported"
   },
   {
    "figure": "35%",
    "label": "more documented control coverage",
-   "where": "UW–Madison"
+   "where": "UW–Madison, as reported"
   },
   {
    "figure": "14 / 15",
@@ -30,13 +30,13 @@
   {
    "figure": "0 / 10k",
    "label": "unauthorized allows across 10,000 random policy-gate requests",
-   "where": "BULLA"
+   "where": "Huddlekey"
   }
  ],
  "cases": [
   {
-   "id": "bulla",
-   "name": "BULLA",
+   "id": "huddlekey",
+   "name": "Huddlekey",
    "area": "AI data security",
    "line": "An offline tokenization vault that seals each sensitive value under its own key, logs every access in a signed ledger, and keeps raw values away from LLMs, RAG indexes and agent tools.",
    "problem": "Large tokenization losses rarely come from someone breaking AES. They come from a valid identity calling detokenize when it should not, or from someone with database access editing a record or a log. LLM pipelines are now where values leak most casually.",
@@ -62,13 +62,13 @@
    "links": [
     [
      "Code on GitHub",
-     "https://github.com/Saivignesh-1177/bulla"
+     "https://github.com/Saivignesh-1177/huddlekey"
     ]
    ]
   },
   {
-   "id": "suture",
-   "name": "SUTURE",
+   "id": "rollguard",
+   "name": "Rollguard",
    "area": "Vulnerability remediation",
    "line": "Upgrades vulnerable dependencies with the smallest change that clears the advisories, runs your tests, and rolls the change back on its own when it breaks something.",
    "problem": "Finding vulnerable dependencies is solved. What eats the time is what comes after: is this upgrade safe, does anything import the package, which of forty alerts goes first, and what happens when the fix breaks the build. The bots open a pull request and let CI fail it.",
@@ -94,7 +94,7 @@
    "links": [
     [
      "Code on GitHub",
-     "https://github.com/Saivignesh-1177/suture"
+     "https://github.com/Saivignesh-1177/rollguard"
     ]
    ]
   },
@@ -322,13 +322,13 @@
      "azure-iam-zero-trust-lab",
      "iac-misconfig-scanner"
     ],
-    "tools": "AWS · Azure · GCP · Entra ID · Microsoft Defender · Terraform · checkov"
+    "tools": "AWS · Azure · Entra ID · Microsoft Defender · Terraform · checkov"
    },
    {
     "role": "AI security",
     "practice": "Master of Artificial Intelligence, University of North Texas. Microsoft Certified: Cloud and AI Security Engineer Associate.",
     "built": [
-     "BULLA",
+     "Huddlekey",
      "rag-security-lab",
      "llm-injection-firewall",
      "agent-guardrails",
@@ -338,7 +338,7 @@
    },
    {
     "role": "GRC",
-    "practice": "Map controls to policy; maintain risk records and organize audit evidence. Control mappings that raised documented control coverage by 35%.",
+    "practice": "Map controls to policy; maintain risk records and organize audit evidence. Control mappings that raised documented control coverage by 35%, as reported.",
     "built": [
      "control-evidence-engine",
      "grc-ssp-package",
@@ -348,7 +348,7 @@
    },
    {
     "role": "Detection and response",
-    "practice": "Supported incident response; wrote business-continuity and disaster-recovery runbooks. Vulnerability testing and risk analysis that cut high-risk misconfiguration exposure by 25%.",
+    "practice": "Supported incident response; wrote business-continuity and disaster-recovery runbooks. Vulnerability testing and risk analysis of cloud infrastructure that cut high-risk misconfiguration exposure by 25%, as reported.",
     "built": [
      "detection-engineering-lab",
      "k8s-zero-trust-platform"
@@ -357,10 +357,10 @@
    },
    {
     "role": "Platform and DevOps",
-    "practice": "Led a six-person team operating 30+ microservices; migrated them from Linux to OpenShift and then to AWS. Terraform and PowerShell automation that cut manual effort by 40%.",
+    "practice": "Led a six-person team operating 30+ microservices; migrated them from Linux to OpenShift and then to AWS. Terraform and PowerShell automation that helped our team cut manual effort by 40%, as reported.",
     "built": [
      "k8s-zero-trust-platform",
-     "SUTURE",
+     "Rollguard",
      "gha-workflow-auditor"
     ],
     "tools": "Kubernetes · OpenShift · Docker · Helm · GitHub Actions · Jenkins · Ansible · Python · Bash"
@@ -385,9 +385,9 @@
    "title": "Cloud Security Engineer",
    "org": "University of Wisconsin–Madison, School of Medicine and Public Health",
    "points": [
-    "Built cloud-security solutions for research data under HIPAA-aligned, NIST-based controls; secure workload onboarding 30% faster.",
-    "Vulnerability testing and risk analysis that cut high-risk misconfiguration exposure by 25%.",
-    "Control mappings that raised documented control coverage by 35%.",
+    "Designed cloud-security solutions for research data under HIPAA-aligned, NIST-based controls; secure onboarding of research workloads improved by 30%, as reported.",
+    "Vulnerability testing and risk analysis of cloud infrastructure that cut high-risk misconfiguration exposure by 25%, as reported.",
+    "Control mappings that raised documented control coverage by 35%, as reported.",
     "Supported incident response; wrote business-continuity and disaster-recovery runbooks."
    ]
   },
@@ -407,7 +407,7 @@
    "org": "Tata Consultancy Services",
    "points": [
     "Led a six-person team operating 30+ microservices; migrated them from Linux to OpenShift and then to AWS (EC2, EKS, VPC, S3, RDS).",
-    "Automated infrastructure with Terraform and PowerShell, cutting manual effort by 40%.",
+    "Automated infrastructure with Terraform and PowerShell, helping our six-person team cut manual effort by 40%.",
     "Managed 500+ devices with SCCM and Intune; supported security audits."
    ]
   }
