@@ -18,25 +18,15 @@ ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "profile.json"
 SITE = "https://saivignesh-1177.github.io/Saivignesh-1177/"
 
-# Monogram strokes on a 40x40 grid: S, V, R, each 8 units tall.
-LETTERS = ("M14.5 16H11.5A2 2 0 0 0 11.5 20H12.5A2 2 0 0 1 12.5 24H9.5"
-           "M16.5 16L20 24L23.5 16"
-           "M25.5 24V16H28.5A2 2 0 0 1 28.5 20H25.5M28 20L30.5 24")
+# The mark: an eclipse. A disc almost fully covered, leaving a thin lit crescent: what is sealed stays sealed. No initials.
+ECLIPSE = ("M20 9.5A10.5 10.5 0 1 0 20 30.5A10.5 10.5 0 1 0 20 9.5Z"
+           "M21.9 10.6A9.3 9.3 0 1 1 21.9 29.2A9.3 9.3 0 1 1 21.9 10.6Z")
 
 
-def seal(ticks, stroke="currentColor"):
-    """Ring with one tick per layer, starting at 12 o'clock."""
-    marks = []
-    for i in range(ticks):
-        a = -math.pi / 2 + 2 * math.pi * i / ticks
-        x1, y1 = 20 + 15.2 * math.cos(a), 20 + 15.2 * math.sin(a)
-        x2, y2 = 20 + 18.2 * math.cos(a), 20 + 18.2 * math.sin(a)
-        marks.append(f"M{x1:.2f} {y1:.2f}L{x2:.2f} {y2:.2f}")
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="{stroke}" '
-            f'stroke-linecap="square" role="img" aria-label="SVR seal">'
-            f'<circle cx="20" cy="20" r="13" stroke-width=".6"/>'
-            f'<path d="{"".join(marks)}" stroke-width="1.2"/>'
-            f'<path d="{LETTERS}" stroke-width="1.15"/></svg>')
+def seal(ticks=0, stroke="currentColor"):
+    """The eclipse mark (ticks is kept for callers; the mark no longer counts layers)."""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="Eclipse mark">'
+            f'<path d="{ECLIPSE}" fill="{stroke}" fill-rule="evenodd"/></svg>')
 
 
 # the city's page writer and coverage check live beside the city
@@ -54,8 +44,8 @@ def outputs():
     d = json.loads(raw.decode("utf-8"))
     P = json.loads((ROOT / "play/city/places.json").read_text(encoding="utf-8"))
     S = json.loads((ROOT / "play/city/showme.json").read_text(encoding="utf-8"))
-    mark = seal(len(d["layers"])).replace(' role="img" aria-label="SVR seal"', ' aria-hidden="true" focusable="false"')
-    files = {ROOT / "assets/favicon.svg": seal(len(d["layers"]), "#3DDC97"),
+    mark = seal(len(d["layers"])).replace(' role="img" aria-label="Eclipse mark"', ' aria-hidden="true" focusable="false"')
+    files = {ROOT / "assets/favicon.svg": seal(len(d["layers"]), "#FFB547"),
              # the pages under play/ read their own copy; it is generated from this one and never edited by hand
              ROOT / "play/profile.json": raw.decode("utf-8")}
     for key, f in d["focus"].items():
