@@ -3,9 +3,9 @@
 Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ microservices and 500+ managed devices to securing regulated research data and governing cloud risk. I design the boundary, automate it, and keep the evidence that it held.
 
 **Portfolio:** [saivignesh-1177.github.io/Saivignesh-1177/](https://saivignesh-1177.github.io/Saivignesh-1177/): selected work with measured results, capabilities and experience.  
-**Interactive lab:** [try to breach it](https://saivignesh-1177.github.io/Saivignesh-1177/city/), or [play the attacker](https://saivignesh-1177.github.io/Saivignesh-1177/breach/) against a zero-trust lab replayed from recorded evidence.  
+**The full record:** [every claim with its source](https://saivignesh-1177.github.io/Saivignesh-1177/city/), or [play the attacker](https://saivignesh-1177.github.io/Saivignesh-1177/breach/) against a zero-trust lab replayed from recorded evidence.  
 **Field notes:** [The Boundary](https://saivignesh-1177.github.io/Saivignesh-1177/journal/), articles and drawings from the labs.  
-<sub>The interactive city, read by focus: [Cloud Security](https://saivignesh-1177.github.io/Saivignesh-1177/city/) · [Identity & Access](https://saivignesh-1177.github.io/Saivignesh-1177/iam/) · [Governance, Risk & Compliance](https://saivignesh-1177.github.io/Saivignesh-1177/grc/) · [DevSecOps](https://saivignesh-1177.github.io/Saivignesh-1177/devsecops/) · [Microsoft Cloud Security](https://saivignesh-1177.github.io/Saivignesh-1177/microsoft/)</sub>
+<sub>The record, read by role: [Cloud Security](https://saivignesh-1177.github.io/Saivignesh-1177/city/) · [Identity & Access](https://saivignesh-1177.github.io/Saivignesh-1177/iam/) · [Governance, Risk & Compliance](https://saivignesh-1177.github.io/Saivignesh-1177/grc/) · [DevSecOps](https://saivignesh-1177.github.io/Saivignesh-1177/devsecops/) · [Microsoft Cloud Security](https://saivignesh-1177.github.io/Saivignesh-1177/microsoft/)</sub>
 
 ## Measured results
 

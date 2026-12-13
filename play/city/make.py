@@ -1,6 +1,7 @@
-"""The city page, written from profile.json for each focus: the home page and the role pages (iam, grc, devsecops,
-microsoft). The document text lives in the page itself, so search engines, link previews and visitors without 3D read
-the same facts the city shows. build.py calls page() and coverage(); never edit the pages by hand.
+"""The record pages, written from profile.json for each focus: /city/ (cloud security) and the role pages (iam, grc,
+devsecops, microsoft). Plain HTML and CSS in the home page's style: every statement with where it happened, its source,
+and a "Show me" that opens the problem, result, evidence and limits. No script, no 3D. build.py calls page() and
+coverage(); never edit the pages by hand. (places.json still holds the counted figures the coverage check uses.)
 """
 import html
 import json
@@ -44,7 +45,7 @@ PLAIN = {
 def counted(d, P, i):
     s = d["subject"]["stats"][i]
     n = next(x["count"]["n"] for x in P["civic"] + P["items"]["workload"] + P["items"]["data"] if x.get("count", {}).get("stat") == i)
-    return n, f'<p class="d-count" data-stat="{i}"><b>{e(s["figure"])}</b> {e(s["label"])}. In the city you can count {n} of them.</p>'
+    return n, f'<p class="d-count" data-stat="{i}"><b>{e(s["figure"])}</b> {e(s["label"])}.</p>'
 
 
 def document(d, P, S, key, B):
@@ -58,7 +59,7 @@ def document(d, P, S, key, B):
                '<ul class="d-stats">' + "".join(f'<li data-stat="{i}"><b>{e(s["figure"])}</b> {e(s["label"])}</li>' for i, s in enumerate(sub["stats"])) + "</ul>"
                '<p class="d-key">Each statement says where it happened: <b>real job</b> when its source is a period of professional practice, <b>lab</b> when it is a public repository.</p>'
                f'<p class="d-key">The same record, read for another role: {others}.</p>'
-               f'<p class="d-key"><a href="{B}">Portfolio home page</a></p></header>')
+               "</header>")
     for lay in d["layers"]:
         lid = lay["id"]
         rows = "".join(
@@ -68,120 +69,86 @@ def document(d, P, S, key, B):
         for i, w in ((i, lay["work"][i]) for i in first(lay)):
             sm = S["show"][f"{lid}:{i}"]
             ev = "".join(f'<li><a href="{e(x["url"])}">{e(x["text"])}</a></li>' for x in sm["evidence"]) or "<li>No public artifact.</li>"
-            shows.append(f'<section class="d-show" id="s-{e(lid)}-{i}" data-show="{e(lid)}:{i}"><h4>{e(P["items"][lid][i]["label"])}</h4><dl>'
+            shows.append(f'<details class="d-show" id="s-{e(lid)}-{i}" data-show="{e(lid)}:{i}"><summary>{e(P["items"][lid][i]["label"])}</summary><dl>'
                          + (f'<dt>The problem</dt><dd>{e(sm["problem"])}</dd>' if sm.get("problem") else "")
                          + f'<dt>What I did</dt><dd>{e(w["text"])}</dd><dt>The result</dt><dd>{e(sm["result"])}</dd>'
-                         f'<dt>The evidence</dt><dd><ul>{ev}</ul></dd><dt>The limits</dt><dd>{e(sm["limits"])}</dd></dl></section>')
+                         f'<dt>The evidence</dt><dd><ul>{ev}</ul></dd><dt>The limits</dt><dd>{e(sm["limits"])}</dd></dl></details>')
         extra = ""
         if lid == "workload":
             extra = counted(d, P, 2)[1]
         if lid == "data":
             extra = counted(d, P, 3)[1]
         out.append(f'<section class="d-layer" id="d-{e(lid)}" aria-labelledby="h-{e(lid)}">'
-                   f'<h2 id="h-{e(lid)}">{e(lay["title"])} <small>{e(lay["question"])} · {e(DISTRICT[lid])}</small></h2>'
+                   f'<h2 id="h-{e(lid)}">{e(lay["title"])} <small>{e(lay["question"])}</small></h2>'
                    f'<p class="d-stmt">{e(lay["statement"])}</p><p class="d-plain">In plain words: {e(PLAIN[lid])}</p>'
                    f'<p class="d-scene">{e(lay["scene"])} ({e(where(d, lay["scene_src"]))}) {src(d, lay["scene_src"])}</p>'
-                   f'<table class="d-work"><thead><tr><th scope="col">Place</th><th scope="col">What I did</th><th scope="col">Where</th><th scope="col">Source</th></tr></thead><tbody>{rows}</tbody></table>'
+                   f'<table class="d-work"><thead><tr><th scope="col">Area</th><th scope="col">What I did</th><th scope="col">Where</th><th scope="col">Source</th></tr></thead><tbody>{rows}</tbody></table>'
                    f'<p class="d-tools">{e(" · ".join(lay["tools"]))}</p>{extra}'
-                   f'<h3>Show me: problem, what I did, result, evidence, limits</h3>{"".join(shows)}</section>')
+                   f'<h3>Show me: open any one for the problem, result, evidence and limits</h3>{"".join(shows)}</section>')
     nums = "".join(f'<tr><th scope="row">{e(x["what"])}</th><td><a href="{e(x["link"])}">{e(x["value"])}</a></td><td>{e(x["how"])}</td><td>{src(d, x["src"])}</td></tr>' for x in S["numbers"])
     tests = "".join(f'<tr><th scope="row">{src(d, t["src"])}</th><td>{e(t["result"])}</td><td><code>{e(t["command"])}</code></td><td><a href="{e(t["url"])}">{e(t["commit"][:7])}</a></td></tr>' for t in S["tests"])
     out.append(f'<section id="d-numbers" aria-labelledby="h-numbers"><h2 id="h-numbers">Numbers you can check</h2>'
                f'<table><thead><tr><th scope="col">What</th><th scope="col">Value</th><th scope="col">How it is counted</th><th scope="col">Source</th></tr></thead><tbody>{nums}</tbody></table>'
                f'<h3>Tests, re-run on {e(S["run_on"])} at the commit linked</h3>'
                f'<table><thead><tr><th scope="col">Repository</th><th scope="col">Result</th><th scope="col">Command</th><th scope="col">Commit</th></tr></thead><tbody>{tests}</tbody></table></section>')
-    out.append('<section id="d-history" aria-labelledby="h-history"><h2 id="h-history">Experience <small>· History hall</small></h2><ol class="d-time">' +
+    out.append('<section id="d-history" aria-labelledby="h-history"><h2 id="h-history">Experience</h2><ol class="d-time">' +
                "".join(f'<li data-ref="timeline:{i}"><b>{e(t["from"])} — {e(t["to"])}</b> {e(t["title"])}. {e(t["scope"])}</li>' for i, t in enumerate(d["timeline"])) + "</ol>"
                + counted(d, P, 0)[1] + "</section>")
-    out.append('<section id="d-lead" aria-labelledby="h-lead"><h2 id="h-lead">Leadership <small>· Town hall</small></h2><ul>' +
+    out.append('<section id="d-lead" aria-labelledby="h-lead"><h2 id="h-lead">Leadership</h2><ul>' +
                "".join(f'<li data-ref="leadership:{i}">{e(x["text"])} ({e(where(d, x["src"]))}) {src(d, x["src"])}</li>' for i, x in enumerate(d["leadership"])) + "</ul></section>")
-    out.append('<section id="d-open" aria-labelledby="h-open"><h2 id="h-open">Open items, not finished <small>· Under scaffolding</small></h2><ul>' +
+    out.append('<section id="d-open" aria-labelledby="h-open"><h2 id="h-open">Open items, not finished</h2><ul>' +
                "".join(f'<li data-ref="poam:{i}"><code>{e(x["id"])}</code> {e(x["item"])} ({e(where(d, x["src"]))}) {src(d, x["src"])}</li>' for i, x in enumerate(d["poam"])) + "</ul></section>")
-    out.append(f'<section id="d-clouds" aria-labelledby="h-clouds"><h2 id="h-clouds">Three clouds <small>· The flags</small></h2>{counted(d, P, 1)[1]}</section>')
+    out.append(f'<section id="d-clouds" aria-labelledby="h-clouds"><h2 id="h-clouds">Three clouds</h2>{counted(d, P, 1)[1]}</section>')
     ed, c = sub["education"], sub["contact"]
-    out.append(f'<section id="d-school" aria-labelledby="h-school"><h2 id="h-school">Education <small>· The school</small></h2><p>{e(ed["name"])}<br>{e(ed["detail"])}</p></section>')
-    out.append(f'<section id="d-post" aria-labelledby="h-post"><h2 id="h-post">Contact <small>· Post office</small></h2><p>{e(sub["location"])}<br>'
+    out.append(f'<section id="d-school" aria-labelledby="h-school"><h2 id="h-school">Education</h2><p>{e(ed["name"])}<br>{e(ed["detail"])}</p></section>')
+    out.append(f'<section id="d-post" aria-labelledby="h-post"><h2 id="h-post">Contact</h2><p>{e(sub["location"])}<br>'
                f'<a href="{e(c["linkedin"])}">{e(c["linkedin"])}</a><br><a href="{e(c["github"])}">{e(c["github"])}</a></p></section>')
-    out.append(f'<section id="d-news" aria-labelledby="h-news"><h2 id="h-news">Field notes <small>· News stand</small></h2><p><a href="{B}journal/">Read the field notes</a></p>'
+    out.append(f'<section id="d-news" aria-labelledby="h-news"><h2 id="h-news">Field notes</h2><p><a href="{B}journal/">Read the field notes</a></p>'
                f'<p><a href="{B}breach/">Try to breach the lab: play the attacker against recorded evidence</a></p>'
-               f'<p><a href="{B}play/hall/">The factory hall: defend the line</a> · <a href="{B}play/">Try to beat my machines</a></p></section>')
+               "</section>")
     out.append(f'<p class="d-note">{e(d["package"]["note"])}</p>')
-    out.append('<p class="d-note">Built with three.js r187 (MIT licence, kept beside it in play/vendor/three-0.187.0/LICENSE). Type: IBM Plex and Instrument Serif, under the SIL Open Font License (assets/fonts/). The 3D city is drawn from simple shapes made for this page; no logos are used.</p>')
+    out.append('<p class="d-note">Type: Instrument Serif, Source Serif and IBM Plex, under the SIL Open Font License (assets/fonts/). No script and no third-party requests.</p>')
     return "\n".join(out)
 
 
-def page(d, P, S, key):
+def page(d, P, S, key, mark=""):
     f = d["focus"][key]
     name, role, desc = d["subject"]["name"], f["role"], f["summary"]
     B = "../" if f["path"] else ""   # role pages sit one folder down
-    C, V = B + "play/city/", B + "play/vendor/three-0.187.0/"
-    url = SITE + (f["path"] + "/" if f["path"] else "")
-    first = desc.split(". ")[0].rstrip(".") + "."   # the summary's first sentence, word for word
-    what = desc.split(". ")[-1]   # its last sentence, word for word: what I do
+    url = SITE + (f["path"] + "/" if f["path"] else "city/")
     return f"""<!doctype html>
 <html lang="en" data-focus="{e(key)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>{e(name)} · {e(role)} · The city I guard</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08070a">
+<title>{e(name)} · {e(role)} · The record</title>
 <meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{e(url)}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{e(name)} · {e(role)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(url)}">
-<meta property="og:image" content="{SITE}play/city/share.jpg">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="{B}assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="{C}still.jpg" as="image" fetchpriority="high" media="(min-aspect-ratio: 4/5)">
-<link rel="preload" href="{C}still-tall.jpg" as="image" fetchpriority="high" media="(max-aspect-ratio: 4/5)">
-<link rel="stylesheet" href="{C}city.css">
-<noscript><link rel="stylesheet" href="{C}nojs.css"></noscript>
-<link rel="modulepreload" href="{V}three.module.js">
-<link rel="modulepreload" href="{V}three.core.js">
-<link rel="modulepreload" href="{C}town.js">
-<link rel="modulepreload" href="{C}director.js">
-<link rel="modulepreload" href="{C}people.js">
-<link rel="modulepreload" href="{C}districts.js">
-<link rel="preload" href="{C}places.json" as="fetch" crossorigin>
-<link rel="preload" href="{C}showme.json" as="fetch" crossorigin>
-<script type="module" src="{C}city.js"></script>
-<script nomodule src="{C}nomodule.js"></script>
-<script defer src="{C}early.js"></script>
+<link rel="stylesheet" href="{B}assets/site/site.css">
+<link rel="stylesheet" href="{B}assets/site/record.css">
 </head>
-<body class="city boot">
-<a class="doc-link" id="doclink" href="#doc">Read as a document</a>
-<div class="still" id="still" aria-hidden="true"></div>
-<canvas id="view" aria-label="A small 3D city at night. Each district is one layer of cloud security. The same content is in the document below." tabindex="-1"></canvas>
-<div class="hud" id="hud">
-  <div class="tl"><p class="who"><span>{e(name)}</span><span>{e(role)}</span><span class="what{' long' if len(what) > 110 else ''}">{e(what)}</span></p>
-  <p class="clock" id="clock" aria-hidden="true">03:14</p></div>
-  <div class="cap" id="cap" aria-live="polite"><p class="cap-k" id="capk">At night</p><p class="cap-t" id="capt">Someone is trying to break in.</p><p class="cap-s" id="caps">Watch each layer of the defence stop him.</p><p class="cap-snd" id="capsnd"></p></div>
-  <div class="bar">
-    <button type="button" class="chip" id="places-b" aria-haspopup="dialog" aria-controls="places">Places</button>
-    <button type="button" class="chip" id="contact-b">Contact</button>
-    <button type="button" class="chip" id="sound-b" aria-pressed="false">Sound off</button>
-    <button type="button" class="chip" id="replay-b" hidden>Replay the night</button>
-    <button type="button" class="chip skip" id="skip-b">Skip</button>
+<body class="record">
+<a class="skip" href="#doc">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="mark" href="{B or './'}" aria-label="{e(name)}, home">{mark}<span>{e(name)}</span></a>
+    <nav aria-label="Sections"><ul>
+      <li><a href="#d-identity">Layers</a></li><li><a href="#d-numbers">Numbers</a></li><li><a href="#d-history">Experience</a></li><li><a class="nav-contact" href="#d-post">Contact</a></li>
+    </ul></nav>
   </div>
-  <p class="hint" id="hint" hidden><b>{e(first)}</b> Tap a building, or open Places. Drag to look around, pinch to zoom.</p>
-</div>
-<section class="panel" id="panel" hidden aria-labelledby="p-h" tabindex="-1">
-  <button type="button" class="x" id="panel-x" aria-label="Close">Close</button>
-  <p class="p-k" id="p-k"></p><h2 id="p-h"></h2><div id="p-body"></div>
-</section>
-<section class="places" id="places" hidden role="dialog" aria-modal="false" aria-labelledby="pl-h">
-  <h2 id="pl-h">Places in the city</h2>
-  <p class="pl-lost">Lost? Pick a place and the camera takes you there. Each one shows the work behind it, with its source.</p>
-  <ul id="pl-list"></ul>
-  <button type="button" class="chip" id="places-x">Close</button>
-</section>
-<main class="doc" id="doc" tabindex="-1">
-<p class="d-back"><a href="#" class="back-city">Back to the city</a></p>
+</header>
+<main class="doc wrap" id="doc" tabindex="-1">
 {document(d, P, S, key, B)}
-<p class="d-back"><a href="#" class="back-city">Back to the city</a></p>
 </main>
 </body>
 </html>
@@ -192,7 +159,7 @@ def coverage(d, P, S, text):
     """Every fact in profile.json has a place a visitor reaches within two taps (Places, then the place), every counted
     thing matches its figure, and everything the city shows is also in the document. Returns (facts checked, errors)."""
     err, n = [], 0
-    doc = text[text.index('<main class="doc"'):text.index("</main>")]
+    doc = text[text.index('<main class="doc'):text.index("</main>")]
     indoc = lambda s: html.escape(str(s), quote=True) in doc
     tap1 = {"district:" + l["id"] for l in d["layers"]} | {"civic:" + c["id"] for c in P["civic"]} | {"civic:open"}   # what Places lists
     # the six districts: each statement, scene and every piece of work has a building in its district, shown in the district's panel

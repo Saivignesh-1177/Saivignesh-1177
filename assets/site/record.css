@@ -1,0 +1,60 @@
+/* The record pages (/city/ and the role pages): a dossier set like the home page. No script. */
+.record main.doc { display: block; padding-top: clamp(48px, 7vw, 110px); padding-bottom: 120px; max-width: 1180px; }
+.d-head { display: grid; gap: 18px; padding-bottom: clamp(48px, 6vw, 88px); border-bottom: 1px solid var(--line); }
+.d-head h1 { font: 400 clamp(3.4rem, 1.4rem + 6vw, 7.4rem)/.92 var(--face); letter-spacing: -.012em; }
+.d-role { font: italic 400 clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem)/1.1 var(--face); color: var(--ink-2); }
+.d-head > p:not(.d-role):not(.d-key) { max-width: 40em; font-size: 1.15rem; }
+.d-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 22px 32px; margin-top: 18px; }
+.d-stats li { font-size: .98rem; color: var(--ink-2); line-height: 1.45; }
+.d-stats b { display: block; font: 400 clamp(2.2rem, 1.6rem + 1.8vw, 3.2rem)/1 var(--face); color: var(--green); margin-bottom: 6px; font-variant-numeric: lining-nums; }
+.d-key { font: italic 400 1rem/1.5 var(--sans); color: var(--ink-3); max-width: 46em; }
+.d-key b { font-style: normal; color: var(--ink-2); font-weight: 600; }
+.d-key a, .doc a { text-decoration-color: var(--line-2); }
+.doc a:hover { text-decoration-color: var(--green); }
+
+.d-layer, .doc > section { padding: clamp(56px, 7vw, 104px) 0; border-bottom: 1px solid var(--line); scroll-margin-top: 72px; }
+.doc h2 { font: 400 clamp(2.4rem, 1.6rem + 2.6vw, 4rem)/1 var(--face); letter-spacing: -.01em; margin-bottom: 22px; }
+.doc h2 small { display: block; margin-top: 10px; font: italic 400 1.2rem/1.35 var(--sans); color: var(--ink-3); letter-spacing: 0; }
+.doc h3 { font: italic 400 1.35rem/1.3 var(--face); color: var(--ink-2); margin: 44px 0 14px; }
+.d-stmt { font-size: clamp(1.25rem, 1.05rem + .6vw, 1.6rem); line-height: 1.4; max-width: 34em; }
+.d-plain { margin-top: 14px; font-style: italic; color: var(--ink-2); max-width: 40em; }
+.d-scene { margin-top: 18px; color: var(--ink-2); max-width: 46em; font-size: .98rem; }
+.src { font: 400 .78rem/1.4 var(--mono); color: var(--green); white-space: nowrap; }
+span.src { color: var(--ink-3); }
+
+.doc table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: .97rem; }
+.doc thead th { font: italic 400 .98rem/1.3 var(--face); color: var(--ink-3); text-align: left; padding: 0 16px 10px 0; border-bottom: 1px solid var(--line-2); }
+.doc tbody th, .doc tbody td { text-align: left; vertical-align: top; padding: 16px 16px 16px 0; border-bottom: 1px solid var(--line); line-height: 1.5; }
+.doc tbody th { font: 400 1.12rem/1.3 var(--face); color: var(--ink); width: 18%; }
+.doc tbody td:nth-child(3) { font-style: italic; color: var(--ink-3); white-space: nowrap; }
+.doc code { font: 400 .8rem/1.4 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.d-tools { margin-top: 20px; font: 400 .8rem/1.6 var(--mono); color: var(--ink-3); }
+.d-count { margin-top: 18px; color: var(--ink-2); }
+.d-count b { font: 400 1.6rem/1 var(--face); color: var(--green); margin-right: 6px; }
+
+.d-show { border-top: 1px solid var(--line); }
+.d-show:last-of-type { border-bottom: 1px solid var(--line); }
+.d-show summary { cursor: pointer; list-style: none; padding: 18px 0; font: 400 1.25rem/1.3 var(--face); display: flex; justify-content: space-between; gap: 16px; }
+.d-show summary::-webkit-details-marker { display: none; }
+.d-show summary::after { content: "Open"; font: italic 400 .95rem/1.3 var(--sans); color: var(--green); }
+.d-show[open] summary::after { content: "Close"; }
+.d-show summary:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+.d-show dl { display: grid; grid-template-columns: 9rem 1fr; gap: 10px 24px; padding: 4px 0 26px; max-width: 60rem; }
+.d-show dt { font: italic 400 1rem/1.5 var(--face); color: var(--ink-3); }
+.d-show dd { margin: 0; line-height: 1.55; }
+.d-show dd ul { display: grid; gap: 6px; }
+
+.d-time { display: grid; gap: 18px; max-width: 52em; }
+.d-time b { display: block; font: italic 400 1rem/1.4 var(--face); color: var(--ink-3); font-weight: 400; }
+.doc > section ul:not(.d-stats) li { margin-bottom: 12px; max-width: 52em; line-height: 1.55; }
+.d-note { margin-top: 40px; font-size: .86rem; color: var(--ink-3); font-style: italic; max-width: 52em; }
+
+@media (max-width: 759px) {
+  .doc table, .doc thead, .doc tbody, .doc tr, .doc th, .doc td { display: block; width: auto; }
+  .doc thead { display: none; }
+  .doc tbody tr { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .doc tbody th, .doc tbody td { border: 0; padding: 2px 0; width: auto; }
+  .doc tbody td:nth-child(3) { white-space: normal; }
+  .d-show dl { grid-template-columns: 1fr; gap: 2px; }
+  .d-show dd { margin-bottom: 12px; }
+}
