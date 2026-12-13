@@ -248,11 +248,11 @@
    "links": [
     [
      "Open the manual",
-     "https://saivignesh-1177.github.io/field-manual/"
+     "https://keelhold.github.io/field-manual/"
     ],
     [
      "Source",
-     "https://github.com/Saivignesh-1177/field-manual"
+     "https://github.com/Keelhold/field-manual"
     ]
    ]
   }
@@ -435,7 +435,7 @@
    "kind": "Handbook",
    "title": "Security Field Manual",
    "deck": "Runbooks, templates and cheat sheets for 14 cloud and security roles.",
-   "href": "https://saivignesh-1177.github.io/field-manual/"
+   "href": "https://keelhold.github.io/field-manual/"
   },
   {
    "kind": "Interactive",

@@ -294,14 +294,22 @@ main { display: flex; flex-direction: column; }
 .hero { order: 0; } #contact { order: 9; }
 [data-reader="recruiter"] #experience { order: 1; } [data-reader="recruiter"] #work { order: 2; } [data-reader="recruiter"] #capabilities { order: 3; } [data-reader="recruiter"] #writing { order: 4; }
 [data-reader="engineer"] #work { order: 1; } [data-reader="engineer"] #writing { order: 2; } [data-reader="engineer"] #capabilities { order: 3; } [data-reader="engineer"] #experience { order: 4; }
-[data-reader="auditor"] #capabilities { order: 1; } [data-reader="auditor"] #work { order: 2; } [data-reader="auditor"] #experience { order: 3; } [data-reader="auditor"] #writing { order: 4; }
+[data-reader="manager"] #capabilities { order: 1; } [data-reader="manager"] #work { order: 2; } [data-reader="manager"] #experience { order: 3; } [data-reader="manager"] #writing { order: 4; }
 .cases { display: flex; flex-direction: column; }
-[data-reader="auditor"] #cee, [data-reader="auditor"] #landing-zone { order: -1; }
+[data-reader="manager"] #cee, [data-reader="manager"] #landing-zone { order: -1; }
 /* numbers would read out of order once sections move */
 .sec-no { display: none; }
-[data-reader="auditor"] .case-no { visibility: hidden; }
+[data-reader="manager"] .case-no { visibility: hidden; }
 @media (max-width: 599px) {
   .clearance { gap: 8px; flex-wrap: nowrap; }
   .clearance label { flex: 1; padding: 12px 8px; text-align: center; place-items: center; }
   .clearance small { display: none; }
 }
+
+/* seen, appreciated, better off */
+.hello { font: 500 clamp(1.1rem, .9rem + .8vw, 1.5rem)/1.3 var(--display); color: var(--green); margin-bottom: 4px; }
+.hello[hidden], .thanks[hidden], .take[hidden], .take [hidden] { display: none; }
+.thanks { font: 400 1rem/1.5 var(--mono); color: var(--green); margin-bottom: 18px; }
+.take { margin-top: 28px; }
+.take-k { font: 400 .72rem/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
+.take button { cursor: pointer; background: none; }

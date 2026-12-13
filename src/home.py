@@ -109,12 +109,12 @@ def page(d, seal_svg):
     proof = "\n".join([
         row("What I do", h["lede"], "recruiter"),
         row("Now", f"{x0['title']}, {x0['org']}", "recruiter"),
-        row("Proof · UW–Madison, as reported", f"25% {pr['25%']['label']}", "recruiter auditor"),
-        row("Proof · UW–Madison, as reported", f"35% {pr['35%']['label']}", "recruiter auditor"),
+        row("Proof · UW–Madison, as reported", f"25% {pr['25%']['label']}", "recruiter manager"),
+        row("Proof · UW–Madison, as reported", f"35% {pr['35%']['label']}", "recruiter manager"),
         case("huddlekey", "engineer"), case("k8s", "engineer"), case("rollguard", "engineer"),
-        case("landing-zone", "engineer auditor"), case("rag", "engineer"), case("cee", "auditor"),
-        row("In production", h["capabilities"]["rows"][0]["practice"], "auditor"),
-        row("Certified", h["certification"], "recruiter auditor"),
+        case("landing-zone", "engineer manager"), case("rag", "engineer"), case("cee", "manager"),
+        row("In production", h["capabilities"]["rows"][0]["practice"], "manager"),
+        row("Certified", h["certification"], "recruiter manager"),
         row("Education", f"{h['education']['degree']}, {h['education']['school']}", "recruiter"),
     ])
     ed = h["education"]
@@ -162,16 +162,17 @@ def page(d, seal_svg):
 <section class="hero vault" aria-labelledby="h-name">
   <div class="wrap vault-in">
     <div class="vault-lines">
+      <p class="hello" data-hello hidden></p>
       <fieldset class="clearance" data-clearance hidden><legend>Who is reading?</legend>
         <label><input type="radio" name="clearance" value="recruiter" checked><span>Recruiter</span><small>results and experience</small></label>
         <label><input type="radio" name="clearance" value="engineer"><span>Engineer</span><small>what I built and how it held</small></label>
-        <label><input type="radio" name="clearance" value="auditor"><span>Auditor</span><small>controls and evidence</small></label>
+        <label><input type="radio" name="clearance" value="manager"><span>Hiring manager</span><small>controls and evidence</small></label>
       </fieldset>
       <p class="eyebrow">Everything about me is encrypted <span class="vault-state" data-state>· decrypting for you now</span></p>
-      <div class="seal-row" data-for="recruiter engineer auditor"><p class="seal-k">Name</p><h1 id="h-name" class="seal seal-big" data-seal>{e(name)}</h1></div>
-      <div class="seal-row" data-for="recruiter engineer auditor"><p class="seal-k">Role</p><p class="seal seal-big role" data-seal>{e(h['role'])}</p></div>
+      <div class="seal-row" data-for="recruiter engineer manager"><p class="seal-k">Name</p><h1 id="h-name" class="seal seal-big" data-seal>{e(name)}</h1></div>
+      <div class="seal-row" data-for="recruiter engineer manager"><p class="seal-k">Role</p><p class="seal seal-big role" data-seal>{e(h['role'])}</p></div>
 {proof}
-      <div class="seal-row" data-for="recruiter engineer auditor"><p class="seal-k">Phone number</p><p class="seal seal-denied" data-seal data-deny="Access denied. Ask me on LinkedIn.">Not public. Ask me on LinkedIn.</p></div>
+      <div class="seal-row" data-for="recruiter engineer manager"><p class="seal-k">Phone number</p><p class="seal seal-denied" data-seal data-deny="Access denied. Ask me on LinkedIn.">Not public. Ask me on LinkedIn.</p></div>
       <p class="cta"><a class="btn btn-primary" href="{e(h['linkedin'])}">Request full access on LinkedIn</a><a class="btn" href="#work">See the work</a></p>
     </div>
     <aside class="chain" aria-label="Access chain"><p class="chain-k">Access chain · <span data-count>0</span> decisions</p><ol data-chain></ol>
@@ -222,7 +223,13 @@ def page(d, seal_svg):
   <div class="wrap contact-in">
     <header class="sec-head"><p class="sec-no">05</p><h2 id="h-con">Contact</h2></header>
     <div class="contact-body">
+      <p class="thanks" data-thanks hidden></p>
       <p class="contact-lede">Hiring for cloud security, AI security or GRC? Message me on LinkedIn.</p>
+      <div class="take" data-take hidden>
+        <div data-for-take="recruiter"><p class="take-k">For your notes</p><button type="button" class="btn" data-copy="{e(name)}, {e(h['role'])}. {e(h['certification'])}. {e(h['education']['degree'])}, {e(h['education']['school'])}. 25% less high-risk misconfiguration exposure and 35% more documented control coverage at UW–Madison (as reported). LinkedIn: {e(h['linkedin'])}">Copy a summary for your notes</button></div>
+        <div data-for-take="engineer"><p class="take-k">Take this with you</p><a class="btn" href="https://keelhold.github.io/field-manual/">Free runbooks with exact commands and rollback</a></div>
+        <div data-for-take="manager"><p class="take-k">Take this with you</p><a class="btn" href="https://github.com/Saivignesh-1177/control-evidence-engine">See how I track control evidence</a></div>
+      </div>
       <p class="cta"><a class="btn btn-primary" href="{e(h['linkedin'])}">Message me on LinkedIn</a><a class="btn" href="{e(gh)}">GitHub</a></p>
       <dl class="contact-list">
         <div><dt>LinkedIn</dt><dd><a href="{e(h['linkedin'])}">{e(h['linkedin_label'])}</a></dd></div>
