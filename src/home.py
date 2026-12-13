@@ -98,7 +98,25 @@ def page(d, seal_svg):
     name, gh = sub["name"], sub["contact"]["github"]
     title = f"{name} · {h['role']}"
     desc = h["lede"] + " Selected work in cloud security, AI security and GRC, with measured results."
-    proof = "\n".join(f'      <div class="seal-row"><p class="seal-k">Proof · {e(p["where"])}</p><p class="seal" data-seal>{e(p["figure"])} {e(p["label"])}</p></div>' for p in h["proof"])
+    C = {c["id"]: c for c in h["cases"]}
+    x0 = h["experience"][0]
+    def row(k, text, who, cls=""):
+        return f'      <div class="seal-row" data-for="{who}"><p class="seal-k">{e(k)}</p><p class="seal{cls}" data-seal>{e(text)}</p></div>'
+    def case(i, who):
+        c = C[i]
+        return row(f"Proof · {c['name']}", f"{c['figure']} {c['figure_label']}", who)
+    pr = {p["figure"]: p for p in h["proof"]}
+    proof = "\n".join([
+        row("What I do", h["lede"], "recruiter"),
+        row("Now", f"{x0['title']}, {x0['org']}", "recruiter"),
+        row("Proof · UW–Madison, as reported", f"25% {pr['25%']['label']}", "recruiter auditor"),
+        row("Proof · UW–Madison, as reported", f"35% {pr['35%']['label']}", "recruiter auditor"),
+        case("huddlekey", "engineer"), case("k8s", "engineer"), case("rollguard", "engineer"),
+        case("landing-zone", "engineer auditor"), case("rag", "engineer"), case("cee", "auditor"),
+        row("In production", h["capabilities"]["rows"][0]["practice"], "auditor"),
+        row("Certified", h["certification"], "recruiter auditor"),
+        row("Education", f"{h['education']['degree']}, {h['education']['school']}", "recruiter"),
+    ])
     ed = h["education"]
     return f"""<!doctype html>
 <html lang="en">
@@ -144,13 +162,16 @@ def page(d, seal_svg):
 <section class="hero vault" aria-labelledby="h-name">
   <div class="wrap vault-in">
     <div class="vault-lines">
+      <fieldset class="clearance" data-clearance hidden><legend>Who is reading?</legend>
+        <label><input type="radio" name="clearance" value="recruiter" checked><span>Recruiter</span><small>results and experience</small></label>
+        <label><input type="radio" name="clearance" value="engineer"><span>Engineer</span><small>what I built and how it held</small></label>
+        <label><input type="radio" name="clearance" value="auditor"><span>Auditor</span><small>controls and evidence</small></label>
+      </fieldset>
       <p class="eyebrow">Everything about me is encrypted <span class="vault-state" data-state>· decrypting for you now</span></p>
-      <div class="seal-row"><p class="seal-k">Name</p><h1 id="h-name" class="seal seal-big" data-seal>{e(name)}</h1></div>
-      <div class="seal-row"><p class="seal-k">Role</p><p class="seal seal-big role" data-seal>{e(h['role'])}</p></div>
-      <div class="seal-row"><p class="seal-k">What I do</p><p class="seal lede" data-seal>{e(h['lede'])}</p></div>
+      <div class="seal-row" data-for="recruiter engineer auditor"><p class="seal-k">Name</p><h1 id="h-name" class="seal seal-big" data-seal>{e(name)}</h1></div>
+      <div class="seal-row" data-for="recruiter engineer auditor"><p class="seal-k">Role</p><p class="seal seal-big role" data-seal>{e(h['role'])}</p></div>
 {proof}
-      <div class="seal-row"><p class="seal-k">Certified</p><p class="seal" data-seal>{e(h['certification'])}</p></div>
-      <div class="seal-row"><p class="seal-k">Phone number</p><p class="seal seal-denied" data-seal data-deny="Access denied. Ask me on LinkedIn.">Not public. Ask me on LinkedIn.</p></div>
+      <div class="seal-row" data-for="recruiter engineer auditor"><p class="seal-k">Phone number</p><p class="seal seal-denied" data-seal data-deny="Access denied. Ask me on LinkedIn.">Not public. Ask me on LinkedIn.</p></div>
       <p class="cta"><a class="btn btn-primary" href="{e(h['linkedin'])}">Request full access on LinkedIn</a><a class="btn" href="#work">See the work</a></p>
     </div>
     <aside class="chain" aria-label="Access chain"><p class="chain-k">Access chain · <span data-count>0</span> decisions</p><ol data-chain></ol>
