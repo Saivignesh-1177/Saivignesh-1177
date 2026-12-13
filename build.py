@@ -49,7 +49,7 @@ def outputs():
              # the pages under play/ read their own copy; it is generated from this one and never edited by hand
              ROOT / "play/profile.json": raw.decode("utf-8")}
     for key, f in d["focus"].items():
-        files[ROOT / f["path"] / "index.html"] = city.page(d, P, S, key)
+        files[ROOT / f["path"] / "index.html"] = city.page(d, P, S, key, mark)
     files[HOME] = home.page(d, mark)
     return d, P, S, files
 
