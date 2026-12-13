@@ -42,16 +42,28 @@
 <section class="hero vault" aria-labelledby="h-name">
   <div class="wrap vault-in">
     <div class="vault-lines">
+      <fieldset class="clearance" data-clearance hidden><legend>Who is reading?</legend>
+        <label><input type="radio" name="clearance" value="recruiter" checked><span>Recruiter</span><small>results and experience</small></label>
+        <label><input type="radio" name="clearance" value="engineer"><span>Engineer</span><small>what I built and how it held</small></label>
+        <label><input type="radio" name="clearance" value="auditor"><span>Auditor</span><small>controls and evidence</small></label>
+      </fieldset>
       <p class="eyebrow">Everything about me is encrypted <span class="vault-state" data-state>· decrypting for you now</span></p>
-      <div class="seal-row"><p class="seal-k">Name</p><h1 id="h-name" class="seal seal-big" data-seal>Sai Vignesh</h1></div>
-      <div class="seal-row"><p class="seal-k">Role</p><p class="seal seal-big role" data-seal>Cloud Security Engineer</p></div>
-      <div class="seal-row"><p class="seal-k">What I do</p><p class="seal lede" data-seal>I build cloud infrastructure, automate it, and secure it, and I can prove it&#x27;s secure when the auditor asks.</p></div>
-      <div class="seal-row"><p class="seal-k">Proof · UW–Madison, as reported</p><p class="seal" data-seal>25% less high-risk misconfiguration exposure in cloud infrastructure</p></div>
-      <div class="seal-row"><p class="seal-k">Proof · UW–Madison, as reported</p><p class="seal" data-seal>35% more documented control coverage</p></div>
-      <div class="seal-row"><p class="seal-k">Proof · k8s-zero-trust-platform</p><p class="seal" data-seal>14 / 15 Kubernetes attacks blocked; the 15th detected</p></div>
-      <div class="seal-row"><p class="seal-k">Proof · Huddlekey</p><p class="seal" data-seal>0 / 10k unauthorized allows across 10,000 random policy-gate requests</p></div>
-      <div class="seal-row"><p class="seal-k">Certified</p><p class="seal" data-seal>Microsoft Certified: Cloud and AI Security Engineer Associate</p></div>
-      <div class="seal-row"><p class="seal-k">Phone number</p><p class="seal seal-denied" data-seal data-deny="Access denied. Ask me on LinkedIn.">Not public. Ask me on LinkedIn.</p></div>
+      <div class="seal-row" data-for="recruiter engineer auditor"><p class="seal-k">Name</p><h1 id="h-name" class="seal seal-big" data-seal>Sai Vignesh</h1></div>
+      <div class="seal-row" data-for="recruiter engineer auditor"><p class="seal-k">Role</p><p class="seal seal-big role" data-seal>Cloud Security Engineer</p></div>
+      <div class="seal-row" data-for="recruiter"><p class="seal-k">What I do</p><p class="seal" data-seal>I build cloud infrastructure, automate it, and secure it, and I can prove it&#x27;s secure when the auditor asks.</p></div>
+      <div class="seal-row" data-for="recruiter"><p class="seal-k">Now</p><p class="seal" data-seal>Cloud Security &amp; GRC Analyst, OP Scales Technologies</p></div>
+      <div class="seal-row" data-for="recruiter auditor"><p class="seal-k">Proof · UW–Madison, as reported</p><p class="seal" data-seal>25% less high-risk misconfiguration exposure in cloud infrastructure</p></div>
+      <div class="seal-row" data-for="recruiter auditor"><p class="seal-k">Proof · UW–Madison, as reported</p><p class="seal" data-seal>35% more documented control coverage</p></div>
+      <div class="seal-row" data-for="engineer"><p class="seal-k">Proof · Huddlekey</p><p class="seal" data-seal>0 / 10,000 unauthorized allows when 10,000 random detokenize requests were checked against an independent oracle</p></div>
+      <div class="seal-row" data-for="engineer"><p class="seal-k">Proof · k8s-zero-trust-platform</p><p class="seal" data-seal>14 / 15 attacks blocked; the 15th, an operator running kubectl exec, is allowed by design and was detected</p></div>
+      <div class="seal-row" data-for="engineer"><p class="seal-k">Proof · Rollguard</p><p class="seal" data-seal>26 / 26 base-image findings fixed and confirmed by rescan in the docker-base demo, 31 seconds wall time</p></div>
+      <div class="seal-row" data-for="engineer auditor"><p class="seal-k">Proof · aws-secure-landing-zone</p><p class="seal" data-seal>39 / 39 SCP evaluator cases pass: 23 calls denied, each by the expected statement, and 16 allowed</p></div>
+      <div class="seal-row" data-for="engineer"><p class="seal-k">Proof · rag-security-lab</p><p class="seal" data-seal>16 → 0 attacks that succeed: 16 of 16 on the naive pipeline, 0 of 16 on the hardened one, with 7 of 7 benign questions still answered</p></div>
+      <div class="seal-row" data-for="auditor"><p class="seal-k">Proof · control-evidence-engine</p><p class="seal" data-seal>8 controls flagged as regressed between a baseline and a run 29 days later; the one that was fixed (CM-6) is shown too</p></div>
+      <div class="seal-row" data-for="auditor"><p class="seal-k">In production</p><p class="seal" data-seal>Configuration reviews against security baselines; least-privilege access reviews for cloud identities; security for research data under HIPAA-aligned, NIST-based controls.</p></div>
+      <div class="seal-row" data-for="recruiter auditor"><p class="seal-k">Certified</p><p class="seal" data-seal>Microsoft Certified: Cloud and AI Security Engineer Associate</p></div>
+      <div class="seal-row" data-for="recruiter"><p class="seal-k">Education</p><p class="seal" data-seal>Master of Artificial Intelligence, University of North Texas</p></div>
+      <div class="seal-row" data-for="recruiter engineer auditor"><p class="seal-k">Phone number</p><p class="seal seal-denied" data-seal data-deny="Access denied. Ask me on LinkedIn.">Not public. Ask me on LinkedIn.</p></div>
       <p class="cta"><a class="btn btn-primary" href="https://www.linkedin.com/in/saivignesh-cloudsecurity">Request full access on LinkedIn</a><a class="btn" href="#work">See the work</a></p>
     </div>
     <aside class="chain" aria-label="Access chain"><p class="chain-k">Access chain · <span data-count>0</span> decisions</p><ol data-chain></ol>
