@@ -313,3 +313,53 @@ main { display: flex; flex-direction: column; }
 .take { margin-top: 28px; }
 .take-k { font: 400 .72rem/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
 .take button { cursor: pointer; background: none; }
+
+/* ---- set by hand ------------------------------------------------------------------------------------
+   Reading text in a book serif; the name in a display serif; labels as small italics in sentence case,
+   the way a printer marks a margin. Mono only where a machine speaks (the access chain). */
+@font-face { font-family: "Instrument Serif"; src: url("../fonts/instrument-serif-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("../fonts/instrument-serif-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Source Serif"; src: url("../fonts/source-serif-4-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Source Serif"; src: url("../fonts/source-serif-4-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Source Serif"; src: url("../fonts/source-serif-4-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+:root { --sans: "Source Serif", Georgia, "Times New Roman", serif; --face: "Instrument Serif", Georgia, serif; }
+body { font-size: 1.0625rem; line-height: 1.62; font-variant-numeric: oldstyle-nums proportional-nums; font-kerning: normal; }
+p, li, dd { text-wrap: pretty; hanging-punctuation: first; }
+h1, h2, h3 { text-wrap: balance; }
+
+.top nav a, .eyebrow, .case-meta, .case-pb dt, .idx-area, .matrix thead th, .matrix td::before, .cr-k, .w-kind,
+.contact-list dt, .seal-k, .chain-k, .clearance legend, .take-k {
+  text-transform: none; letter-spacing: 0; font-family: var(--face); font-style: italic; font-weight: 400;
+}
+.top nav a { font-size: 1.05rem; }
+.mark { font: 400 1.15rem/1 var(--face); letter-spacing: 0; }
+.eyebrow, .clearance legend { font-size: 1.2rem; line-height: 1.3; color: var(--ink-2); }
+.vault-state { font-style: italic; }
+.seal-k { font-size: 1.02rem; color: var(--ink-3); }
+.case-meta, .case-pb dt, .idx-area, .cr-k, .w-kind, .contact-list dt, .take-k, .chain-k { font-size: 1rem; }
+.matrix thead th, .matrix td::before { font-size: .98rem; }
+
+/* the name is set, not shouted */
+.seal-big { font-family: var(--face); font-weight: 400; letter-spacing: -.012em; line-height: .92; font-size: clamp(3.4rem, 1.4rem + 7vw, 8.4rem); }
+.vault .role { font-style: italic; color: var(--ink-2); }
+.seal { font-family: var(--sans); font-weight: 400; letter-spacing: -.005em; line-height: 1.22; font-size: clamp(1.35rem, 1rem + 1.25vw, 2.05rem); }
+.vault .lede { font-style: italic; }
+.seal.is-sealed { font-family: var(--mono); letter-spacing: -.02em; }
+.sec h2 { font-family: var(--face); font-weight: 400; letter-spacing: -.01em; }
+.case h3, .cr-t { font-family: var(--face); font-weight: 400; letter-spacing: -.005em; }
+.p-fig, .case-fig, .seal { font-variant-numeric: lining-nums tabular-nums; }
+
+/* spacing with intent: the name and role sit close, proof breathes, the denied line stands apart */
+.vault-lines { gap: 0; }
+.seal-row { margin-top: 30px; }
+.seal-row:nth-of-type(2) { margin-top: 6px; }
+.seal-row:has(.seal-denied) { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); max-width: 30rem; }
+.clearance { margin-bottom: 26px; }
+.clearance span { font-family: var(--face); font-size: 1.25rem; font-weight: 400; }
+.clearance small { font-family: var(--sans); font-style: italic; font-size: .82rem; letter-spacing: 0; }
+.btn { font-family: var(--sans); font-size: 1rem; letter-spacing: 0; font-weight: 600; }
+.thanks { font-family: var(--face); font-style: italic; font-size: 1.35rem; }
+.seal.seal-big { font-family: var(--face); font-weight: 400; letter-spacing: -.012em; line-height: .92; font-size: clamp(3.6rem, 1.4rem + 7.4vw, 8.8rem); }
+.fig { font-family: var(--face); font-weight: 400; letter-spacing: -.01em; font-size: clamp(3.2rem, 2rem + 3vw, 5rem); }
+.fig-label { font-style: italic; }
+.vault .seal.seal-big.role { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 3.2rem); line-height: 1.1; margin-top: 2px; }
