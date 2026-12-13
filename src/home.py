@@ -1,7 +1,8 @@
 """The home page, written from src/home.json and profile.json. build.py calls page() and lint(); never edit index.html by hand.
 
-The page is static HTML and CSS. The only script is assets/site/planet.js, which draws the hero planet in WebGL and is
-skipped under prefers-reduced-motion; the still render behind it (assets/site/planet.webp) keeps the page complete.
+The page is static HTML and CSS. The only script is assets/site/vault.js: on load it scrambles the hero's sealed lines and
+decrypts them one by one, logging each to the access chain. The real text is in the HTML, so search engines, screen readers,
+no-JS visitors and prefers-reduced-motion all get the plain page.
 """
 import html
 import json
@@ -97,7 +98,7 @@ def page(d, seal_svg):
     name, gh = sub["name"], sub["contact"]["github"]
     title = f"{name} · {h['role']}"
     desc = h["lede"] + " Selected work in cloud security, AI security and GRC, with measured results."
-    proof = "".join(f'<li><span class="p-fig">{e(p["figure"])}</span><span class="p-label">{e(p["label"])}</span><span class="p-where">{e(p["where"])}</span></li>' for p in h["proof"])
+    proof = "\n".join(f'      <div class="seal-row"><p class="seal-k">Proof · {e(p["where"])}</p><p class="seal" data-seal>{e(p["figure"])} {e(p["label"])}</p></div>' for p in h["proof"])
     ed = h["education"]
     return f"""<!doctype html>
 <html lang="en">
@@ -107,7 +108,7 @@ def page(d, seal_svg):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#05070c">
+<meta name="theme-color" content="#08070a">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}">
@@ -118,7 +119,7 @@ def page(d, seal_svg):
 <meta property="og:url" content="{SITE}">
 <meta property="og:image" content="{SITE}assets/site/share.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{e(name)}, {e(h['role'])}. A planet built from faceted diamonds with green data packets crossing it.">
+<meta property="og:image:alt" content="{e(name)}, {e(h['role'])}. Every line of the profile starts encrypted and decrypts itself.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(desc)}">
@@ -127,7 +128,7 @@ def page(d, seal_svg):
 <link rel="preload" href="assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ibm-plex-sans-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site/site.css">
-<script defer src="assets/site/planet.js"></script>
+<script defer src="assets/site/vault.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -140,19 +141,21 @@ def page(d, seal_svg):
   </div>
 </header>
 <main id="main">
-<section class="hero" aria-labelledby="h-name">
-  <div class="planet" data-planet></div>
-  <div class="wrap hero-in">
-    <div class="hero-text">
-      <p class="eyebrow">{e(h['eyebrow'])}</p>
-      <h1 id="h-name">{e(name)}</h1>
-      <p class="role">{e(h['role'])}</p>
-      <p class="lede">{e(h['lede'])}</p>
-      <p class="cta"><a class="btn btn-primary" href="#work">See the work</a><a class="btn" href="{e(h['linkedin'])}">Contact on LinkedIn</a></p>
-      <p class="cred"><span>{e(h['certification'])}</span><span>{e(ed['degree'])}, {e(ed['school'])}</span></p>
+<section class="hero vault" aria-labelledby="h-name">
+  <div class="wrap vault-in">
+    <div class="vault-lines">
+      <p class="eyebrow">Everything about me is encrypted <span class="vault-state" data-state>· decrypting for you now</span></p>
+      <div class="seal-row"><p class="seal-k">Name</p><h1 id="h-name" class="seal seal-big" data-seal>{e(name)}</h1></div>
+      <div class="seal-row"><p class="seal-k">Role</p><p class="seal seal-big role" data-seal>{e(h['role'])}</p></div>
+      <div class="seal-row"><p class="seal-k">What I do</p><p class="seal lede" data-seal>{e(h['lede'])}</p></div>
+{proof}
+      <div class="seal-row"><p class="seal-k">Certified</p><p class="seal" data-seal>{e(h['certification'])}</p></div>
+      <div class="seal-row"><p class="seal-k">Phone number</p><p class="seal seal-denied" data-seal data-deny="Access denied. Ask me on LinkedIn.">Not public. Ask me on LinkedIn.</p></div>
+      <p class="cta"><a class="btn btn-primary" href="{e(h['linkedin'])}">Request full access on LinkedIn</a><a class="btn" href="#work">See the work</a></p>
     </div>
+    <aside class="chain" aria-label="Access chain"><p class="chain-k">Access chain · <span data-count>0</span> decisions</p><ol data-chain></ol>
+      <p class="chain-note">Each request is decided by policy and chained to the one before, the way Huddlekey records access.</p></aside>
   </div>
-  <div class="wrap"><ul class="proof" aria-label="Measured results">{proof}</ul></div>
 </section>
 
 <section class="sec" id="work" aria-labelledby="h-work">
