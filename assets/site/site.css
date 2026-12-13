@@ -387,3 +387,4 @@ h1, h2, h3 { text-wrap: balance; }
 .hz-rules li + li { margin-top: 6px; }
 .hz-wall { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); max-width: 640px; }
 .hz-tally { margin-top: 30px; font-style: italic; color: #9a9285; }
+.chain-note { font-style: italic; color: #9a9285; margin: 4px 0 14px; font-size: .9rem; }
