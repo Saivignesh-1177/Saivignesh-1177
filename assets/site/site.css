@@ -363,3 +363,27 @@ h1, h2, h3 { text-wrap: balance; }
 .fig { font-family: var(--face); font-weight: 400; letter-spacing: -.01em; font-size: clamp(3.2rem, 2rem + 3vw, 5rem); }
 .fig-label { font-style: italic; }
 .vault .seal.seal-big.role { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 3.2rem); line-height: 1.1; margin-top: 2px; }
+
+/* ---- take my number ---------------------------------------------------------------------------------- */
+.heist .hz-form { max-width: 760px; }
+.hz-k { display: block; font: italic 400 .95rem/1.4 var(--serif, "Source Serif 4", serif); color: #9a9285; margin: 0 0 8px; }
+.heist textarea { width: 100%; box-sizing: border-box; background: transparent; color: var(--ink); border: 0; border-bottom: 1px solid var(--line-2);
+  font: 400 1.05rem/1.5 var(--mono); padding: 10px 0; resize: vertical; caret-color: var(--green); }
+.heist textarea:focus { outline: none; border-bottom-color: var(--green); }
+.hz-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 18px; }
+.hz-or { font-style: italic; color: #9a9285; }
+.hz-chip { background: none; border: 0; padding: 6px 0; color: var(--green); font: italic 400 1rem/1 var(--serif, serif); cursor: pointer;
+  text-decoration: underline; text-decoration-color: #5a4a2a; text-underline-offset: .25em; }
+.hz-chip:hover, .hz-chip:focus-visible { text-decoration-color: var(--green); outline: none; }
+.hz-out { margin-top: 44px; max-width: 760px; }
+.hz-verdict { font: 400 clamp(2.4rem, 1.6rem + 3vw, 4.2rem)/1 "Instrument Serif", serif; margin: 0; }
+.hz-verdict.is-block { color: var(--warm); }
+.hz-verdict.is-review { color: var(--green); }
+.hz-verdict.is-allow { color: var(--ink); }
+.hz-score { color: #9a9285; margin: 10px 0 0; }
+.hz-saw { margin-top: 22px; }
+.hz-hidden { font: 400 .95rem/1.5 var(--mono); color: var(--green); word-break: break-all; margin: 0; }
+.hz-rules { list-style: none; padding: 0; margin: 22px 0 0; font: 400 .88rem/1.6 var(--mono); color: #c9c1b0; }
+.hz-rules li + li { margin-top: 6px; }
+.hz-wall { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); max-width: 640px; }
+.hz-tally { margin-top: 30px; font-style: italic; color: #9a9285; }

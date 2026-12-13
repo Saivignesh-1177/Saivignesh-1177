@@ -19,6 +19,7 @@
     li.children[2].textContent = "#" + String(++n).padStart(3, "0") + " · " + h + " ← " + prev;
     chain.insertBefore(li, chain.firstChild); prev = h; if (count) count.textContent = n;
   }
+  window.vaultLog = log;   // the heist below writes into the same chain
   rows.forEach(function (row) {
     var el = row.querySelector("[data-seal]"); if (!el) return;
     var real = el.textContent, shown = el.getAttribute("data-deny") || real;
