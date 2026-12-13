@@ -16,7 +16,8 @@
     li.className = deny ? "denied" : "allowed";
     li.innerHTML = "<b></b><span></span><small></small>";
     li.children[0].textContent = word; li.children[1].textContent = what;
-    li.children[2].textContent = "#" + String(++n).padStart(3, "0") + " · " + h + " ← " + prev;
+    li.children[2].textContent = "#" + String(++n).padStart(3, "0");
+    li.setAttribute("data-link", h + "<-" + prev);   // the chain stays, kept out of sight
     chain.insertBefore(li, chain.firstChild); prev = h; if (count) count.textContent = n;
   }
   window.vaultLog = log;   // the heist below writes into the same chain

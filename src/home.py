@@ -109,8 +109,8 @@ def page(d, seal_svg):
     proof = "\n".join([
         row("What I do", h["lede"], "recruiter"),
         row("Now", f"{x0['title']}, {x0['org']}", "recruiter"),
-        row("Proof · UW–Madison, as reported", f"25% {pr['25%']['label']}", "recruiter manager"),
-        row("Proof · UW–Madison, as reported", f"35% {pr['35%']['label']}", "recruiter manager"),
+        row("Proof · Misconfiguration exposure", f"25% {pr['25%']['label']}", "recruiter manager"),
+        row("Proof · Control coverage", f"35% {pr['35%']['label']}", "recruiter manager"),
         case("huddlekey", "engineer"), case("k8s", "engineer"), case("rollguard", "engineer"),
         case("landing-zone", "engineer manager"), case("rag", "engineer"), case("cee", "manager"),
         row("In production", h["capabilities"]["rows"][0]["practice"], "manager"),
@@ -176,7 +176,7 @@ def page(d, seal_svg):
       <div class="seal-row" data-for="recruiter engineer manager"><p class="seal-k">Phone number</p><p class="seal seal-denied" data-seal data-deny="Access denied. Ask me on LinkedIn.">Not public. Ask me on LinkedIn.</p></div>
       <p class="cta"><a class="btn btn-primary" href="{e(h['linkedin'])}">Request full access on LinkedIn</a><a class="btn" href="#work">See the work</a></p>
     </div>
-    <aside class="chain" aria-label="Access chain"><p class="chain-k">Access chain · <span data-count>0</span> decisions</p><ol data-chain></ol>
+    <aside class="chain" aria-label="Access chain"><p class="chain-k">Access chain · <span data-count>0</span> decisions</p><p class="chain-note">Each entry is chained to the one before.</p><ol data-chain></ol>
       <p class="chain-note">Each request is decided by policy and chained to the one before, the way Huddlekey records access.</p></aside>
   </div>
 </section>
