@@ -137,8 +137,8 @@
    "line": "Guardrails for a multi-account AWS organization, decided once at the organization level before the accounts exist, as reviewable Terraform.",
    "problem": "AWS estates grow from one account to five to thirty, each with its own CloudTrail settings and its own idea of who is admin. By the time security signs off, the question is which of the thirty accounts has the trail turned off.",
    "built": "OU structure and account vending, service control policies that hold no matter who is admin inside an account, an immutable encrypted log archive fed by an organization-wide CloudTrail, GuardDuty, Security Hub, Config and Access Analyzer from a delegated Security account, Identity Center permission sets with session limits and a permission boundary, and hub-and-spoke networking where all egress crosses AWS Network Firewall.",
-   "figure": "39 / 39",
-   "figure_label": "SCP evaluator cases pass: 23 calls denied, each by the expected statement, and 16 allowed",
+   "figure": "43 / 43",
+   "figure_label": "SCP evaluator cases pass: 25 calls denied, each by the expected statement, and 18 allowed",
    "more": [
     "60 of 60 terraform test runs pass across 17 suites",
     "checkov: 317 passed, 0 failed",

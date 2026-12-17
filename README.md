@@ -14,7 +14,7 @@ Five-plus years across AWS, Azure, GCP and Microsoft 365, from operating 30+ mic
 | [Huddlekey](https://github.com/Saivignesh-1177/huddlekey) | **0 / 10,000** | unauthorized allows when 10,000 random detokenize requests were checked against an independent oracle |
 | [Rollguard](https://github.com/Saivignesh-1177/rollguard) | **26 / 26** | base-image findings fixed and confirmed by rescan in the docker-base demo, 31 seconds wall time |
 | [k8s-zero-trust-platform](https://github.com/Saivignesh-1177/k8s-zero-trust-platform) | **14 / 15** | attacks blocked; the 15th, an operator running kubectl exec, is allowed by design and was detected |
-| [aws-secure-landing-zone](https://github.com/Saivignesh-1177/aws-secure-landing-zone) | **39 / 39** | SCP evaluator cases pass: 23 calls denied, each by the expected statement, and 16 allowed |
+| [aws-secure-landing-zone](https://github.com/Saivignesh-1177/aws-secure-landing-zone) | **43 / 43** | SCP evaluator cases pass: 25 calls denied, each by the expected statement, and 18 allowed |
 | [rag-security-lab](https://github.com/Saivignesh-1177/rag-security-lab) | **16 → 0** | attacks that succeed: 16 of 16 on the naive pipeline, 0 of 16 on the hardened one, with 7 of 7 benign questions still answered |
 | [control-evidence-engine](https://github.com/Saivignesh-1177/control-evidence-engine) | **8** | controls flagged as regressed between a baseline and a run 29 days later; the one that was fixed (CM-6) is shown too |
 | [Security Field Manual](https://keelhold.github.io/field-manual/) | **59** | runbooks, each with trigger, commands, verification, rollback and the evidence to keep |
